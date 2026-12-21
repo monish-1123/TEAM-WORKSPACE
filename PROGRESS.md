@@ -3,7 +3,7 @@
 ## Phases
 - [x] 0 Preflight
 - [x] 1 Auth + app shell
-- [ ] 2 Database + profiles + members  (🛑 Monty: run SQL, make self admin)
+- [x] 2 Database + profiles + members  (🛑 Monty: run SQL, make self admin)
 - [ ] 3 Tasks
 - [ ] 4 My day
 - [ ] 5 Pages
