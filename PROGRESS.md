@@ -2,7 +2,7 @@
 
 ## Phases
 - [x] 0 Preflight
-- [ ] 1 Auth + app shell
+- [x] 1 Auth + app shell
 - [ ] 2 Database + profiles + members  (🛑 Monty: run SQL, make self admin)
 - [ ] 3 Tasks
 - [ ] 4 My day
@@ -20,5 +20,10 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - Lint script changed to `eslint .`.
 
 ## Please test (needs a real browser / second Google account)
+- [ ] Sign in with Google: lands on /dashboard with sidebar, avatar and name
+- [ ] Sign out button returns to / and /dashboard then redirects to /login
+- [ ] Mobile width: menu button opens the sidebar
 
 ## Notes
+- Phase 1: `cacheComponents` is on in next.config.ts, so auth reads sit inside Suspense (app layout, /, /login). Do the same for new routes that read cookies, params or searchParams.
+- Phase 1: `getCurrentUser()` falls back to Google metadata until the profiles table exists (Phase 2).
