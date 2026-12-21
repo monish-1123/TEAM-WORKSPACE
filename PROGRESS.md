@@ -16,6 +16,8 @@
 next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 
 ## Decisions
+
+- Added `motion` (animation library) at Monty's request for a Notion-style redesign: warm palette, Instrument Serif display font, animated landing page, sliding nav pill, page transitions. Reduced-motion setting is respected.
 - Env var for the Supabase key stays `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (already in Monty's .env.local and used by existing code), not `..._ANON_KEY` as BUILD.md says.
 - Lint script changed to `eslint .`.
 

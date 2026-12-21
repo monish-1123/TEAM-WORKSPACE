@@ -3,32 +3,32 @@
 /* Design tokens. Graphite neutrals (4% tint toward green), one accent, hairline borders.
    Direction: calm, exact, a little technical. World: terminal and lab notebook. */
 :root {
-  --canvas: #f6f7f6;
+  --canvas: #fbfbfa;
   --surface: #ffffff;
-  --sunken: #eef0ee;
-  --line: rgb(20 28 24 / 0.1);
-  --ink: #161a18;
-  --ink-2: #4b534f;
-  --ink-3: #6f7873;
+  --sunken: #f3f2ef;
+  --line: rgb(55 53 47 / 0.11);
+  --ink: #1f1e1b;
+  --ink-2: #5c5a54;
+  --ink-3: #85827a;
   --accent: #0a7d62;
   --accent-ink: #ffffff;
-  --accent-soft: #e2f2ec;
+  --accent-soft: #e3f3ec;
   --warn: #a45a00;
   --bad: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0e1110;
-    --surface: #151917;
-    --sunken: #1b201e;
-    --line: rgb(235 245 240 / 0.09);
-    --ink: #e8eeeb;
-    --ink-2: #a3ada8;
-    --ink-3: #7d8782;
+    --canvas: #191918;
+    --surface: #202020;
+    --sunken: #2a2a28;
+    --line: rgb(255 255 255 / 0.09);
+    --ink: #ecebe8;
+    --ink-2: #aeaba3;
+    --ink-3: #85827a;
     --accent: #3ecf9e;
     --accent-ink: #07130e;
-    --accent-soft: #14281f;
+    --accent-soft: #17302a;
     --warn: #e0a252;
     --bad: #f08a82;
   }
@@ -49,6 +49,7 @@
   --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

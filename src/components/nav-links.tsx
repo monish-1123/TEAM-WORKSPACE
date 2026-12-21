@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, Settings, Shield, Users } from "lucide-react";
 
@@ -15,7 +16,7 @@ const links = [
   { href: "/admin", label: "Admin", icon: Shield, admin: true },
 ];
 
-export function NavLinks({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () => void }) {
+export function NavLinks({ isAdmin, onNavigate, idPrefix = "d" }: { isAdmin: boolean; onNavigate?: () => void; idPrefix?: string }) {
   const pathname = usePathname();
   return (
     <nav className="flex flex-col gap-0.5" aria-label="Main">
@@ -27,13 +28,19 @@ export function NavLinks({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate
             href={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
-              active
-                ? "bg-sunken font-medium text-ink shadow-[inset_0_0_0_1px_var(--line)]"
-                : "text-ink-2 hover:bg-sunken hover:text-ink"
+            className={`relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
+              active ? "font-medium text-ink" : "text-ink-2 hover:bg-sunken/70 hover:text-ink"
             }`}
           >
-            <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden /> {label}
+            {active && (
+              <motion.span
+                layoutId={`nav-pill-${idPrefix}`}
+                className="absolute inset-0 rounded-lg bg-sunken shadow-[inset_0_0_0_1px_var(--line)]"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }}
+              />
+            )}
+            <Icon className="relative size-4 shrink-0" strokeWidth={1.5} aria-hidden />
+            <span className="relative">{label}</span>
           </Link>
         );
       })}

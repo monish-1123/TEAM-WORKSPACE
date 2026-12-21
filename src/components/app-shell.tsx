@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { LogOut, Menu, X } from "lucide-react";
 import { NavLinks } from "./nav-links";
 
@@ -8,10 +9,10 @@ type Props = { name: string; avatarUrl: string | null; isAdmin: boolean; childre
 
 export function AppShell({ name, avatarUrl, isAdmin, children }: Props) {
   const [open, setOpen] = useState(false);
-  const sidebar = (
+  const sidebar = (idPrefix: string) => (
     <div className="flex h-full flex-col gap-6 p-4">
-      <span className="px-2.5 pt-1 text-[15px] font-medium tracking-tight">Team Workspace</span>
-      <NavLinks isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
+      <span className="flex items-center gap-2 px-2.5 pt-1 text-[15px] font-medium tracking-tight"><span className="grid size-5 place-items-center rounded-md bg-ink font-display text-[13px] leading-none text-canvas">T</span>Team Workspace</span>
+      <NavLinks isAdmin={isAdmin} idPrefix={idPrefix} onNavigate={() => setOpen(false)} />
       <div className="mt-auto flex items-center gap-3 border-t border-line pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="size-8 rounded-full" /> : (
@@ -31,16 +32,28 @@ export function AppShell({ name, avatarUrl, isAdmin, children }: Props) {
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line bg-surface md:block">
-        {sidebar}
+        {sidebar("d")}
       </aside>
-      {open && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="rise absolute inset-y-0 left-0 w-64 border-r border-line bg-surface">{sidebar}</aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-40 md:hidden">
+            <motion.div
+              className="absolute inset-0 bg-black/40"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+            />
+            <motion.aside
+              className="absolute inset-y-0 left-0 w-64 border-r border-line bg-surface"
+              initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 420, damping: 40 }}
+            >
+              {sidebar("m")}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-3 border-b border-line bg-surface px-4 md:hidden">
+        <header className="flex h-14 items-center gap-3 border-b border-line bg-surface/80 px-4 backdrop-blur md:hidden">
           <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} className="rounded-lg p-2 hover:bg-sunken">
             {open ? <X className="size-5" strokeWidth={1.5} /> : <Menu className="size-5" strokeWidth={1.5} />}
           </button>
