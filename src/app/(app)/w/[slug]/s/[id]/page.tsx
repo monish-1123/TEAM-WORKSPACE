@@ -47,6 +47,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
       {canEdit && (
         <div className="flex flex-wrap gap-2">
           <Link href={`/w/${slug}/pages/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New page</Link>
+          <Link href={`/w/${slug}/t/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Table2 className="size-4" aria-hidden />New table</Link>
           <Link href={`/w/${slug}/spaces/new?parent=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Plus className="size-4" aria-hidden />Sub-space</Link>
         </div>
       )}

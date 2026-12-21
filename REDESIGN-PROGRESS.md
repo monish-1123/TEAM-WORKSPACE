@@ -6,10 +6,10 @@
 - [x] R2 App shell, command palette, shortcuts (sidebar + icon rail, user menu, mobile tab bar + drawer, Ctrl K palette with server search, shortcuts + cheat sheet, toasts, skeleton/error/404)
 - [x] R3 Database                       (Monty ran 0005 + the check in Supabase and replied done)
 - [x] R4 Workspaces + invites (tasks/pages/members/dashboard/radar under /w/[slug]; old URLs redirect; gallery, transfer, delete)
-- [ ] R5 Templates
+- [x] R5 Templates (4 workspace templates + blank, picker in new-workspace form; no page-template gallery or "add from template" in settings)
 - [x] R5a Spaces (sidebar tree, create/settings/members/delete, sub-spaces, space home; no drag-to-move or Trash UI yet)
 - [~] R5a+ sub-spaces + admin-only access done; personal workspace UX pending
-- [ ] R5b Tables (any rows/columns, column types, views, forms, tasks custom columns)
+- [~] R5b Tables: lean version (text/number/select/date/checkbox/url columns, inline edit, add/delete rows+columns, CSV export, RLS-backed). NOT built: board/calendar views, filters/sorts, formulas, relations, forms, realtime, tasks custom columns
 - [ ] R5c Block editor + page extras
 - [ ] R6 Restyle every screen + inbox
 - [ ] R7 Settings centre

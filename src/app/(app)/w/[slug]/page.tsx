@@ -18,11 +18,13 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   const { user } = await requireUser();
   const { workspace: w, role } = await getWorkspace(slug, user.id);
   const supabase = await createClient();
-  const [members, open, spaces] = await Promise.all([
+  const [members, open, spaces, tablesRes] = await Promise.all([
     supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", w.id),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", w.id).neq("status", "done"),
     supabase.from("spaces").select("*").eq("workspace_id", w.id).is("parent_space_id", null).is("deleted_at", null).order("position"),
+    supabase.from("db_tables").select("id, name, icon").eq("workspace_id", w.id).eq("kind", "custom").is("deleted_at", null).order("created_at"),
   ]);
+  const tables = tablesRes.data ?? [];
   const list = (spaces.data ?? []) as Space[];
   const canManage = hasRole(role, "admin");
 
@@ -54,22 +56,31 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
       <section>
         <h2 className="mb-3 text-sm font-medium">Spaces</h2>
         {list.length === 0 ? (
-          <EmptyState title="No spaces yet" hint="Spaces are the sections of a workspace, like channels. Creating them arrives in the next step." />
+          <EmptyState title="No spaces yet" hint="Spaces are the sections of a workspace, like channels. Use the + next to Spaces in the sidebar." />
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {list.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              <li key={s.id}><Link href={`/w/${w.slug}/s/${s.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent">
                 <span className="text-base" aria-hidden>{s.icon || "#"}</span>
                 <span className="flex-1 truncate font-medium">{s.name}</span>
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   {s.access === "admins" ? <ShieldCheck className="size-3.5" aria-hidden /> : s.access === "private" ? <Lock className="size-3.5" aria-hidden /> : null}
                   {ACCESS[s.access]}
                 </span>
-              </li>
+              </Link></li>
             ))}
           </ul>
         )}
       </section>
+
+      {tables.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-sm font-medium">Tables</h2>
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {tables.map((t) => <li key={t.id as string}><Link href={`/w/${w.slug}/t/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><span aria-hidden>{(t.icon as string) || "▦"}</span><span className="truncate font-medium">{t.name as string}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
