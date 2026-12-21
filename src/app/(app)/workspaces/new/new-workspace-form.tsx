@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { WorkspaceIcon } from "@/components/workspace-icon";
+import { TEMPLATES } from "@/lib/templates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +42,7 @@ export function NewWorkspaceForm() {
   const [color, setColor] = useState(COLORS[0]);
   const [desc, setDesc] = useState("");
   const [category, setCategory] = useState("society");
+  const [template, setTemplate] = useState("blank");
   const [tasksOn, setTasksOn] = useState(false);
   const [commentOn, setCommentOn] = useState(false);
   const [avail, setAvail] = useState<"idle" | "checking" | "yes" | "no">("idle");
@@ -61,6 +63,7 @@ export function NewWorkspaceForm() {
       <input type="hidden" name="icon" value={icon} />
       <input type="hidden" name="color" value={color} />
       <input type="hidden" name="category" value={category} />
+      <input type="hidden" name="template" value={template} />
       <input type="hidden" name="membersCanCreateTasks" value={tasksOn ? "1" : "0"} />
       <input type="hidden" name="viewersCanComment" value={commentOn ? "1" : "0"} />
 
@@ -116,6 +119,19 @@ export function NewWorkspaceForm() {
             className="h-8 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             {CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-sm font-medium">Start from a template</h2>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {TEMPLATES.map((t) => (
+            <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)}
+              className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors ${template === t.id ? "border-primary bg-primary-soft" : "border-border hover:bg-accent"}`}>
+              <span aria-hidden className="text-xl">{t.icon}</span>
+              <span><span className="block text-sm font-medium">{t.name}</span><span className="block text-[13px] text-muted-foreground">{t.blurb}</span></span>
+            </button>
+          ))}
         </div>
       </section>
 

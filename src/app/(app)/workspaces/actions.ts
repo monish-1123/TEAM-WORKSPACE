@@ -6,6 +6,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace, hasRole } from "@/lib/workspaces";
+import { addDays } from "date-fns";
+import { templateById, type WorkspaceTemplate } from "@/lib/templates";
 import type { ActionResult } from "@/lib/types";
 
 const slugRe = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
@@ -19,6 +21,7 @@ const createSchema = z.object({
   category: z.enum(["society", "engineering", "startup", "class", "event", "personal", "other"]),
   membersCanCreateTasks: z.boolean(),
   viewersCanComment: z.boolean(),
+  template: z.string().max(30),
 });
 
 export async function checkSlug(slug: string): Promise<boolean> {
@@ -40,6 +43,7 @@ export async function createWorkspace(_: ActionResult | null, form: FormData): P
     category: form.get("category"),
     membersCanCreateTasks: form.get("membersCanCreateTasks") === "1",
     viewersCanComment: form.get("viewersCanComment") === "1",
+    template: String(form.get("template") ?? "blank"),
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const v = parsed.data;
@@ -50,8 +54,58 @@ export async function createWorkspace(_: ActionResult | null, form: FormData): P
     p_members_can_create_tasks: v.membersCanCreateTasks, p_viewers_can_comment: v.viewersCanComment,
   });
   if (error) return { ok: false, error: error.message };
+  const tpl = templateById(v.template);
+  if (tpl.id !== "blank") {
+    const r = await applyTemplate(v.slug, tpl);
+    if (!r.ok) return { ok: false, error: `Workspace created, but the template failed: ${r.error}` };
+  }
   revalidatePath("/", "layout");
   redirect(`/w/${v.slug}`);
+}
+
+/** Inserts a template's labels, spaces, pages and tasks. Runs as the signed-in owner, so RLS still applies. */
+async function applyTemplate(slug: string, tpl: WorkspaceTemplate): Promise<ActionResult> {
+  const { user } = await requireUser();
+  const { workspace } = await getWorkspace(slug, user.id);
+  const supabase = await createClient();
+  const fail = (m: string): ActionResult => ({ ok: false, error: m });
+  const labelId = new Map<string, string>();
+  if (tpl.labels.length) {
+    const { data, error } = await supabase.from("labels").insert(tpl.labels.map((l) => ({ ...l, workspace_id: workspace.id }))).select("id, name");
+    if (error) return fail(error.message);
+    for (const l of data ?? []) labelId.set(l.name as string, l.id as string);
+  }
+  const spaceId = new Map<string, string>();
+  for (const [i, s] of tpl.spaces.entries()) {
+    const base = { workspace_id: workspace.id, icon: s.icon, color: s.color, access: s.access ?? "open", created_by: user.id };
+    const { data, error } = await supabase.from("spaces").insert({ ...base, name: s.name, position: i }).select("id").single();
+    if (error) return fail(error.message);
+    spaceId.set(s.name, data.id as string);
+    if (s.children?.length) {
+      const { error: e } = await supabase.from("spaces").insert(s.children.map((name, j) => ({ ...base, name, parent_space_id: data.id, position: j })));
+      if (e) return fail(e.message);
+    }
+  }
+  if (tpl.pages.length) {
+    const { error } = await supabase.from("pages").insert(tpl.pages.map((p) => {
+      const sp = p.space ? spaceId.get(p.space) : undefined;
+      return { title: p.title, content: p.content, owner_id: user.id, workspace_id: workspace.id, ...(sp ? { space_id: sp, visibility: "space" } : { visibility: "team" }) };
+    }));
+    if (error) return fail(error.message);
+  }
+  for (const t of tpl.tasks) {
+    const { data, error } = await supabase.from("tasks").insert({
+      title: t.title, description: t.description ?? "", priority: t.priority, workspace_id: workspace.id,
+      due_date: t.dueInDays === undefined ? null : addDays(new Date(), t.dueInDays).toISOString().slice(0, 10),
+    }).select("id").single();
+    if (error) return fail(error.message);
+    const lid = t.label ? labelId.get(t.label) : undefined;
+    if (lid) {
+      const { error: e } = await supabase.from("task_labels").insert({ task_id: data.id, label_id: lid });
+      if (e) return fail(e.message);
+    }
+  }
+  return { ok: true };
 }
 
 const flagSchema = z.object({
