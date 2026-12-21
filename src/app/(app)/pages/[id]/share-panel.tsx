@@ -25,7 +25,7 @@ function RemoveShare({ pageId, userId }: { pageId: string; userId: string }) {
 }
 
 export function SharePanel({ pageId, visibility, shares, people, ownerId }: {
-  pageId: string; visibility: "private" | "team"; shares: Share[]; people: Person[]; ownerId: string;
+  pageId: string; visibility: "private" | "team" | "space"; shares: Share[]; people: Person[]; ownerId: string;
 }) {
   const [vState, vAction] = useActionState(setVisibility, null);
   const [sState, sAction] = useActionState(addShare, null);

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Pages · Team Workspace" };
 
-type Row = { id: string; title: string; owner_id: string; visibility: "private" | "team"; updated_at: string };
+type Row = { id: string; title: string; owner_id: string; visibility: "private" | "team" | "space"; updated_at: string };
 
 export default async function PagesPage({ searchParams }: PageProps<"/pages">) {
   const sp = await searchParams;

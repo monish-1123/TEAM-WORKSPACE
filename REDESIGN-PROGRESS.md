@@ -4,7 +4,7 @@
 - [x] R0 Preflight + audit (branch `redesign`, packages, shadcn init)
 - [x] R1 Design system (OKLCH tokens, 7 accents, next-themes, 32 shadcn components, 12 app components, motion presets, contrast script, /dev/ui)
 - [x] R2 App shell, command palette, shortcuts (sidebar + icon rail, user menu, mobile tab bar + drawer, Ctrl K palette with server search, shortcuts + cheat sheet, toasts, skeleton/error/404)
-- [ ] R3 Database                       (🛑 Monty: run SQL + check)
+- [ ] R3 Database                       (🛑 migration + check written and tested locally; waiting for Monty to run it in Supabase)
 - [ ] R4 Workspaces + invites
 - [ ] R5 Templates
 - [ ] R5a Spaces (Notion-style sidebar tree, nested pages, trash)
@@ -27,6 +27,14 @@ Inconsistent: buttons/cards are class strings in `components/ui.ts`; inputs and 
 Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47) are the hubs; every action file imports both, so workspace scoping (R4) must go through `requireUser`/`requireAdmin` in `src/lib/auth.ts`.
 
 ## Decisions
+- R3: `supabase/migrations/0005_workspaces.sql` (one file, wrapped in begin/commit) and `supabase/tests/0004_check.sql`. I ran 0001 to 0005 on a throwaway in-memory Postgres (PGlite) with stubbed Supabase roles, seeded with an admin, a member, 2 tasks, 2 pages and 1 repo from before the migration, then exercised RLS as different users (31 scenarios, all passing). This is not the real Supabase, so Monty's run is still the final check.
+- R3: comments for tasks, pages and table rows live in one `comments` table (exactly one target column set).
+- R3: the home workspace is named "Team Workspace", slug `home`, with `members_can_create_tasks = false` so the live site behaves exactly as before. Triggers fill `workspace_id` with the home workspace when the old code omits it.
+- R3: the site super-admin counts as admin of team workspaces only, never personal ones.
+- R3: `task_overview` was dropped and recreated (it froze its columns) so it includes `workspace_id`, `status` and the other new task columns.
+- R3: `profiles` stay readable by every signed-in user (needed to invite by email); will revisit in R4/R7.
+- R3: personal workspace slug is `me-` plus the user id without dashes.
+- R3: spaces use a space-role fallback of editor (open) / viewer (closed); a workspace viewer is always capped at viewer.
 - Packages added in R0: `next-themes`, `sonner`, `cmdk`, `vaul`, shadcn (`clsx`, `tailwind-merge`, `class-variance-authority`, `tw-animate-css`, `radix-ui`). `motion` was already added earlier.
 - shadcn init overwrote `--accent` and added a self-referencing `--font-sans`; both repaired. R1 rebuilds the tokens fully.
 - REDESIGN.md says the new migration is `0004_workspaces.sql`, but `0004_service_role_grants.sql` already exists. The workspaces migration will be `0005_workspaces.sql`.
