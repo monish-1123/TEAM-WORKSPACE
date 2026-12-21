@@ -32,7 +32,7 @@ export function CheckinForm({ checkin }: { checkin: DailyCheckin | null }) {
             {moods.map((Icon, i) => (
               <label key={i} className="cursor-pointer">
                 <input type="radio" name="mood" value={i + 1} defaultChecked={checkin?.mood === i + 1} className="peer sr-only" aria-label={`Mood ${i + 1} of 5`} />
-                <span className="grid size-9 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-sunken peer-checked:bg-accent-soft peer-checked:text-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent">
+                <span className="grid size-9 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-sunken peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
                   <Icon className="size-5" strokeWidth={1.5} />
                 </span>
               </label>

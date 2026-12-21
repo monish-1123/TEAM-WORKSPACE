@@ -17,7 +17,7 @@ export function ProgressEditor({ taskId, userId, progress, status, note, compact
       <input type="hidden" name="task_id" value={taskId} />
       <input type="hidden" name="user_id" value={userId} />
       <div className="flex items-center gap-3">
-        <input type="range" name="progress" min={0} max={100} step={5} value={value} onChange={(e) => setValue(Number(e.target.value))} aria-label="Progress" className="h-1 flex-1 accent-[var(--accent)]" />
+        <input type="range" name="progress" min={0} max={100} step={5} value={value} onChange={(e) => setValue(Number(e.target.value))} aria-label="Progress" className="h-1 flex-1 accent-[var(--primary)]" />
         <span className="w-10 text-right font-mono text-sm tabular-nums">{value}%</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">

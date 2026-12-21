@@ -35,7 +35,7 @@ export function NavLinks({ isAdmin, onNavigate, idPrefix = "d" }: { isAdmin: boo
             {active && (
               <motion.span
                 layoutId={`nav-pill-${idPrefix}`}
-                className="absolute inset-0 rounded-lg bg-sunken shadow-[inset_0_0_0_1px_var(--line)]"
+                className="absolute inset-0 rounded-lg bg-sunken shadow-[inset_0_0_0_1px_var(--border)]"
                 transition={{ type: "spring", stiffness: 500, damping: 40 }}
               />
             )}

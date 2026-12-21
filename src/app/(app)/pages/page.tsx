@@ -41,7 +41,7 @@ export default async function PagesPage({ searchParams }: PageProps<"/pages">) {
         <nav className="flex gap-1" aria-label="Page view">
           {[["", "Mine and shared"], ["all", "All pages"]].map(([k, label]) => (
             <Link key={k} href={k ? `/pages?tab=${k}` : "/pages"} aria-current={(showAll ? "all" : "") === k ? "page" : undefined}
-              className={`h-8 rounded-lg px-3 text-sm leading-8 transition-colors ${(showAll ? "all" : "") === k ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--line)]" : "text-ink-2 hover:bg-sunken"}`}>{label}</Link>
+              className={`h-8 rounded-lg px-3 text-sm leading-8 transition-colors ${(showAll ? "all" : "") === k ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--border)]" : "text-ink-2 hover:bg-sunken"}`}>{label}</Link>
           ))}
         </nav>
       )}

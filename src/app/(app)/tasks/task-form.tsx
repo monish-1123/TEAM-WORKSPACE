@@ -42,7 +42,7 @@ export function TaskForm({ action, task, people, assigned = [] }: {
         <div className="grid gap-1 sm:grid-cols-2">
           {people.map((p) => (
             <label key={p.id} className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover:bg-sunken">
-              <input type="checkbox" name="assignees" value={p.id} defaultChecked={assigned.includes(p.id)} className="accent-[var(--accent)]" />
+              <input type="checkbox" name="assignees" value={p.id} defaultChecked={assigned.includes(p.id)} className="accent-[var(--primary)]" />
               <span className="truncate">{p.full_name}</span>
             </label>
           ))}

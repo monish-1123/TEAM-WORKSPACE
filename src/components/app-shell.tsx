@@ -11,12 +11,12 @@ export function AppShell({ name, avatarUrl, isAdmin, children }: Props) {
   const [open, setOpen] = useState(false);
   const sidebar = (idPrefix: string) => (
     <div className="flex h-full flex-col gap-6 p-4">
-      <span className="flex items-center gap-2 px-2.5 pt-1 text-[15px] font-medium tracking-tight"><span className="grid size-6 place-items-center rounded-md bg-accent text-accent-ink"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>Team Workspace</span>
+      <span className="flex items-center gap-2 px-2.5 pt-1 text-[15px] font-medium tracking-tight"><span className="grid size-6 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>Team Workspace</span>
       <NavLinks isAdmin={isAdmin} idPrefix={idPrefix} onNavigate={() => setOpen(false)} />
       <div className="mt-auto flex items-center gap-3 border-t border-line pt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="size-8 rounded-full" /> : (
-          <span className="grid size-8 place-items-center rounded-full bg-accent-soft text-sm font-medium text-accent">
+          <span className="grid size-8 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
             {name.charAt(0).toUpperCase()}
           </span>
         )}

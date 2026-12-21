@@ -2,7 +2,7 @@
 
 ## Phases
 - [x] R0 Preflight + audit (branch `redesign`, packages, shadcn init)
-- [ ] R1 Design system
+- [x] R1 Design system (OKLCH tokens, 7 accents, next-themes, 32 shadcn components, 12 app components, motion presets, contrast script, /dev/ui)
 - [ ] R2 App shell, command palette, shortcuts
 - [ ] R3 Database                       (🛑 Monty: run SQL + check)
 - [ ] R4 Workspaces + invites
@@ -33,8 +33,14 @@ Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47
 - Two redesign commits (teal tokens, Plus Jakarta Sans, dashboard ring) went to `main` before this plan was read; rule 3 applies from now on.
 - Body font: Plus Jakarta Sans (from the ui-ux-pro-max design-system search) instead of REDESIGN.md's Geist; Geist Mono kept for numbers. Instrument Serif kept for display headings.
 
+- shadcn here generates **Base UI** components (`@base-ui/react`, `render` prop instead of Radix `asChild`), and imports `cn` from a package named `cn`; replaced with a local `cn` (`clsx` + `tailwind-merge`) in `src/lib/utils.ts` and removed the `cn` package.
+- shadcn's `accent` is a hover surface; the brand colour is `primary` (REDESIGN.md calls it "accent"). Old `bg-accent` usages were renamed to `bg-primary`. Legacy names (`canvas`, `surface`, `ink`, `line`...) stay as aliases of the new roles so existing pages keep working until R6.
+- Dark mode is the `.dark` class (next-themes), not `prefers-color-scheme`.
+- `/dev/ui` is reachable only when `NODE_ENV !== "production"` (proxy allow-list + `notFound()`).
+
 ## Please look at (visual checks in a real browser, both themes, phone and desktop)
-- [ ] Landing, sign-in and dashboard after the teal restyle
+- [ ] Landing, sign-in and dashboard after the teal restyle, in light and dark
+- [ ] Run `npm run dev` and open http://localhost:3000/dev/ui: flip theme and each accent, check nothing looks broken
 
 ## Please test (needs a second Google account)
 - [ ] (filled in from R4)

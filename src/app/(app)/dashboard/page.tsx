@@ -6,13 +6,14 @@ import { card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/stats";
 import type { Status } from "@/lib/types";
-import { ActivityBars, ProgressRing } from "@/components/dashboard-bits";
+import { ActivityBars } from "@/components/dashboard-bits";
+import { ProgressRing } from "@/components/progress-ring";
 import { TeamTable } from "./team-table";
 
 export const metadata = { title: "Dashboard · Team Workspace" };
 
 const statusMeta: [Status, string, string][] = [
-  ["todo", "To do", "bg-ink-3/40"], ["in_progress", "In progress", "bg-accent"], ["blocked", "Blocked", "bg-bad"], ["done", "Done", "bg-ink-2"],
+  ["todo", "To do", "bg-ink-3/40"], ["in_progress", "In progress", "bg-primary"], ["blocked", "Blocked", "bg-bad"], ["done", "Done", "bg-ink-2"],
 ];
 
 export default async function DashboardPage() {
@@ -25,7 +26,7 @@ export default async function DashboardPage() {
   const first = (profile.full_name || "there").split(" ")[0];
   const stats: [string, number, string][] = [
     ["Open", d.cards.open, ""], ["Overdue", d.cards.overdue, d.cards.overdue ? "text-bad" : ""],
-    ["Due this week", d.cards.dueWeek, ""], ["Done in 7 days", d.cards.done7, "text-accent"],
+    ["Due this week", d.cards.dueWeek, ""], ["Done in 7 days", d.cards.done7, "text-primary"],
   ];
   const total = Object.values(d.statusCounts).reduce((a, b) => a + b, 0);
   const sum14 = d.activity.reduce((a, x) => a + x.count, 0);
@@ -132,7 +133,7 @@ export default async function DashboardPage() {
                 ))}
               </dl>
             ) : <p className="text-sm text-ink-2">No profile data yet.</p>}
-            <Link href="/my-day" className="inline-block text-sm text-accent underline underline-offset-2">Open My day</Link>
+            <Link href="/my-day" className="inline-block text-sm text-primary underline underline-offset-2">Open My day</Link>
           </div>
         </section>
       </div>

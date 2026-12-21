@@ -26,7 +26,7 @@ export function Nav() {
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight">
-          <span className="grid size-6 place-items-center rounded-md bg-accent text-accent-ink"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
+          <span className="grid size-6 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
           Team Workspace
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-ink-2 sm:flex" aria-label="Sections">
@@ -76,7 +76,7 @@ function Mockup() {
                 <div className="col-span-2 flex items-center gap-3">
                   <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
                     <motion.div
-                      className="h-full rounded-full bg-accent"
+                      className="h-full rounded-full bg-primary"
                       initial={{ width: 0 }} animate={{ width: `${r.pct}%` }}
                       transition={{ duration: 1.1, delay: 0.8 + i * 0.12, ease }}
                     />
@@ -104,7 +104,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
           className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2"
         >
-          <span className="size-1.5 rounded-full bg-accent" /> Free and open source, built for college societies
+          <span className="size-1.5 rounded-full bg-primary" /> Free and open source, built for college societies
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08, ease }}
@@ -159,7 +159,7 @@ export function Features() {
               whileHover={{ y: -3 }} transition={{ duration: 0.25, ease }}
               className="h-full rounded-2xl border border-line bg-surface p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)]"
             >
-              <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent"><Icon className="size-4.5" strokeWidth={1.5} /></span>
+              <span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary"><Icon className="size-4.5" strokeWidth={1.5} /></span>
               <h3 className="mt-5 text-base font-medium tracking-tight">{title}</h3>
               <p className="mt-2 text-sm text-ink-2">{body}</p>
             </motion.div>
@@ -207,7 +207,7 @@ export function Steps() {
         {steps.map(([n, t, b], i) => (
           <Reveal key={n} delay={i * 0.09} className="bg-surface">
             <div className="h-full p-7">
-              <span className="font-mono text-xs text-accent">{n}</span>
+              <span className="font-mono text-xs text-primary">{n}</span>
               <h3 className="mt-6 text-lg font-medium tracking-tight">{t}</h3>
               <p className="mt-2 text-sm text-ink-2">{b}</p>
             </div>

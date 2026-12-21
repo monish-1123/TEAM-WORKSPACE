@@ -10,7 +10,7 @@ export function Editor({ id, title, content }: { id: string; title: string; cont
   const [state, action] = useActionState(savePage, null);
   const [text, setText] = useState(content);
   const [tab, setTab] = useState<"write" | "preview">("write");
-  const tabCls = (t: string) => `h-8 rounded-lg px-3 text-sm transition-colors ${tab === t ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--line)]" : "text-ink-2 hover:bg-sunken"}`;
+  const tabCls = (t: string) => `h-8 rounded-lg px-3 text-sm transition-colors ${tab === t ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--border)]" : "text-ink-2 hover:bg-sunken"}`;
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="id" value={id} />
