@@ -12,15 +12,14 @@ export default async function SpaceSettingsPage({ params }: PageProps<"/w/[slug]
   const { workspace, role } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.from("spaces").select("*").eq("id", id).maybeSingle();
-  const space = data as Space | null;
-  if (!space || space.workspace_id !== workspace.id || space.deleted_at) notFound();
-  const { data: mine } = await supabase.rpc("space_role", { sp: id });
-  if (mine !== "owner") notFound();
-  const [mem, ws] = await Promise.all([
+  const [spaceRes, { data: mine }, mem, ws] = await Promise.all([
+    supabase.from("spaces").select("*").eq("id", id).maybeSingle(),
+    supabase.rpc("space_role", { sp: id }),
     supabase.from("space_members").select("user_id, role").eq("space_id", id),
     supabase.from("workspace_members").select("profiles(id, full_name)").eq("workspace_id", workspace.id),
   ]);
+  const space = spaceRes.data as Space | null;
+  if (!space || space.workspace_id !== workspace.id || space.deleted_at || mine !== "owner") notFound();
   const people = (ws.data ?? []).map((r) => r.profiles as unknown as { id: string; full_name: string } | null).filter((p): p is { id: string; full_name: string } => !!p);
   const name = new Map(people.map((p) => [p.id, p.full_name]));
   const members = (mem.data ?? []).map((m) => ({ userId: m.user_id as string, role: m.role as string, name: name.get(m.user_id as string) ?? "Member" }));

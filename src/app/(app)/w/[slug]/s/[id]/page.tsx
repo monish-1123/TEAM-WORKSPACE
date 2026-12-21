@@ -16,16 +16,17 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
   const { user, workspace } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const { data: space } = await supabase.from("spaces").select("*").eq("id", id).maybeSingle();
-  const sp = space as Space | null;
-  if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
-  const [kids, pages, tables, mem, role] = await Promise.all([
+  // all queries only need the id, so they run together; RLS hides what you cannot see
+  const [spaceRes, kids, pages, tables, mem, role] = await Promise.all([
+    supabase.from("spaces").select("*").eq("id", id).maybeSingle(),
     supabase.from("spaces").select("id, name, icon, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
     supabase.from("pages").select("id, title, icon, updated_at").eq("space_id", id).is("parent_page_id", null).is("deleted_at", null).order("updated_at", { ascending: false }),
     supabase.from("db_tables").select("id, name, icon, updated_at").eq("space_id", id).is("deleted_at", null).order("created_at"),
     supabase.from("space_members").select("user_id, role").eq("space_id", id),
     supabase.rpc("space_role", { sp: id }),
   ]);
+  const sp = spaceRes.data as Space | null;
+  if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
   const mine = (role.data as string | null) ?? "viewer";
   const canEdit = mine === "owner" || mine === "editor";
   const isOwner = mine === "owner" || (mem.data ?? []).some((m) => m.user_id === user.id && m.role === "owner");

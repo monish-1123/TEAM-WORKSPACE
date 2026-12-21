@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { motion } from "motion/react";
 import { Check, CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
 import { CountUp, ease, Reveal } from "./motion";
 import { GoogleButton } from "./google-button";
@@ -93,12 +92,8 @@ function Mockup() {
 }
 
 export function Hero() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 60]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.96]);
   return (
-    <section ref={ref} className="relative mx-auto max-w-6xl px-6 pb-24 pt-20 md:pt-28">
+    <section className="relative mx-auto max-w-6xl px-6 pb-24 pt-20 md:pt-28">
       <div className="mx-auto max-w-3xl text-center">
         <motion.p
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
@@ -126,7 +121,6 @@ export function Hero() {
         </motion.div>
       </div>
       <motion.div
-        style={{ y, scale }}
         initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.35, ease }}
         className="mx-auto mt-16 max-w-4xl"
       >

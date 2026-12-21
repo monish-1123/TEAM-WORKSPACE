@@ -3,9 +3,16 @@ import { redirect } from "next/navigation";
 import type { Profile } from "@/lib/types";
 import { createClient } from "@/lib/supabase/server";
 
-export const getCurrentUser = cache(async () => {
+/** One auth round trip per request; everything else reuses it. */
+export const getAuthUser = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  return user;
+});
+
+export const getCurrentUser = cache(async () => {
+  const supabase = await createClient();
+  const user = await getAuthUser();
   if (!user) return null;
   // profiles table arrives in Phase 2; until then fall back to Google metadata.
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();

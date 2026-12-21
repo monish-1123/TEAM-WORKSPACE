@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { CalendarCheck, CheckSquare, Check, LayoutDashboard, Menu, PanelLeft, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CommandPalette } from "./command-palette";
+import dynamic from "next/dynamic";
 import { Kbd } from "./kbd";
 import { NavLinks } from "./nav-links";
-import { ShortcutsDialog } from "./shortcuts-dialog";
+// cmdk + search code load as separate chunks, off the first paint
+const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
+const ShortcutsDialog = dynamic(() => import("./shortcuts-dialog").then((m) => m.ShortcutsDialog), { ssr: false });
 import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
