@@ -29,7 +29,7 @@ Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47
 ## Decisions
 - R3: `supabase/migrations/0005_workspaces.sql` (one file, wrapped in begin/commit) and `supabase/tests/0004_check.sql`. I ran 0001 to 0005 on a throwaway in-memory Postgres (PGlite) with stubbed Supabase roles, seeded with an admin, a member, 2 tasks, 2 pages and 1 repo from before the migration, then exercised RLS as different users (31 scenarios, all passing). This is not the real Supabase, so Monty's run is still the final check.
 - R3: comments for tasks, pages and table rows live in one `comments` table (exactly one target column set).
-- R3: task creation: owners and admins always can; plain members only when the OWNER switches on `members_can_create_tasks` (default off for every workspace, enforced by a trigger so admins cannot flip it). Home workspace is "Team Workspace", slug `home`. Triggers fill `workspace_id` with it when old code omits it.
+- R3: task creation: owners and admins always can; plain members only when the OWNER switches on `members_can_create_tasks` (default off for every workspace, enforced by a trigger so admins cannot flip it). Home workspace ("Team Workspace") starts with it ON, slug `home`. Triggers fill `workspace_id` with it when old code omits it.
 - R3: the site super-admin counts as admin of team workspaces only, never personal ones.
 - R3: `task_overview` was dropped and recreated (it froze its columns) so it includes `workspace_id`, `status` and the other new task columns.
 - R3: `profiles` stay readable by every signed-in user (needed to invite by email); will revisit in R4/R7.

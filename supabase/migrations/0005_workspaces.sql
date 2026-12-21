@@ -654,7 +654,7 @@ begin
   select id into h from public.workspaces where is_home;
   if h is not null then return h; end if;
   insert into public.workspaces (slug, name, is_home, auto_join, created_by, members_can_create_tasks, category)
-  values ('home', 'Team Workspace', true, true, owner, false, 'society') returning id into h;
+  values ('home', 'Team Workspace', true, true, owner, true, 'society') returning id into h;
   insert into public.workspace_members (workspace_id, user_id, role) values (h, owner, 'owner');
   perform public.ensure_tasks_table(h);
   return h;
