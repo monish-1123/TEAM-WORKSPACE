@@ -10,7 +10,7 @@
 - [x] 6 Dashboard
 - [x] 7 Polish + deploy                 (🛑 Monty: GitHub + Vercel + Supabase URLs)
 - [x] 8 Reminders (later)              (🛑 Monty: SQL + secrets)
-- [ ] 9 Conflict radar (later)         (🛑 Monty: SQL, optional token)
+- [x] 9 Conflict radar (later)         (🛑 Monty: SQL, optional token)
 
 ## Versions
 next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
@@ -37,6 +37,7 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - [ ] Mobile width: menu button opens the sidebar
 
 ## Notes
+- Phase 9 verified live by Monty: README.md conflict across 4 open PRs shown. All phases 0-9 complete.
 - Phases 8 and 9 code written and building. Waiting on Monty: run 0002 + 0003 SQL, set secrets (see chat), VAPID_SUBJECT email. `export const dynamic` not used in the cron route: cacheComponents forbids it and route handlers reading headers are dynamic anyway.
 - MVP complete (Phases 0-7). Live at https://team-workspace-steel.vercel.app (Vercel project monish-1123/team-workspace, deployed via CLI; GitHub auto-deploy not connected).
 - Phase 7 security checklist verified in code: RLS on all 8 tables (migration), no anon grants, every action calls requireUser/requireAdmin + zod, only URL and publishable key are NEXT_PUBLIC_, callback only follows relative paths, Markdown has no raw HTML, https enforced in zod and SQL. Monty can still run the pg_tables RLS query in Supabase to confirm.
