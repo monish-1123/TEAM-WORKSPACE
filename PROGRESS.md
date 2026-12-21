@@ -4,7 +4,7 @@
 - [x] 0 Preflight
 - [x] 1 Auth + app shell
 - [x] 2 Database + profiles + members  (🛑 Monty: run SQL, make self admin)
-- [ ] 3 Tasks
+- [x] 3 Tasks
 - [ ] 4 My day
 - [ ] 5 Pages
 - [ ] 6 Dashboard
@@ -23,6 +23,8 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - Not used: Astryx (StyleX + 150 components, clashes with Tailwind and the dependency limit), 21st MCP (needs account API key). Could not identify a "hairline" repo; hairline borders are built into the tokens.
 
 ## Please test (needs a real browser / second Google account)
+- [ ] Phase 3: admin creates a task, assigns two people, adds a Meet and a Docs link; overall % equals the average of the two
+- [ ] Phase 3: assignee changes own progress and sees it in Activity; a non-assignee member sees no edit controls and no add-link form
 - [ ] Phase 2: sign in with a second Google account, confirm /admin redirects to /dashboard and the account is a member
 - [ ] Phase 2: /settings saves name, GitHub and timezone; /members lists everyone; admin can edit role, position, join date
 - [ ] Sign in with Google: lands on /dashboard with sidebar, avatar and name
