@@ -25,7 +25,7 @@ create table public.workspaces (
   website     text check (website is null or website ~* '^https://'),
   kind        text not null default 'team' check (kind in ('team','personal')),
   visibility  text not null default 'invite' check (visibility in ('invite','link')),
-  members_can_create_tasks  boolean not null default true,
+  members_can_create_tasks  boolean not null default false,  -- owner must allow it
   members_can_create_spaces boolean not null default true,
   viewers_can_comment       boolean not null default false,
   who_can_invite text not null default 'admins' check (who_can_invite in ('admins','members')),
@@ -794,6 +794,20 @@ create trigger repos_scope  before update on public.repos      for each row exec
 create trigger spaces_scope before update on public.spaces     for each row execute function public.forbid_scope_change();
 create trigger dbt_scope    before update on public.db_tables  for each row execute function public.forbid_scope_change();
 create trigger ws_scope     before update on public.workspaces for each row execute function public.forbid_scope_change();
+
+-- only the owner decides whether plain members may create tasks
+create or replace function public.guard_owner_settings()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select auth.uid()) is not null
+     and new.members_can_create_tasks is distinct from old.members_can_create_tasks
+     and public.ws_role(old.id) is distinct from 'owner' then
+    raise exception 'Only the workspace owner can change whether members may create tasks';
+  end if;
+  return new;
+end; $$;
+create trigger ws_owner_settings before update on public.workspaces
+  for each row execute function public.guard_owner_settings();
 
 create or replace function public.guard_member_insert()
 returns trigger language plpgsql security definer set search_path = '' as $$
