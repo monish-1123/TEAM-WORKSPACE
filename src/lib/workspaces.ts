@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Workspace, WorkspaceRole } from "@/lib/types";
 
-export const ROLE_RANK: Record<WorkspaceRole, number> = { viewer: 0, member: 1, admin: 2, owner: 3 };
-
-export const hasRole = (role: WorkspaceRole | null | undefined, min: WorkspaceRole) =>
-  !!role && ROLE_RANK[role] >= ROLE_RANK[min];
+export { hasRole, ROLE_RANK } from "@/lib/workspaces-client";
 
 /** Workspaces the signed-in user belongs to, with their role. RLS limits this to their own memberships. */
 export const getMyWorkspaces = cache(async (userId: string) => {

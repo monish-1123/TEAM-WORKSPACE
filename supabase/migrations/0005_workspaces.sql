@@ -1018,7 +1018,8 @@ $$;
 
 create or replace function public.create_workspace(
   p_name text, p_slug text, p_icon text default '', p_color text default '#0f766e',
-  p_description text default '', p_category text default 'other', p_visibility text default 'invite')
+  p_description text default '', p_category text default 'other', p_visibility text default 'invite',
+  p_members_can_create_tasks boolean default false, p_viewers_can_comment boolean default false)
 returns public.workspaces language plpgsql security definer set search_path = '' as $$
 declare uid uuid := (select auth.uid()); w public.workspaces;
 begin
@@ -1027,9 +1028,11 @@ begin
   if (select count(*) from public.workspaces where created_by = uid and kind = 'team') >= 20 then
     raise exception 'You have reached the limit of 20 workspaces';
   end if;
-  insert into public.workspaces (slug, name, icon, color, description, category, visibility, kind, created_by)
+  insert into public.workspaces (slug, name, icon, color, description, category, visibility, kind, created_by,
+                                 members_can_create_tasks, viewers_can_comment)
   values (p_slug, p_name, coalesce(p_icon, ''), coalesce(p_color, '#0f766e'), coalesce(p_description, ''),
-          coalesce(p_category, 'other'), coalesce(p_visibility, 'invite'), 'team', uid)
+          coalesce(p_category, 'other'), coalesce(p_visibility, 'invite'), 'team', uid,
+          coalesce(p_members_can_create_tasks, false), coalesce(p_viewers_can_comment, false))
   returning * into w;
   insert into public.workspace_members (workspace_id, user_id, role) values (w.id, uid, 'owner');
   perform public.ensure_tasks_table(w.id);
@@ -1081,9 +1084,9 @@ begin
   delete from public.workspace_members where workspace_id = ws and user_id = (select auth.uid());
 end; $$;
 
-revoke execute on function public.create_workspace(text,text,text,text,text,text,text), public.accept_invite(text),
+revoke execute on function public.create_workspace(text,text,text,text,text,text,text,boolean,boolean), public.accept_invite(text),
   public.transfer_ownership(uuid,uuid), public.leave_workspace(uuid), public.slug_available(text) from public, anon;
-grant execute on function public.create_workspace(text,text,text,text,text,text,text), public.accept_invite(text),
+grant execute on function public.create_workspace(text,text,text,text,text,text,text,boolean,boolean), public.accept_invite(text),
   public.transfer_ownership(uuid,uuid), public.leave_workspace(uuid), public.slug_available(text) to authenticated;
 revoke execute on function public.ensure_home(uuid), public.ensure_tasks_table(uuid), public.create_personal_workspace(uuid)
   from public, anon, authenticated;

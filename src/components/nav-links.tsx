@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { navGroups } from "@/lib/nav";
+import { navGroups as defaultGroups, type NavGroup } from "@/lib/nav";
 import { spring } from "@/lib/motion";
 
-export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false }: { onNavigate?: () => void; idPrefix?: string; collapsed?: boolean }) {
+export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups = defaultGroups }: { onNavigate?: () => void; idPrefix?: string; collapsed?: boolean; groups?: NavGroup[] }) {
   const pathname = usePathname();
   return (
     <nav className="flex flex-col gap-5" aria-label="Main">
-      {navGroups.map((g) => (
+      {groups.map((g) => (
         <div key={g.label} className="flex flex-col gap-0.5">
           {!collapsed && <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-subtle-foreground">{g.label}</p>}
           {g.items.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(href + "/");
+            const active = pathname === href || (!/^\/w\/[^/]+$/.test(href) && pathname.startsWith(href + "/"));
             return (
               <Link
                 key={href}

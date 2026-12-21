@@ -12,8 +12,11 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ThemeToggle } from "./theme-toggle";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
 import { UserMenu } from "./user-menu";
+import { WorkspaceRail, type RailWorkspace } from "./workspace-rail";
+import { workspaceGroups } from "@/lib/nav";
+import { hasRole } from "@/lib/workspaces-client";
 
-type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; children: React.ReactNode };
+type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; workspaces?: (RailWorkspace & { role: string })[]; children: React.ReactNode };
 
 const COLLAPSE_KEY = "tw-sidebar-collapsed";
 const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("tw-pref", cb); window.removeEventListener("storage", cb); }; };
@@ -27,7 +30,7 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
   );
 }
 
-export function AppShell({ name, email, avatarUrl, isAdmin, children }: Props) {
+export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribe, () => localStorage.getItem(COLLAPSE_KEY) === "1", () => false);
@@ -35,6 +38,9 @@ export function AppShell({ name, email, avatarUrl, isAdmin, children }: Props) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const lastG = useRef(0);
+  const slug = /^\/w\/([^/]+)/.exec(pathname)?.[1] ?? null;
+  const currentWs = slug ? workspaces.find((w) => w.slug === slug) : undefined;
+  const groups = currentWs ? workspaceGroups(currentWs.slug, hasRole(currentWs.role, "admin")) : undefined;
 
   const toggleSidebar = useCallback(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "0" : "1");
@@ -79,12 +85,18 @@ export function AppShell({ name, email, avatarUrl, isAdmin, children }: Props) {
 
   return (
     <div className="flex min-h-screen bg-background">
+      {workspaces.length > 0 && <WorkspaceRail workspaces={workspaces} />}
       <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col gap-4 p-3 transition-[width] duration-200 md:flex ${collapsed ? "w-[68px]" : "w-[248px]"}`}>
         <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
-          <Brand collapsed={collapsed} />
+          {currentWs ? (
+            <div className="flex min-w-0 items-center gap-2 px-1.5 py-1" title={currentWs.name}>
+              {!collapsed && <span className="truncate text-[15px] font-medium tracking-tight">{currentWs.name}</span>}
+              {!collapsed && <span className="shrink-0 rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-medium capitalize text-primary">{currentWs.role}</span>}
+            </div>
+          ) : <Brand collapsed={collapsed} />}
         </div>
         {searchButton(collapsed)}
-        <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} /></div>
+        <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} groups={groups} /></div>
         <div className="space-y-1">
           <button onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar ["
             className={`flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}>
@@ -125,7 +137,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, children }: Props) {
           <DrawerTitle className="sr-only">Menu</DrawerTitle>
           <DrawerDescription className="sr-only">Navigate Team Workspace</DrawerDescription>
           <div className="space-y-4 p-4">
-            <NavLinks idPrefix="m" onNavigate={() => setMenuOpen(false)} />
+            <NavLinks idPrefix="m" groups={groups} onNavigate={() => setMenuOpen(false)} />
             <div className="border-t border-border pt-3">
               <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} onShortcuts={() => { setMenuOpen(false); openHelp(); }} />
             </div>
