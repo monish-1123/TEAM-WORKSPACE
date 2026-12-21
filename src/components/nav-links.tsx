@@ -17,7 +17,7 @@ const links = [
 export function NavLinks({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-col gap-1" aria-label="Main">
+    <nav className="flex flex-col gap-0.5" aria-label="Main">
       {links.filter((l) => !l.admin || isAdmin).map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(href + "/");
         return (
@@ -26,13 +26,13 @@ export function NavLinks({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate
             href={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+            className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ${
               active
-                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                ? "bg-sunken font-medium text-ink shadow-[inset_0_0_0_1px_var(--line)]"
+                : "text-ink-2 hover:bg-sunken hover:text-ink"
             }`}
           >
-            <Icon className="size-4" aria-hidden /> {label}
+            <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden /> {label}
           </Link>
         );
       })}

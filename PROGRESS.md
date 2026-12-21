@@ -19,6 +19,9 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - Env var for the Supabase key stays `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (already in Monty's .env.local and used by existing code), not `..._ANON_KEY` as BUILD.md says.
 - Lint script changed to `eslint .`.
 
+- Design system (Phase 1.5): tokens in `src/app/globals.css` (graphite + one green accent `--accent`, hairline `--line`, mono for figures), shared class strings in `src/components/ui.ts`. Always use semantic colours (`bg-surface`, `text-ink-2`, `border-line`, `bg-accent`), never raw zinc/indigo. Rules taken from unslop (CC BY 4.0, Damir Sokolovsky) and Hallmark: no gradients/glows/emoji, sentence case, 4px grid, weights 400/500, `tabular-nums` figures, named transitions only.
+- Not used: Astryx (StyleX + 150 components, clashes with Tailwind and the dependency limit), 21st MCP (needs account API key). Could not identify a "hairline" repo; hairline borders are built into the tokens.
+
 ## Please test (needs a real browser / second Google account)
 - [ ] Sign in with Google: lands on /dashboard with sidebar, avatar and name
 - [ ] Sign out button returns to / and /dashboard then redirects to /login

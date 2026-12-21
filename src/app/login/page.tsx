@@ -8,23 +8,21 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/login">["
   const next = typeof sp.next === "string" ? sp.next : "/dashboard";
   const failed = typeof sp.error === "string";
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">Team Workspace</h1>
-      <p className="max-w-sm text-zinc-600 dark:text-zinc-400">
-        Tasks, daily plans and shared notes for your computer society.
-      </p>
-      {failed && (
-        <p role="alert" className="text-sm text-red-600">Sign-in failed. Please try again.</p>
-      )}
-      <GoogleButton next={next} />
-    </main>
+    <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-8">
+      <h1 className="text-xl font-medium tracking-tight">Sign in</h1>
+      <p className="mt-1 text-sm text-ink-2">Use the Google account your society knows you by.</p>
+      {failed && <p role="alert" className="mt-4 text-sm text-bad">Sign-in failed. Try again.</p>}
+      <div className="mt-6"><GoogleButton next={next} /></div>
+    </div>
   );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <Suspense>
-      <LoginForm searchParams={searchParams} />
-    </Suspense>
+    <main className="flex flex-1 items-center justify-center p-6">
+      <Suspense>
+        <LoginForm searchParams={searchParams} />
+      </Suspense>
+    </main>
   );
 }

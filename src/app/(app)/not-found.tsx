@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { btnQuiet, card } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <div className="rounded-xl border border-zinc-200 p-8 text-center dark:border-zinc-800">
-      <h1 className="text-lg font-semibold">Not found</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">That page doesn&apos;t exist, or you can&apos;t see it.</p>
-      <Link href="/dashboard" className="mt-4 inline-block text-sm font-medium text-indigo-600">Back to dashboard</Link>
+    <div className={`${card} p-8 text-center`}>
+      <h1 className="text-base font-medium">Not found</h1>
+      <p className="mt-1 text-sm text-ink-2">That page doesn&apos;t exist, or you can&apos;t see it.</p>
+      <Link href="/dashboard" className={`${btnQuiet} mt-4`}>Back to dashboard</Link>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Check } from "lucide-react";
 import { GoogleButton } from "@/components/google-button";
+import { TaskPreview } from "@/components/task-preview";
 import { getCurrentUser } from "@/lib/auth";
 
 async function RedirectIfSignedIn() {
@@ -11,22 +11,20 @@ async function RedirectIfSignedIn() {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-12 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
       <Suspense><RedirectIfSignedIn /></Suspense>
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight">Team Workspace</h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          A free workspace for your college computer society.
+      <div className="rise">
+        <p className="font-mono text-sm text-ink-3">Team Workspace</p>
+        <h1 className="mt-4 text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl">
+          Know who is doing what, and how far along it is
+        </h1>
+        <p className="mt-5 max-w-md text-base text-ink-2">
+          Admins assign tasks. Members update their own progress, plan the day and keep notes.
+          Everyone sees how the society is doing.
         </p>
+        <div className="mt-8"><GoogleButton /></div>
       </div>
-      <ul className="space-y-2 text-left">
-        {["Tasks with per-person progress", "A daily plan and check-in", "Private, shareable notes"].map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <Check className="size-4 text-indigo-600" aria-hidden /> {t}
-          </li>
-        ))}
-      </ul>
-      <GoogleButton />
+      <div className="rise [animation-delay:80ms]"><TaskPreview /></div>
     </main>
   );
 }
