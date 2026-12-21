@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Space } from "@/lib/types";
 import { getWorkspace, hasRole } from "@/lib/workspaces";
+import { LeaveButton } from "./leave-button";
 
 export const metadata = { title: "Workspace · Team Workspace" };
 
@@ -37,6 +38,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
           </div>
           <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium capitalize text-primary">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
           {canManage && <Link href={`/w/${w.slug}/settings`} className="rounded-md border border-border px-3 py-1.5 text-sm transition-colors hover:bg-accent">Settings</Link>}
+          {role !== "owner" && <LeaveButton slug={w.slug} name={w.name} />}
         </div>
       </section>
 

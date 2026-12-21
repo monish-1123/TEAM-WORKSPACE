@@ -4,7 +4,7 @@
 - [x] R0 Preflight + audit (branch `redesign`, packages, shadcn init)
 - [x] R1 Design system (OKLCH tokens, 7 accents, next-themes, 32 shadcn components, 12 app components, motion presets, contrast script, /dev/ui)
 - [x] R2 App shell, command palette, shortcuts (sidebar + icon rail, user menu, mobile tab bar + drawer, Ctrl K palette with server search, shortcuts + cheat sheet, toasts, skeleton/error/404)
-- [ ] R3 Database                       (🛑 migration + check written and tested locally; waiting for Monty to run it in Supabase)
+- [x] R3 Database                       (Monty ran 0005 + the check in Supabase and replied done)
 - [ ] R4 Workspaces + invites
 - [ ] R5 Templates
 - [ ] R5a Spaces (Notion-style sidebar tree, nested pages, trash)
@@ -27,7 +27,7 @@ Inconsistent: buttons/cards are class strings in `components/ui.ts`; inputs and 
 Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47) are the hubs; every action file imports both, so workspace scoping (R4) must go through `requireUser`/`requireAdmin` in `src/lib/auth.ts`.
 
 ## Decisions
-- R4 (partly done): Discord-style workspace rail (64px column of workspace tiles with a sliding active pill and a "+" tile) left of the sidebar. New workspace page `/workspaces/new` has the Permissions switches (members can create tasks, viewers can comment, both default OFF). `/w/[slug]` overview and `/w/[slug]/settings` (owner-only task switch, admins manage the rest) exist. `create_workspace` RPC takes the two switches. The home workspace still uses the old top-level routes. Still to do in R4: tasks/pages/members/radar under `/w/[slug]`, invites + `/join/[code]`, workspaces gallery, switcher menu, delete/transfer/leave.
+- R4 (partly done): Discord-style workspace rail (64px column of workspace tiles with a sliding active pill and a "+" tile) left of the sidebar. New workspace page `/workspaces/new` has the Permissions switches (members can create tasks, viewers can comment, both default OFF). `/w/[slug]` overview and `/w/[slug]/settings` (owner-only task switch, admins manage the rest) exist. `create_workspace` RPC takes the two switches. The home workspace still uses the old top-level routes. Also done: invite links (7 days, role per link, revoke), `/join/[code]` (no workspace preview, would need a new RPC), members list with role change and remove, Leave button. Still to do in R4: tasks/pages/members/radar under `/w/[slug]`, workspaces gallery, switcher menu, transfer ownership, delete workspace.
 - Spaces ("channels") list on the overview shows lock icons for private and admins-only spaces; creating spaces comes in R5a.
 - R3: `supabase/migrations/0005_workspaces.sql` (one file, wrapped in begin/commit) and `supabase/tests/0004_check.sql`. I ran 0001 to 0005 on a throwaway in-memory Postgres (PGlite) with stubbed Supabase roles, seeded with an admin, a member, 2 tasks, 2 pages and 1 repo from before the migration, then exercised RLS as different users (31 scenarios, all passing). This is not the real Supabase, so Monty's run is still the final check.
 - R3: comments for tasks, pages and table rows live in one `comments` table (exactly one target column set).

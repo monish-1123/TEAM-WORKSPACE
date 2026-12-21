@@ -97,3 +97,81 @@ export async function saveWorkspaceGeneral(_: ActionResult | null, form: FormDat
   revalidatePath(`/w/${p.data.slug}`, "layout");
   return { ok: true };
 }
+
+// ---------- invites and members ----------
+const roleSchema = z.enum(["admin", "member", "viewer"]);
+
+export async function createInvite(slug: string, role: string): Promise<ActionResult & { code?: string }> {
+  const { user } = await requireUser();
+  const r = roleSchema.safeParse(role);
+  if (!r.success || !slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const { workspace, role: mine } = await getWorkspace(slug, user.id);
+  if (!hasRole(mine, "admin") && !(workspace.who_can_invite === "members" && hasRole(mine, "member"))) return { ok: false, error: "You cannot invite people here" };
+  if (r.data === "admin" && !hasRole(mine, "admin")) return { ok: false, error: "Only admins can invite admins" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspace_invites")
+    .insert({ workspace_id: workspace.id, role: r.data, expires_at: new Date(Date.now() + 7 * 864e5).toISOString() })
+    .select("code").single();
+  if (error) return { ok: false, error: error.message };
+  revalidatePath(`/w/${slug}/settings`);
+  return { ok: true, code: data.code as string };
+}
+
+export async function revokeInvite(slug: string, id: string): Promise<ActionResult> {
+  await requireUser();
+  if (!z.uuid().safeParse(id).success || !slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspace_invites").update({ revoked_at: new Date().toISOString() }).eq("id", id).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "You are not allowed to do that" };
+  revalidatePath(`/w/${slug}/settings`);
+  return { ok: true };
+}
+
+export async function acceptInvite(code: string): Promise<ActionResult> {
+  await requireUser();
+  if (!/^[0-9a-f]{32,128}$/i.test(code)) return { ok: false, error: "This invite is not valid any more" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("accept_invite", { p_code: code });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/", "layout");
+  redirect(`/w/${data as string}`);
+}
+
+export async function setMemberRole(slug: string, userId: string, role: string): Promise<ActionResult> {
+  const { user } = await requireUser();
+  const r = roleSchema.safeParse(role);
+  if (!r.success || !z.uuid().safeParse(userId).success || !slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const { workspace, role: mine } = await getWorkspace(slug, user.id);
+  if (!hasRole(mine, "admin")) return { ok: false, error: "Only admins can change roles" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspace_members").update({ role: r.data }).eq("workspace_id", workspace.id).eq("user_id", userId).select("user_id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "That person's role cannot be changed" };
+  revalidatePath(`/w/${slug}/settings`);
+  return { ok: true };
+}
+
+export async function removeMember(slug: string, userId: string): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (!z.uuid().safeParse(userId).success || !slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const { workspace, role: mine } = await getWorkspace(slug, user.id);
+  if (!hasRole(mine, "admin")) return { ok: false, error: "Only admins can remove people" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspace_members").delete().eq("workspace_id", workspace.id).eq("user_id", userId).select("user_id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "That person cannot be removed" };
+  revalidatePath(`/w/${slug}/settings`);
+  return { ok: true };
+}
+
+export async function leaveWorkspace(slug: string): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (!slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const { workspace } = await getWorkspace(slug, user.id);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_workspace", { ws: workspace.id });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
