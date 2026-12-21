@@ -9,3 +9,16 @@ export function daysUntil(due: string, tz: string): number {
 }
 
 export const isOverdue = (due: string | null, tz: string) => !!due && daysUntil(due, tz) < 0;
+
+export function addDays(day: string, n: number): string {
+  return new Date(Date.parse(day + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+// Consecutive days with a check-in, ending today (or yesterday if today isn't done yet).
+export function checkinStreak(days: string[], today: string): number {
+  const set = new Set(days);
+  let d = set.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (set.has(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
