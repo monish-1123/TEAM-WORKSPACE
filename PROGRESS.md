@@ -23,14 +23,14 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - Not used: Astryx (StyleX + 150 components, clashes with Tailwind and the dependency limit), 21st MCP (needs account API key). Could not identify a "hairline" repo; hairline borders are built into the tokens.
 
 ## Please test (needs a real browser / second Google account)
-- [ ] Phase 8: /settings/notifications: send test email and test push; enable a morning time and confirm one digest per day
+- [x] Phase 8: /settings/notifications: send test email and test push; enable a morning time and confirm one digest per day
 - [x] Phase 8: GitHub Actions secrets set, reminders workflow ran green
 - [ ] Phase 6: dashboard numbers match the tasks list by hand; page renders with zero tasks
-- [ ] Phase 5: member A private page is invisible to B until shared; View lets B read only; Edit lets B edit but not see sharing controls; admin sees all under Pages > All pages
+- [x] Phase 5: member A private page is invisible to B until shared; View lets B read only; Edit lets B edit but not see sharing controls; admin sees all under Pages > All pages
 - [ ] Phase 4: save the check-in twice on one day, confirm one row updates (no duplicate); quick progress on My day shows on the task page
 - [ ] Phase 3: admin creates a task, assigns two people, adds a Meet and a Docs link; overall % equals the average of the two
-- [ ] Phase 3: assignee changes own progress and sees it in Activity; a non-assignee member sees no edit controls and no add-link form
-- [ ] Phase 2: sign in with a second Google account, confirm /admin redirects to /dashboard and the account is a member
+- [x] Phase 3: assignee changes own progress and sees it in Activity; a non-assignee member sees no edit controls and no add-link form
+- [x] Phase 2: sign in with a second Google account, confirm /admin redirects to /dashboard and the account is a member
 - [ ] Phase 2: /settings saves name, GitHub and timezone; /members lists everyone; admin can edit role, position, join date
 - [ ] Sign in with Google: lands on /dashboard with sidebar, avatar and name
 - [ ] Sign out button returns to / and /dashboard then redirects to /login
