@@ -10,12 +10,12 @@
 - [x] R5a Spaces (sidebar tree, create/settings/members/delete, sub-spaces, space home; no drag-to-move or Trash UI yet)
 - [~] R5a+ sub-spaces + admin-only access done; personal workspace UX pending
 - [~] R5b Tables: lean version (text/number/select/date/checkbox/url columns, inline edit, add/delete rows+columns, CSV export, RLS-backed). NOT built: board/calendar views, filters/sorts, formulas, relations, forms, realtime, tasks custom columns
-- [ ] R5c Block editor + page extras
-- [ ] R6 Restyle every screen + inbox
-- [ ] R7 Settings centre
-- [ ] R8 Onboarding + empty states
-- [ ] R9 Landing + sign-in
-- [ ] R10 Polish + launch               (🛑 Monty: preview check, "ship it")
+- [ ] R5c Block editor + page extras: NOT built (pages keep the Markdown editor; no versions, backlinks, mentions)
+- [~] R6 Restyle every screen + inbox — inbox + bell done; screens use new components; no useOptimistic pass
+- [~] R7 Settings centre — theme + notifications settings already exist; accent/density/font-size/export/sign-out-everywhere not built
+- [~] R8 Onboarding + empty states — getting-started checklist done; no welcome slides
+- [~] R9 Landing + sign-in — landing/sign-in done earlier; OG image + title template added; no PNG app icons
+- [~] R10 Polish + launch               (🛑 Monty: preview check, "ship it") — README + CHANGELOG done; waiting for Monty to test preview
 
 ## Versions
 node 26.15.1, next 16.5.3, react 19.3.1, tailwindcss 4.3.3 (v4, CSS `@theme`), @supabase/ssr 0.12.7.
@@ -61,3 +61,13 @@ Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47
 - [ ] (filled in from R4)
 
 ## Notes
+
+
+## Please test on the preview (two accounts help)
+1. Sign in, you land in the home workspace. Create a task, edit it, change progress.
+2. New workspace from a template. Flip the "members can create tasks" switch; check a second account is blocked/allowed accordingly.
+3. Create a Private space and an Admins-only space; a member account must not see them in the sidebar or by URL.
+4. Create a table, add columns and rows, export CSV.
+5. Invite link: open it in a second account, join, leave.
+6. Old links: /dashboard, /tasks, /pages should land in /w/home/...
+7. Reminders, conflict radar, page sharing, check-ins still work.

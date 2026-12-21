@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Space } from "@/lib/types";
 import { getWorkspace, hasRole } from "@/lib/workspaces";
+import { GettingStarted } from "./getting-started";
 import { LeaveButton } from "./leave-button";
 
 export const metadata = { title: "Workspace · Team Workspace" };
@@ -18,15 +19,23 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   const { user } = await requireUser();
   const { workspace: w, role } = await getWorkspace(slug, user.id);
   const supabase = await createClient();
-  const [members, open, spaces, tablesRes] = await Promise.all([
+  const [members, open, spaces, tablesRes, anyTask, anyPage] = await Promise.all([
     supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", w.id),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", w.id).neq("status", "done"),
     supabase.from("spaces").select("*").eq("workspace_id", w.id).is("parent_space_id", null).is("deleted_at", null).order("position"),
     supabase.from("db_tables").select("id, name, icon").eq("workspace_id", w.id).eq("kind", "custom").is("deleted_at", null).order("created_at"),
+    supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", w.id),
+    supabase.from("pages").select("id", { count: "exact", head: true }).eq("workspace_id", w.id),
   ]);
   const tables = tablesRes.data ?? [];
   const list = (spaces.data ?? []) as Space[];
   const canManage = hasRole(role, "admin");
+  const steps = [
+    { label: "Invite a teammate", href: `/w/${w.slug}/settings`, done: (members.count ?? 0) > 1 },
+    { label: "Create a task", href: `/w/${w.slug}/tasks/new`, done: (anyTask.count ?? 0) > 0 },
+    { label: "Write a page", href: `/w/${w.slug}/pages/new`, done: (anyPage.count ?? 0) > 0 },
+    { label: "Create a space", href: `/w/${w.slug}/spaces/new`, done: list.length > 0 },
+  ];
 
   return (
     <div className="space-y-8">
@@ -43,6 +52,8 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
           {role !== "owner" && <LeaveButton slug={w.slug} name={w.name} />}
         </div>
       </section>
+
+      <GettingStarted slug={w.slug} steps={steps} />
 
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Members" value={members.count ?? 0} />

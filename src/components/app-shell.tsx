@@ -9,6 +9,7 @@ import { CommandPalette } from "./command-palette";
 import { Kbd } from "./kbd";
 import { NavLinks } from "./nav-links";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
 import { UserMenu } from "./user-menu";
@@ -116,6 +117,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
             <div className="md:hidden"><Brand /></div>
             <div className="ml-auto flex items-center gap-2">
               <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"><Search className="size-4" strokeWidth={1.75} /></button>
+              <NotificationBell />
               <ThemeToggle />
             </div>
           </header>

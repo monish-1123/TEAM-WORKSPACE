@@ -21,8 +21,9 @@ const display = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Team Workspace",
-  description: "A free workspace for your college computer society",
+  title: { default: "Team Workspace", template: "%s · Team Workspace" },
+  description: "Tasks, pages and tables for your college society, with a workspace for every team.",
+  openGraph: { title: "Team Workspace", description: "Tasks, pages and tables for your college society.", type: "website" },
   manifest: "/manifest.webmanifest",
 };
 
