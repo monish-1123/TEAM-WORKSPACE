@@ -6,6 +6,7 @@ import { card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/stats";
 import type { Status } from "@/lib/types";
+import { ActivityBars, ProgressRing } from "@/components/dashboard-bits";
 import { TeamTable } from "./team-table";
 
 export const metadata = { title: "Dashboard · Team Workspace" };
@@ -19,37 +20,46 @@ export default async function DashboardPage() {
   const d = await getDashboard(user.id, profile.role === "admin", profile.timezone);
   if (d.error) return <EmptyState title="Couldn't load the dashboard" hint={d.error} />;
 
-  const stats: [string, string][] = [
-    ["Team progress", `${d.cards.progress}%`], ["Open tasks", String(d.cards.open)], ["Overdue", String(d.cards.overdue)],
-    ["Due this week", String(d.cards.dueWeek)], ["Done, last 7 days", String(d.cards.done7)],
+  const hour = new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: profile.timezone || "UTC" });
+  const greet = Number(hour) < 12 ? "Good morning" : Number(hour) < 18 ? "Good afternoon" : "Good evening";
+  const first = (profile.full_name || "there").split(" ")[0];
+  const stats: [string, number, string][] = [
+    ["Open", d.cards.open, ""], ["Overdue", d.cards.overdue, d.cards.overdue ? "text-bad" : ""],
+    ["Due this week", d.cards.dueWeek, ""], ["Done in 7 days", d.cards.done7, "text-accent"],
   ];
   const total = Object.values(d.statusCounts).reduce((a, b) => a + b, 0);
-  const max = Math.max(1, ...d.activity.map((x) => x.count));
   const sum14 = d.activity.reduce((a, x) => a + x.count, 0);
+  const max = Math.max(1, ...d.activity.map((x) => x.count));
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-medium tracking-tight">Dashboard</h1>
+      <header>
+        <p className="font-mono text-xs text-ink-3">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: profile.timezone || "UTC" })}</p>
+        <h1 className="mt-1 font-display text-4xl tracking-normal">{greet}, {first}</h1>
+      </header>
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {stats.map(([k, v]) => (
-          <div key={k} className={`${card} p-4`}>
-            <dt className="text-xs text-ink-2">{k}</dt>
-            <dd className="mt-1 font-mono text-2xl tabular-nums">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className={`${card} flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:gap-10`}>
+        <ProgressRing value={d.cards.progress} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-medium">Where the society stands</h2>
+          <p className="mt-1 text-sm text-ink-2">
+            {d.cards.overdue > 0 ? `${d.cards.overdue} overdue, ${d.cards.open} open.` : d.cards.open > 0 ? `${d.cards.open} open and nothing overdue.` : "Nothing open right now."}
+          </p>
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+            {stats.map(([k, v, cls]) => (
+              <div key={k} className="border-l border-line pl-3">
+                <dt className="text-xs text-ink-3">{k}</dt>
+                <dd className={`mt-0.5 font-mono text-xl font-medium tabular-nums ${cls}`}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section className={`${card} space-y-4 p-5`}>
           <h2 className="text-sm font-medium">Activity, last 14 days</h2>
-          <div className="flex h-32 items-end gap-1.5" role="img" aria-label={`${sum14} progress updates in the last 14 days`}>
-            {d.activity.map((x) => (
-              <div key={x.day} className="flex h-full flex-1 flex-col justify-end" title={`${x.day}: ${x.count}`}>
-                <div className="rounded-sm bg-accent" style={{ height: `${(x.count / max) * 100}%`, minHeight: x.count ? 3 : 1, opacity: x.count ? 1 : 0.25 }} />
-              </div>
-            ))}
-          </div>
+          <div role="img" aria-label={`${sum14} progress updates in the last 14 days`}><ActivityBars data={d.activity} /></div>
           <p className="font-mono text-xs text-ink-3">{sum14} updates · busiest day {max === 1 && sum14 === 0 ? "none" : max}</p>
         </section>
 

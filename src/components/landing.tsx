@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
-import { CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
+import { Check, CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
 import { CountUp, ease, Reveal } from "./motion";
 import { GoogleButton } from "./google-button";
 import { btnQuiet } from "./ui";
@@ -26,7 +26,7 @@ export function Nav() {
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight">
-          <span className="grid size-6 place-items-center rounded-md bg-ink font-display text-[15px] leading-none text-canvas">T</span>
+          <span className="grid size-6 place-items-center rounded-md bg-accent text-accent-ink"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
           Team Workspace
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-ink-2 sm:flex" aria-label="Sections">
