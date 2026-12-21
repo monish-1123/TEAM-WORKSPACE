@@ -81,10 +81,14 @@ body {
   0%, 92%, 100% { transform: scaleY(1); }
   95% { transform: scaleY(0.1); }
 }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee { animation: marquee 60s linear infinite; }
 .blink { animation: blink 4.5s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .blink { animation: none; }
+  .blink, .marquee { animation: none; }
   .rise { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }

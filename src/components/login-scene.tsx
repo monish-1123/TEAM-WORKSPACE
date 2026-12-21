@@ -2,26 +2,70 @@
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, SendHorizontal } from "lucide-react";
 import { ease } from "./motion";
 
-const chips = [
-  { t: "Fix the bug", p: 70, pos: "left-[6%] top-[14%]", d: 5.2 },
-  { t: "Reply to sponsor", p: 35, pos: "left-[12%] top-[62%]", d: 6.4 },
-  { t: "Demo in 5 minutes", p: 90, pos: "right-[7%] top-[18%]", d: 5.8 },
-  { t: "Who broke main?", p: 10, pos: "right-[10%] top-[58%]", d: 6.9 },
-  { t: "Sleep (optional)", p: 0, pos: "left-[34%] bottom-[7%]", d: 7.3 },
-  { t: "Update the README", p: 55, pos: "right-[30%] top-[6%]", d: 6.1 },
+type ChipData = { t: string; p: number; pos: string; d: number; tag?: string };
+const chips: ChipData[] = [
+  { t: "Fix the bug", p: 70, pos: "left-[2%] top-[10%]", d: 5.2 },
+  { t: "Reply to sponsor", p: 35, pos: "left-[2%] top-[40%]", d: 6.4, tag: "Blocked" },
+  { t: "Sleep (optional)", p: 0, pos: "left-[2%] top-[70%]", d: 7.3 },
+  { t: "Update the README", p: 55, pos: "left-[16%] top-[24%] max-xl:hidden", d: 6.1 },
+  { t: "Learn Kubernetes", p: 3, pos: "left-[16%] top-[56%] max-xl:hidden", d: 6.8, tag: "Someday" },
+  { t: "Rename final_v2_REAL", p: 90, pos: "left-[16%] top-[82%] max-xl:hidden", d: 5.5 },
+  { t: "Demo in 5 minutes", p: 90, pos: "right-[2%] top-[14%]", d: 5.8, tag: "Panic" },
+  { t: "Who broke main?", p: 10, pos: "right-[2%] top-[44%]", d: 6.9 },
+  { t: "Buy snacks for meeting", p: 60, pos: "right-[2%] top-[72%]", d: 6.2 },
+  { t: "Reply all (regret)", p: 20, pos: "right-[16%] top-[28%] max-xl:hidden", d: 7.1 },
+  { t: "Make it pop", p: 40, pos: "right-[16%] top-[60%] max-xl:hidden", d: 5.9, tag: "Vague" },
+  { t: "Fix typo in typo fix", p: 75, pos: "right-[16%] top-[84%] max-xl:hidden", d: 6.6 },
+  { t: "Touch grass", p: 0, pos: "left-[41%] top-[2%] max-xl:hidden", d: 6.3, tag: "Overdue" },
+  { t: "Meeting that could be an email", p: 50, pos: "left-[36%] bottom-[9%] max-xl:hidden", d: 7.4 },
+];
+
+const excuses = [
+  "Blocked by: someone's laptop update",
+  "Estimated time: 2 hours (it will be 2 weeks)",
+  "It works on my machine",
+  "Currently online: 3 people pretending to work",
+  "Mercury is in retrograde, deploy tomorrow",
+  "Have you tried turning it off and on again?",
+  "Per my last message",
+  "The intern did it",
+  "Coffee level: critical",
 ];
 
 const story = ["Oh! A new teammate.", "I'm Tick. I check things off.", "Sign in and I'll start with you."];
-const pokes = ["Hey! I have 14 tasks.", "Careful. I'm 80% done with being poked.", "Is that a deadline? Please say no.", "Boop received. Logged as a task.", "I was in the middle of procrastinating."];
+const pokes = [
+  "Please stop. I have a standup.",
+  "I was told there would be no poking.","Hey! I have 14 tasks.", "Careful. I'm 80% done with being poked.", "Is that a deadline? Please say no.", "Boop received. Logged as a task.", "I was in the middle of procrastinating."];
 
 function Eye({ mx, my }: { mx: ReturnType<typeof useSpring>; my: ReturnType<typeof useSpring> }) {
   return (
     <span className="blink relative grid size-4 place-items-center rounded-full bg-white">
       <motion.span style={{ x: mx, y: my }} className="size-2 rounded-full bg-[#10201a]" />
     </span>
+  );
+}
+
+function Confetti() {
+  const colors = ["bg-accent", "bg-warn", "bg-ink", "bg-bad"];
+  return (
+    <div className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden>
+      {Array.from({ length: 36 }, (_, i) => {
+        const a = (i / 36) * Math.PI * 2;
+        const r = 110 + ((i * 37) % 90);
+        return (
+          <motion.span
+            key={i}
+            className={`absolute size-2 rounded-[2px] ${colors[i % 4]}`}
+            initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }}
+            animate={{ x: Math.cos(a) * r, y: Math.sin(a) * r + 60, opacity: 0, rotate: 360 + i * 20 }}
+            transition={{ duration: 1.4, ease: "easeOut" }}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -32,6 +76,7 @@ function Tick({ watching }: { watching: boolean }) {
   const [line, setLine] = useState(-1);
   const [poke, setPoke] = useState<string | null>(null);
   const [hop, setHop] = useState(0);
+  const [boom, setBoom] = useState(0);
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -53,8 +98,13 @@ function Tick({ watching }: { watching: boolean }) {
   }, []);
 
   const onPoke = () => {
-    setHop((h) => h + 1);
-    setPoke(pokes[Math.floor(Math.random() * pokes.length)]);
+    const n = hop + 1;
+    setHop(n);
+    if (n === 5) setPoke("That's 5 pokes. HR has been notified.");
+    else if (n === 10) {
+      setPoke("Fine, you win. Party time!");
+      setBoom((b) => b + 1);
+    } else setPoke(pokes[Math.floor(Math.random() * pokes.length)]);
   };
   useEffect(() => {
     if (!poke) return;
@@ -104,12 +154,13 @@ function Tick({ watching }: { watching: boolean }) {
           <span className="absolute bottom-5 h-2.5 w-6 rounded-b-full border-b-[3px] border-[#10201a]" />
         </motion.div>
         <div className="mx-auto mt-2 h-2 w-16 rounded-full bg-black/10 blur-[2px]" />
+        {boom > 0 && <Confetti key={boom} />}
       </motion.div>
     </div>
   );
 }
 
-function Chip({ t, p, pos, d, i }: (typeof chips)[number] & { i: number }) {
+function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
   const [done, setDone] = useState(false);
   // Every chip randomly finishes itself, gloats for a moment, then un-finishes.
   useEffect(() => {
@@ -118,7 +169,7 @@ function Chip({ t, p, pos, d, i }: (typeof chips)[number] & { i: number }) {
       id = setTimeout(() => {
         setDone(!isDone);
         cycle(!isDone);
-      }, isDone ? 2400 : 3500 + Math.random() * 6000);
+      }, isDone ? 2400 : 6000 + Math.random() * 12000);
     };
     cycle(false);
     return () => clearTimeout(id);
@@ -128,7 +179,7 @@ function Chip({ t, p, pos, d, i }: (typeof chips)[number] & { i: number }) {
     <motion.div
       initial={{ opacity: 0, y: 40, scale: 0.8, rotate: i % 2 ? 6 : -6 }}
       animate={{ opacity: 1, y: 0, scale: 1, rotate: i % 2 ? 2 : -2 }}
-      transition={{ duration: 0.7, delay: 0.5 + i * 0.12, ease }}
+      transition={{ duration: 0.7, delay: 0.4 + i * 0.08, ease }}
       className={`absolute hidden w-44 lg:block ${pos}`}
     >
       <motion.div
@@ -149,6 +200,7 @@ function Chip({ t, p, pos, d, i }: (typeof chips)[number] & { i: number }) {
           </motion.span>
           <span className={`truncate text-xs font-medium transition-colors ${done ? "text-ink-3 line-through" : ""}`}>{t}</span>
         </div>
+        {tag && <span className="mt-2 inline-block rounded bg-sunken px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-ink-2">{tag}</span>}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
             <motion.div className="h-full rounded-full bg-accent" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />
@@ -160,6 +212,32 @@ function Chip({ t, p, pos, d, i }: (typeof chips)[number] & { i: number }) {
   );
 }
 
+function Plane() {
+  return (
+    <motion.div
+      aria-hidden
+      className="absolute left-0 top-[34%] hidden items-center gap-2 lg:flex"
+      initial={{ x: "-20vw", y: 0, rotate: -6, opacity: 0 }}
+      animate={{ x: "115vw", y: [0, -50, 20, -30, 0], rotate: [-6, 4, -4, 5, -6], opacity: [0, 1, 1, 1, 0] }}
+      transition={{ duration: 14, repeat: Infinity, repeatDelay: 6, ease: "linear", delay: 3 }}
+    >
+      <SendHorizontal className="size-5 text-ink-2" strokeWidth={1.5} />
+      <span className="rounded-md border border-line bg-surface px-2 py-1 font-mono text-[10px] text-ink-2">URGENT (from last week)</span>
+    </motion.div>
+  );
+}
+
+function Marquee() {
+  const row = excuses.map((e) => `${e}`);
+  return (
+    <div aria-hidden className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-line bg-canvas/70 py-2 backdrop-blur-sm">
+      <div className="marquee flex w-max gap-10 whitespace-nowrap font-mono text-[11px] text-ink-3">
+        {[...row, ...row].map((e, i) => <span key={i}>{e} /</span>)}
+      </div>
+    </div>
+  );
+}
+
 export function LoginScene({ children }: { children: React.ReactNode }) {
   const [watching, setWatching] = useState(false);
   return (
@@ -168,7 +246,9 @@ export function LoginScene({ children }: { children: React.ReactNode }) {
         aria-hidden
         className="absolute inset-0 [background-image:radial-gradient(var(--ink-3)_1px,transparent_1.2px)] opacity-25 [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
       />
+      <Plane />
       <div aria-hidden>{chips.map((c, i) => <Chip key={c.t} {...c} i={i} />)}</div>
+      <Marquee />
       <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-6">
         <Tick watching={watching} />
         <motion.div
