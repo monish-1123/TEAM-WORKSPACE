@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { formatDistanceToNow } from "date-fns";
+import { FileText, Lock, Plus, Settings, ShieldCheck, Table2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { createClient } from "@/lib/supabase/server";
+import type { Space } from "@/lib/types";
+import { requireWs } from "@/lib/workspaces";
+
+export const metadata = { title: "Space · Team Workspace" };
+const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private: "Private", admins: "Admins only" };
+
+export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]">) {
+  const { slug, id } = await params;
+  const { user, workspace } = await requireWs(slug);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const supabase = await createClient();
+  const { data: space } = await supabase.from("spaces").select("*").eq("id", id).maybeSingle();
+  const sp = space as Space | null;
+  if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
+  const [kids, pages, tables, mem, role] = await Promise.all([
+    supabase.from("spaces").select("id, name, icon, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
+    supabase.from("pages").select("id, title, icon, updated_at").eq("space_id", id).is("parent_page_id", null).is("deleted_at", null).order("updated_at", { ascending: false }),
+    supabase.from("db_tables").select("id, name, icon, updated_at").eq("space_id", id).is("deleted_at", null).order("created_at"),
+    supabase.from("space_members").select("user_id, role").eq("space_id", id),
+    supabase.rpc("space_role", { sp: id }),
+  ]);
+  const mine = (role.data as string | null) ?? "viewer";
+  const canEdit = mine === "owner" || mine === "editor";
+  const isOwner = mine === "owner" || (mem.data ?? []).some((m) => m.user_id === user.id && m.role === "owner");
+
+  return (
+    <div className="space-y-8">
+      <PageHeader
+        crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Spaces" }]}
+        title={`${sp.icon || "#"} ${sp.name}`}
+        description={sp.description || undefined}
+        actions={<>
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+            {sp.access === "admins" ? <ShieldCheck className="size-3.5" aria-hidden /> : sp.access === "private" ? <Lock className="size-3.5" aria-hidden /> : null}{ACCESS[sp.access]}
+          </span>
+          {isOwner && <Link href={`/w/${slug}/s/${id}/settings`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Settings className="size-4" aria-hidden />Settings</Link>}
+        </>}
+      />
+      {!canEdit && <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">You can read this space but not change it. Ask a space owner for edit access.</p>}
+      {canEdit && (
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/w/${slug}/pages/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New page</Link>
+          <Link href={`/w/${slug}/spaces/new?parent=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Plus className="size-4" aria-hidden />Sub-space</Link>
+        </div>
+      )}
+
+      {(kids.data ?? []).length > 0 && (
+        <section>
+          <h2 className="mb-2 text-sm font-medium">Sub-spaces</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {(kids.data ?? []).map((k) => <li key={k.id as string}><Link href={`/w/${slug}/s/${k.id}`} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-accent"><span aria-hidden>{(k.icon as string) || "#"}</span><span className="truncate">{k.name as string}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-2 text-sm font-medium">Tables</h2>
+        {(tables.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No tables yet.</p> : (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {(tables.data ?? []).map((t) => <li key={t.id as string}><Link href={`/w/${slug}/t/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><Table2 className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{t.name as string}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-sm font-medium">Pages</h2>
+        {(pages.data ?? []).length === 0 ? <EmptyState title="No pages yet" hint={canEdit ? "Create the first page in this space." : undefined} /> : (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {(pages.data ?? []).map((p) => <li key={p.id as string}><Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><FileText className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{(p.title as string) || "Untitled"}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -12,11 +12,12 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import { ThemeToggle } from "./theme-toggle";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
 import { UserMenu } from "./user-menu";
+import { SpacesTree, type SpaceNode } from "./spaces-tree";
 import { WorkspaceRail, type RailWorkspace } from "./workspace-rail";
 import { workspaceGroups } from "@/lib/nav";
 import { hasRole } from "@/lib/workspaces-client";
 
-type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; workspaces?: (RailWorkspace & { role: string })[]; children: React.ReactNode };
+type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; workspaces?: (RailWorkspace & { role: string })[]; spaces?: SpaceNode[]; children: React.ReactNode };
 
 const COLLAPSE_KEY = "tw-sidebar-collapsed";
 const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("tw-pref", cb); window.removeEventListener("storage", cb); }; };
@@ -30,7 +31,7 @@ function Brand({ collapsed }: { collapsed?: boolean }) {
   );
 }
 
-export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], children }: Props) {
+export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spaces = [], children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribe, () => localStorage.getItem(COLLAPSE_KEY) === "1", () => false);
@@ -99,7 +100,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], chi
           ) : <Brand collapsed={collapsed} />}
         </div>
         {searchButton(collapsed)}
-        <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} groups={groups} /></div>
+        <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} groups={groups} />{!collapsed && activeWs && <SpacesTree slug={activeSlug} spaces={spaces.filter((s) => s.slug === activeSlug)} canCreate={activeWs.role !== "viewer"} />}</div>
         <div className="space-y-1">
           <button onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar ["
             className={`flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}>

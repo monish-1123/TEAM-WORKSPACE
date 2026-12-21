@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { canCreateTasks, getMyWorkspaces } from "@/lib/workspaces";
 import Loading from "./loading";
 
@@ -8,8 +9,12 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const { user, profile } = await requireUser();
   const mine = (await getMyWorkspaces(user.id)).filter((m) => m.workspace.kind === "team");
   const workspaces = mine.map(({ workspace: w, role }) => ({ slug: w.slug, name: w.name, icon: w.icon, color: w.color, isHome: w.is_home, role, canCreateTasks: canCreateTasks(w, role) }));
+  const supabase = await createClient();
+  const { data: sp } = await supabase.from("spaces").select("id, workspace_id, parent_space_id, name, icon, access, position").is("deleted_at", null).is("archived_at", null).order("position").order("name");
+  const slugOf = new Map(mine.map((m) => [m.workspace.id, m.workspace.slug]));
+  const spaces = (sp ?? []).filter((s) => slugOf.has(s.workspace_id as string)).map((s) => ({ id: s.id as string, slug: slugOf.get(s.workspace_id as string)!, parentId: s.parent_space_id as string | null, name: s.name as string, icon: s.icon as string, access: s.access as string }));
   return (
-    <AppShell name={profile.full_name || profile.email || "You"} email={profile.email} avatarUrl={profile.avatar_url} isAdmin={profile.role === "admin"} workspaces={workspaces}>
+    <AppShell name={profile.full_name || profile.email || "You"} email={profile.email} avatarUrl={profile.avatar_url} isAdmin={profile.role === "admin"} workspaces={workspaces} spaces={spaces}>
       {children}
     </AppShell>
   );

@@ -17,11 +17,13 @@ export async function createPage(_: ActionResult | null, form: FormData): Promis
   const slug = slugField.safeParse(form.get("slug"));
   if (!slug.success) return { ok: false, error: "Bad workspace" };
   const { user, workspace, role } = await requireWs(slug.data);
+  const space = z.union([z.literal(""), z.uuid()]).safeParse(form.get("space") ?? "");
+  if (!space.success) return { ok: false, error: "Bad space" };
   if (role === "viewer") return { ok: false, error: "Viewers cannot create pages" };
   const title = z.string().trim().max(200).safeParse(form.get("title") ?? "");
   if (!title.success) return { ok: false, error: first(title.error) };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("pages").insert({ title: title.data || "Untitled", owner_id: user.id, workspace_id: workspace.id }).select("id").single();
+  const { data, error } = await supabase.from("pages").insert({ title: title.data || "Untitled", owner_id: user.id, workspace_id: workspace.id, ...(space.data ? { space_id: space.data, visibility: "space" } : {}) }).select("id").single();
   if (error) return { ok: false, error: error.message };
   revalidatePath("/", "layout");
   redirect(`/w/${workspace.slug}/pages/${data.id}?edit=1`);
