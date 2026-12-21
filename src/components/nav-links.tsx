@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, CheckSquare, FileText, LayoutDashboard, Settings, Shield, Users } from "lucide-react";
+import { CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, Settings, Shield, Users } from "lucide-react";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -10,6 +10,7 @@ const links = [
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/members", label: "Members", icon: Users },
   { href: "/pages", label: "Pages", icon: FileText },
+  { href: "/radar", label: "Conflict radar", icon: Radar },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/admin", label: "Admin", icon: Shield, admin: true },
 ];
