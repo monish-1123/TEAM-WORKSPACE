@@ -9,7 +9,7 @@
 - [x] 5 Pages
 - [x] 6 Dashboard
 - [x] 7 Polish + deploy                 (🛑 Monty: GitHub + Vercel + Supabase URLs)
-- [ ] 8 Reminders (later)              (🛑 Monty: SQL + secrets)
+- [x] 8 Reminders (later)              (🛑 Monty: SQL + secrets)
 - [ ] 9 Conflict radar (later)         (🛑 Monty: SQL, optional token)
 
 ## Versions
@@ -23,6 +23,8 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - Not used: Astryx (StyleX + 150 components, clashes with Tailwind and the dependency limit), 21st MCP (needs account API key). Could not identify a "hairline" repo; hairline borders are built into the tokens.
 
 ## Please test (needs a real browser / second Google account)
+- [ ] Phase 8: /settings/notifications: send test email and test push; enable a morning time and confirm one digest per day
+- [ ] Phase 8: GitHub Actions secrets CRON_SECRET + APP_URL, then run the reminders workflow once
 - [ ] Phase 6: dashboard numbers match the tasks list by hand; page renders with zero tasks
 - [ ] Phase 5: member A private page is invisible to B until shared; View lets B read only; Edit lets B edit but not see sharing controls; admin sees all under Pages > All pages
 - [ ] Phase 4: save the check-in twice on one day, confirm one row updates (no duplicate); quick progress on My day shows on the task page
