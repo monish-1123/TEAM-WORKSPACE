@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace, hasRole } from "@/lib/workspaces";
 import { SettingsForm } from "./settings-form";
+import { DangerPanel } from "./danger-panel";
 import { MembersPanel, type InviteRow, type MemberRow } from "./members-panel";
 
 export const metadata = { title: "Workspace settings · Team Workspace" };
@@ -31,6 +32,7 @@ export default async function WorkspaceSettings({ params }: PageProps<"/w/[slug]
         membersCanCreateTasks={w.members_can_create_tasks} viewersCanComment={w.viewers_can_comment} membersCanCreateSpaces={w.members_can_create_spaces}
       />
       <MembersPanel slug={w.slug} me={user.id} members={members} invites={invites} canManage />
+      {role === "owner" && <DangerPanel slug={w.slug} name={w.name} canDelete={!w.is_home} others={members.filter((x) => x.userId !== user.id).map((x) => ({ id: x.userId, name: x.name }))} />}
     </div>
   );
 }

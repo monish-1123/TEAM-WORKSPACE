@@ -24,8 +24,8 @@ function RemoveShare({ pageId, userId }: { pageId: string; userId: string }) {
   );
 }
 
-export function SharePanel({ pageId, visibility, shares, people, ownerId }: {
-  pageId: string; visibility: "private" | "team" | "space"; shares: Share[]; people: Person[]; ownerId: string;
+export function SharePanel({ slug, pageId, visibility, shares, people, ownerId }: {
+  slug: string; pageId: string; visibility: "private" | "team" | "space"; shares: Share[]; people: Person[]; ownerId: string;
 }) {
   const [vState, vAction] = useActionState(setVisibility, null);
   const [sState, sAction] = useActionState(addShare, null);
@@ -74,6 +74,7 @@ export function SharePanel({ pageId, visibility, shares, people, ownerId }: {
           <button type="button" onClick={() => setConfirm(true)} className={`${btnQuiet} text-bad`}>Delete page…</button>
         ) : (
           <form action={dAction} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="id" value={pageId} />
             <span className="text-sm">Delete this page for good?</span>
             <button className={`${btnQuiet} text-bad`}>Yes, delete</button>

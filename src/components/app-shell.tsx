@@ -40,7 +40,10 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], chi
   const lastG = useRef(0);
   const slug = /^\/w\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const currentWs = slug ? workspaces.find((w) => w.slug === slug) : undefined;
-  const groups = currentWs ? workspaceGroups(currentWs.slug, hasRole(currentWs.role, "admin")) : undefined;
+  const activeWs = currentWs ?? workspaces.find((w) => w.isHome) ?? workspaces[0];
+  const activeSlug = activeWs?.slug ?? "home";
+  const groups = workspaceGroups(activeSlug, hasRole(activeWs?.role, "admin"));
+  const canCreate = activeWs?.canCreateTasks ?? isAdmin;
 
   const toggleSidebar = useCallback(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? "0" : "1");
@@ -57,16 +60,16 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], chi
       if (k === "/") { e.preventDefault(); setPaletteOpen(true); }
       else if (e.key === "?") setHelpOpen(true);
       else if (e.key === "[") toggleSidebar();
-      else if (k === "c" && isAdmin) router.push("/tasks/new");
+      else if (k === "c" && canCreate) router.push(`/w/${activeSlug}/tasks/new`);
       else if (k === "g") lastG.current = Date.now();
       else if (Date.now() - lastG.current < 1000) {
-        const to: Record<string, string> = { d: "/dashboard", t: "/tasks", p: "/pages", m: "/members" };
+        const to: Record<string, string> = { d: `/w/${activeSlug}/dashboard`, t: `/w/${activeSlug}/tasks`, p: `/w/${activeSlug}/pages`, m: `/w/${activeSlug}/members` };
         if (to[k]) { lastG.current = 0; router.push(to[k]); }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router, toggleSidebar, isAdmin]);
+  }, [router, toggleSidebar, canCreate, activeSlug]);
 
   const openHelp = () => setHelpOpen(true);
   const searchButton = (c: boolean) => (
@@ -78,8 +81,8 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], chi
   );
 
   const mobileTabs = [
-    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-    { href: "/tasks", label: "Tasks", icon: CheckSquare },
+    { href: `/w/${activeSlug}/dashboard`, label: "Home", icon: LayoutDashboard },
+    { href: `/w/${activeSlug}/tasks`, label: "Tasks", icon: CheckSquare },
     { href: "/my-day", label: "My day", icon: CalendarCheck },
   ];
 
@@ -145,7 +148,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], chi
         </DrawerContent>
       </Drawer>
 
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} isAdmin={isAdmin} onShortcuts={openHelp} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} canCreate={canCreate} slug={activeSlug} onShortcuts={openHelp} />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

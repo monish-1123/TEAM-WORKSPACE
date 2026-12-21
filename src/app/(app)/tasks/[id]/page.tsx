@@ -1,136 +1,15 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { format, formatDistanceToNow } from "date-fns";
-import { ExternalLink, Pencil, Video } from "lucide-react";
-import { Avatar } from "@/components/avatar";
-import { Markdown } from "@/components/markdown";
-import { PriorityBadge } from "@/components/priority-badge";
-import { ProgressBar } from "@/components/progress-bar";
-import { ProgressEditor } from "@/components/progress-editor";
-import { StatusBadge } from "@/components/status-badge";
-import { btnPrimary, btnQuiet, card } from "@/components/ui";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { daysUntil } from "@/lib/dates";
-import { LINK_ICONS, LINK_LABELS } from "@/lib/links";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, TaskAssignee, TaskLink, TaskOverview, TaskUpdate } from "@/lib/types";
-import { AddLinkForm, RemoveLinkButton } from "../link-forms";
 
-export const metadata = { title: "Task · Team Workspace" };
-
-type Person = Pick<Profile, "id" | "full_name" | "avatar_url">;
-
-export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
+// Old/global link to a task: find its workspace and send the visitor there.
+export default async function TaskRedirect({ params }: PageProps<"/tasks/[id]">) {
   const { id } = await params;
-  const { user, profile } = await requireUser();
+  await requireUser();
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [t, a, l, u, p] = await Promise.all([
-    supabase.from("task_overview").select("*").eq("id", id).maybeSingle(),
-    supabase.from("task_assignees").select("*").eq("task_id", id),
-    supabase.from("task_links").select("*").eq("task_id", id).order("created_at"),
-    supabase.from("task_updates").select("*").eq("task_id", id).order("created_at", { ascending: false }).limit(30),
-    supabase.from("profiles").select("id, full_name, avatar_url"),
-  ]);
-  const task = t.data as TaskOverview | null;
-  if (!task) notFound();
-  const isAdmin = profile.role === "admin";
-  const assignees = (a.data ?? []) as TaskAssignee[];
-  const links = (l.data ?? []) as TaskLink[];
-  const updates = (u.data ?? []) as TaskUpdate[];
-  const people = new Map(((p.data ?? []) as Person[]).map((x) => [x.id, x]));
-  const name = (uid: string | null) => (uid && people.get(uid)?.full_name) || "Someone";
-  const isAssignee = assignees.some((r) => r.user_id === user.id);
-  const meet = links.find((k) => k.kind === "meet");
-  const due = task.due_date ? daysUntil(task.due_date, profile.timezone) : null;
-  const finished = task.assignee_count > 0 && task.done_count === task.assignee_count;
-  const dueTone = finished || due === null ? "text-ink-2" : due < 0 ? "text-bad" : due <= 2 ? "text-warn" : "text-ink-2";
-
-  return (
-    <div className="space-y-8">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-xl font-medium tracking-tight">{task.title}</h1>
-          <div className="flex gap-2">
-            {meet && <a href={meet.url} target="_blank" rel="noopener noreferrer" className={btnPrimary}><Video className="size-4" strokeWidth={1.5} /> Join Meet</a>}
-            {isAdmin && <Link href={`/tasks/${id}/edit`} className={btnQuiet}><Pencil className="size-4" strokeWidth={1.5} /> Edit</Link>}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <PriorityBadge priority={task.priority} />
-          {task.due_date && <span className={`font-mono text-xs ${dueTone}`}>due {format(new Date(task.due_date + "T00:00:00"), "d MMM yyyy")}</span>}
-          {task.archived && <span className="text-xs text-ink-3">archived</span>}
-        </div>
-        <ProgressBar value={task.overall_progress} />
-      </header>
-
-      {task.description && <section className={`${card} p-5`}><Markdown>{task.description}</Markdown></section>}
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium">Progress by person</h2>
-        {assignees.length === 0 ? <p className="text-sm text-ink-2">Nobody assigned yet.</p> : (
-          <ul className="grid gap-3 md:grid-cols-2">
-            {assignees.map((r) => {
-              const mine = r.user_id === user.id;
-              const who = people.get(r.user_id);
-              return (
-                <li key={r.user_id} className={`${card} space-y-3 p-4`}>
-                  <div className="flex items-center gap-3">
-                    <Avatar name={who?.full_name ?? "?"} url={who?.avatar_url ?? null} />
-                    <Link href={`/members/${r.user_id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{who?.full_name ?? "Unknown"}{mine && " (you)"}</Link>
-                    <StatusBadge status={r.status} />
-                  </div>
-                  {mine || isAdmin
-                    ? <ProgressEditor taskId={id} userId={r.user_id} progress={r.progress} status={r.status} note={r.note} />
-                    : <><ProgressBar value={r.progress} />{r.note && <p className="text-sm text-ink-2">{r.note}</p>}</>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium">Links</h2>
-        {links.length > 0 && (
-          <ul className={`${card} divide-y divide-line`}>
-            {links.map((k) => {
-              const Icon = LINK_ICONS[k.kind];
-              return (
-                <li key={k.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <Icon className="size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden />
-                  <a href={k.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-1 items-center gap-2 text-sm hover:underline">
-                    <span className="truncate">{k.label || LINK_LABELS[k.kind]}</span>
-                    <ExternalLink className="size-3 shrink-0 text-ink-3" aria-hidden />
-                  </a>
-                  {(isAdmin || k.created_by === user.id) && <RemoveLinkButton id={k.id} taskId={id} />}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {(isAdmin || isAssignee) && <AddLinkForm taskId={id} />}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium">Activity</h2>
-        {updates.length === 0 ? <p className="text-sm text-ink-2">No updates yet.</p> : (
-          <ul className={`${card} divide-y divide-line`}>
-            {updates.map((x) => (
-              <li key={x.id} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
-                <p className="min-w-0">
-                  <span className="font-medium">{name(x.actor_id)}</span>
-                  <span className="text-ink-2"> set {x.actor_id === x.user_id ? "their" : `${name(x.user_id)}'s`} progress to </span>
-                  <span className="font-mono tabular-nums">{x.progress}%</span>
-                  <span className="text-ink-2"> · {x.status?.replace("_", " ")}</span>
-                  {x.note && <span className="block text-ink-2">{x.note}</span>}
-                </p>
-                <time className="shrink-0 font-mono text-xs text-ink-3" dateTime={x.created_at}>{formatDistanceToNow(new Date(x.created_at), { addSuffix: true })}</time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
-  );
+  const { data } = await supabase.from("tasks").select("workspaces(slug)").eq("id", id).maybeSingle();
+  const slug = (data?.workspaces as unknown as { slug: string } | null)?.slug;
+  if (!slug) notFound();
+  redirect(`/w/${slug}/tasks/${id}`);
 }

@@ -9,10 +9,10 @@ import { card } from "@/components/ui";
 
 export type MemberCard = {
   id: string; full_name: string; avatar_url: string | null; club_position: string | null;
-  role: "admin" | "member"; joined_on: string; active: number;
+  role: "admin" | "member" | "viewer"; joined_on: string; active: number;
 };
 
-export function MembersGrid({ members }: { members: MemberCard[] }) {
+export function MembersGrid({ slug, members }: { slug: string; members: MemberCard[] }) {
   const [q, setQ] = useState("");
   const [role, setRole] = useState("all");
   const shown = members.filter(
@@ -33,7 +33,7 @@ export function MembersGrid({ members }: { members: MemberCard[] }) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((m) => (
             <li key={m.id}>
-              <Link href={`/members/${m.id}`} className={`${card} flex items-center gap-3 p-4 transition-colors hover:bg-sunken`}>
+              <Link href={`/w/${slug}/members/${m.id}`} className={`${card} flex items-center gap-3 p-4 transition-colors hover:bg-sunken`}>
                 <Avatar name={m.full_name} url={m.avatar_url} size={40} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{m.full_name}</p>

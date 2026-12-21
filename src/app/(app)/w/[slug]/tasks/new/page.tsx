@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
+import { createClient } from "@/lib/supabase/server";
+import { canCreateTasks, requireWs } from "@/lib/workspaces";
+import { createTask } from "../actions";
+import { TaskForm } from "../task-form";
+
+export const metadata = { title: "New task · Team Workspace" };
+
+export default async function NewTaskPage({ params }: PageProps<"/w/[slug]/tasks/new">) {
+  const { slug } = await params;
+  const { workspace, role } = await requireWs(slug);
+  if (!canCreateTasks(workspace, role)) notFound();
+  const supabase = await createClient();
+  const { data } = await supabase.from("workspace_members").select("user_id, profiles(full_name)").eq("workspace_id", workspace.id);
+  const people = (data ?? []).map((m) => ({ id: m.user_id as string, full_name: ((m.profiles as unknown as { full_name: string } | null)?.full_name) || "Member" })).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  return (
+    <div className="space-y-6">
+      <PageHeader crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Tasks", href: `/w/${slug}/tasks` }]} title="New task" />
+      <TaskForm action={createTask} slug={slug} people={people} />
+    </div>
+  );
+}

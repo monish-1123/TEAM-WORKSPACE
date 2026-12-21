@@ -1,23 +1,24 @@
 import { EmptyState } from "@/components/empty-state";
 import { card } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { hasRole, requireWs } from "@/lib/workspaces";
 import { loadRepo, type PR } from "@/lib/github";
 import { createClient } from "@/lib/supabase/server";
 import { AddRepoForm, RemoveRepoButton } from "./repo-forms";
 
 export const metadata = { title: "Conflict radar · Team Workspace" };
 
-export default async function RadarPage() {
-  const { profile } = await requireUser();
-  const isAdmin = profile.role === "admin";
+export default async function RadarPage({ params }: PageProps<"/w/[slug]/radar">) {
+  const { slug } = await params;
+  const { workspace, role } = await requireWs(slug);
+  const isAdmin = hasRole(role, "admin");
   const supabase = await createClient();
   const [r, p] = await Promise.all([
-    supabase.from("repos").select("id, owner, name").order("created_at"),
-    supabase.from("profiles").select("full_name, github_username").not("github_username", "is", null),
+    supabase.from("repos").select("id, owner, name").eq("workspace_id", workspace.id).order("created_at"),
+    supabase.from("workspace_members").select("profiles!inner(full_name, github_username)").eq("workspace_id", workspace.id).not("profiles.github_username", "is", null),
   ]);
   if (r.error) return <EmptyState title="Couldn't load repos" hint={r.error.message} />;
   const repos = r.data ?? [];
-  const members = new Map((p.data ?? []).map((m) => [String(m.github_username).toLowerCase(), m.full_name as string]));
+  const members = new Map((p.data ?? []).map((r) => r.profiles as unknown as { full_name: string; github_username: string }).map((m) => [String(m.github_username).toLowerCase(), m.full_name]));
   const radars = await Promise.all(repos.map((x) => loadRepo(x.owner, x.name)));
   const who = (pr: PR) => members.get(pr.author.toLowerCase()) ?? pr.author;
 
@@ -36,13 +37,13 @@ export default async function RadarPage() {
         <h1 className="text-xl font-medium tracking-tight">Conflict radar</h1>
         <p className="mt-1 text-sm text-ink-2">Files changed by more than one open pull request, so you can coordinate before merging. Refreshes every 5 minutes.</p>
       </div>
-      {isAdmin && <AddRepoForm />}
+      {isAdmin && <AddRepoForm slug={slug} />}
       {repos.length === 0 && <EmptyState title="No repos yet" hint={isAdmin ? "Add a repo above." : "An admin can add repos."} />}
       {radars.map((rd, i) => (
         <section key={rd.repo} className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-mono text-sm font-medium">{rd.repo}</h2>
-            {isAdmin && <RemoveRepoButton id={repos[i].id} />}
+            {isAdmin && <RemoveRepoButton slug={slug} id={repos[i].id} />}
           </div>
           {rd.error ? <EmptyState title="Couldn't load this repo" hint={rd.error} /> : (
             <>

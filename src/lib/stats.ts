@@ -15,23 +15,23 @@ export type MemberStat = {
   open: number; done30: number; avgProgress: number; updates7: number; streak: number | null;
 };
 
-export async function getDashboard(viewerId: string, isAdmin: boolean, tz: string) {
+export async function getDashboard(wsId: string, viewerId: string, isAdmin: boolean, tz: string) {
   const supabase = await createClient();
   const today = todayIn(tz);
   const since30 = `${addDays(today, -30)}T00:00:00Z`;
   const [t, a, u, p, c] = await Promise.all([
-    supabase.from("task_overview").select("*").eq("archived", false),
+    supabase.from("task_overview").select("*").eq("workspace_id", wsId).eq("archived", false),
     supabase.from("task_assignees").select("task_id, user_id, status, progress, updated_at"),
     supabase.from("task_updates").select("id, task_id, user_id, progress, status, created_at").gte("created_at", since30).order("created_at", { ascending: false }).limit(2000),
-    supabase.from("profiles").select("id, full_name, avatar_url"),
+    supabase.from("workspace_members").select("profiles(id, full_name, avatar_url)").eq("workspace_id", wsId),
     supabase.from("daily_checkins").select("user_id, day").gte("day", addDays(today, -60)),
   ]);
 
   const tasks = (t.data ?? []) as TaskOverview[];
   const live = new Set(tasks.map((x) => x.id));
   const assignees = ((a.data ?? []) as AssigneeRow[]).filter((r) => live.has(r.task_id));
-  const updates = (u.data ?? []) as UpdateRow[];
-  const people = (p.data ?? []) as PersonLite[];
+  const updates = ((u.data ?? []) as UpdateRow[]).filter((x) => live.has(x.task_id));
+  const people = (p.data ?? []).map((r) => r.profiles as unknown as PersonLite | null).filter((x): x is PersonLite => !!x);
   const checkins = (c.data ?? []) as { user_id: string; day: string }[];
   const byId = new Map(people.map((x) => [x.id, x]));
   const titles = new Map(tasks.map((x) => [x.id, x.title]));

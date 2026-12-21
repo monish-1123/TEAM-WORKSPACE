@@ -175,3 +175,28 @@ export async function leaveWorkspace(slug: string): Promise<ActionResult> {
   revalidatePath("/", "layout");
   redirect("/dashboard");
 }
+
+export async function transferOwnership(slug: string, newOwner: string): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (!slugRe.test(slug) || !z.uuid().safeParse(newOwner).success) return { ok: false, error: "Bad request" };
+  const { workspace } = await getWorkspace(slug, user.id);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("transfer_ownership", { ws: workspace.id, new_owner: newOwner });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteWorkspace(slug: string, typedName: string): Promise<ActionResult> {
+  const { user } = await requireUser();
+  if (!slugRe.test(slug)) return { ok: false, error: "Bad request" };
+  const { workspace, role } = await getWorkspace(slug, user.id);
+  if (role !== "owner") return { ok: false, error: "Only the owner can delete a workspace" };
+  if (typedName !== workspace.name) return { ok: false, error: "The name does not match" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("workspaces").delete().eq("id", workspace.id).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "This workspace cannot be deleted" };
+  revalidatePath("/", "layout");
+  redirect("/workspaces");
+}

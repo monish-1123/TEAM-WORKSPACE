@@ -3,10 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { detectKind } from "@/lib/links";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
+import { canCreateTasks, requireWs } from "@/lib/workspaces";
+
+const slugField = z.string().regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/);
 
 const https = z.string().trim().max(2000).regex(/^https:\/\//i, "Links must start with https://");
 
@@ -26,7 +29,10 @@ function parseTask(form: FormData) {
 }
 
 export async function createTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const slug = slugField.safeParse(form.get("slug"));
+  if (!slug.success) return { ok: false, error: "Bad workspace" };
+  const { workspace, role } = await requireWs(slug.data);
+  if (!canCreateTasks(workspace, role)) return { ok: false, error: "The workspace owner has not allowed members to create tasks" };
   const p = parseTask(form);
   if (p.error !== undefined) return { ok: false, error: p.error };
   const urls = String(form.get("links") ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
@@ -34,7 +40,7 @@ export async function createTask(_: ActionResult | null, form: FormData): Promis
   if (!links.success) return { ok: false, error: links.error.issues[0].message };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("tasks").insert(p.task).select("id").single();
+  const { data, error } = await supabase.from("tasks").insert({ ...p.task, workspace_id: workspace.id }).select("id").single();
   if (error) return { ok: false, error: error.message };
   if (p.assignees.length) {
     const { error: e } = await supabase.from("task_assignees").insert(p.assignees.map((user_id) => ({ task_id: data.id, user_id })));
@@ -44,20 +50,23 @@ export async function createTask(_: ActionResult | null, form: FormData): Promis
     const { error: e } = await supabase.from("task_links").insert(links.data.map((url) => ({ task_id: data.id, url, kind: detectKind(url) })));
     if (e) return { ok: false, error: e.message };
   }
-  revalidatePath("/tasks");
-  redirect(`/tasks/${data.id}`);
+  revalidatePath("/", "layout");
+  redirect(`/w/${workspace.slug}/tasks/${data.id}`);
 }
 
 export async function updateTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const slug = slugField.safeParse(form.get("slug"));
+  if (!slug.success) return { ok: false, error: "Bad workspace" };
+  await requireWs(slug.data);
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, error: "Bad task id" };
   const p = parseTask(form);
   if (p.error !== undefined) return { ok: false, error: p.error };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("tasks").update(p.task).eq("id", id.data);
+  const { data: upd, error } = await supabase.from("tasks").update(p.task).eq("id", id.data).select("id");
   if (error) return { ok: false, error: error.message };
+  if (!upd?.length) return { ok: false, error: "Only the creator or an admin can edit this task" };
 
   // diff assignees so unchanged rows keep their progress
   const { data: existing } = await supabase.from("task_assignees").select("user_id").eq("task_id", id.data);
@@ -73,30 +82,36 @@ export async function updateTask(_: ActionResult | null, form: FormData): Promis
     const { error: e } = await supabase.from("task_assignees").delete().eq("task_id", id.data).in("user_id", drop);
     if (e) return { ok: false, error: e.message };
   }
-  revalidatePath("/tasks");
-  redirect(`/tasks/${id.data}`);
+  revalidatePath("/", "layout");
+  redirect(`/w/${slug.data}/tasks/${id.data}`);
 }
 
 export async function setArchived(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const slug = slugField.safeParse(form.get("slug"));
+  if (!slug.success) return { ok: false, error: "Bad workspace" };
+  await requireWs(slug.data);
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, error: "Bad task id" };
   const supabase = await createClient();
-  const { error } = await supabase.from("tasks").update({ archived: form.get("archived") === "true" }).eq("id", id.data);
+  const { data: r, error } = await supabase.from("tasks").update({ archived: form.get("archived") === "true" }).eq("id", id.data).select("id");
   if (error) return { ok: false, error: error.message };
-  revalidatePath("/tasks");
-  redirect("/tasks");
+  if (!r?.length) return { ok: false, error: "Not allowed" };
+  revalidatePath("/", "layout");
+  redirect(`/w/${slug.data}/tasks`);
 }
 
 export async function deleteTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  const slug = slugField.safeParse(form.get("slug"));
+  if (!slug.success) return { ok: false, error: "Bad workspace" };
+  await requireWs(slug.data);
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, error: "Bad task id" };
   const supabase = await createClient();
-  const { error } = await supabase.from("tasks").delete().eq("id", id.data);
+  const { data: r, error } = await supabase.from("tasks").delete().eq("id", id.data).select("id");
   if (error) return { ok: false, error: error.message };
-  revalidatePath("/tasks");
-  redirect("/tasks");
+  if (!r?.length) return { ok: false, error: "Not allowed" };
+  revalidatePath("/", "layout");
+  redirect(`/w/${slug.data}/tasks`);
 }
 
 const progressSchema = z.object({
@@ -109,19 +124,15 @@ const progressSchema = z.object({
 
 // Shared by the task page and My day.
 export async function updateProgress(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  const { user, profile } = await requireUser();
+  await requireUser();
   const parsed = progressSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const { task_id, user_id, ...fields } = parsed.data;
-  if (user_id !== user.id && profile.role !== "admin") return { ok: false, error: "You can only update your own progress" };
   const supabase = await createClient();
   const { data, error } = await supabase.from("task_assignees").update(fields).eq("task_id", task_id).eq("user_id", user_id).select("task_id");
   if (error) return { ok: false, error: error.message };
   if (!data?.length) return { ok: false, error: "Not allowed" };
-  revalidatePath(`/tasks/${task_id}`);
-  revalidatePath("/tasks");
-  revalidatePath("/my-day");
-  revalidatePath("/dashboard");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -140,7 +151,7 @@ export async function addLink(_: ActionResult | null, form: FormData): Promise<A
   const supabase = await createClient();
   const { error } = await supabase.from("task_links").insert(parsed.data);
   if (error) return { ok: false, error: "Only admins and assignees can add links" };
-  revalidatePath(`/tasks/${parsed.data.task_id}`);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -151,6 +162,6 @@ export async function removeLink(_: ActionResult | null, form: FormData): Promis
   const supabase = await createClient();
   const { error } = await supabase.from("task_links").delete().eq("id", ids.data.id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath(`/tasks/${ids.data.task_id}`);
+  revalidatePath("/", "layout");
   return { ok: true };
 }

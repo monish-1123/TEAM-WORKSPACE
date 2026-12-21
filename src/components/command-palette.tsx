@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { CalendarCheck, CheckSquare, FileText, Keyboard, Monitor, Moon, Plus, Search, Settings, Sun, Users } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "./ui/command";
-import { navGroups } from "@/lib/nav";
+import { workspaceGroups } from "@/lib/nav";
 import { searchAll, type SearchHit } from "@/app/(app)/search-actions";
 
 const RECENT_KEY = "tw-recent";
@@ -15,7 +15,7 @@ function readRecent(): Recent[] {
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); } catch { return []; }
 }
 
-export function CommandPalette({ open, onOpenChange, isAdmin, onShortcuts }: { open: boolean; onOpenChange: (o: boolean) => void; isAdmin: boolean; onShortcuts: () => void }) {
+export function CommandPalette({ open, onOpenChange, canCreate, slug, onShortcuts }: { open: boolean; onOpenChange: (o: boolean) => void; canCreate: boolean; slug: string; onShortcuts: () => void }) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const [q, setQ] = useState("");
@@ -71,15 +71,15 @@ export function CommandPalette({ open, onOpenChange, isAdmin, onShortcuts }: { o
           </CommandGroup>
         )}
         <CommandGroup heading="Quick actions">
-          {isAdmin && <CommandItem onSelect={() => go("/tasks/new", "New task")}><Plus /> New task<CommandShortcut>C</CommandShortcut></CommandItem>}
-          <CommandItem onSelect={() => go("/pages/new", "New page")}><Plus /> New page</CommandItem>
+          {canCreate && <CommandItem onSelect={() => go(`/w/${slug}/tasks/new`, "New task")}><Plus /> New task<CommandShortcut>C</CommandShortcut></CommandItem>}
+          <CommandItem onSelect={() => go(`/w/${slug}/pages/new`, "New page")}><Plus /> New page</CommandItem>
           <CommandItem onSelect={() => go("/my-day", "My day")}><CalendarCheck /> Open my day</CommandItem>
           <CommandItem onSelect={() => go("/settings", "Settings")}><Settings /> Open settings</CommandItem>
           <CommandItem onSelect={() => run(onShortcuts)}><Keyboard /> Keyboard shortcuts<CommandShortcut>?</CommandShortcut></CommandItem>
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Go to">
-          {navGroups.flatMap((g) => g.items).map((n) => (
+          {workspaceGroups(slug, false).flatMap((g) => g.items).map((n) => (
             <CommandItem key={n.href} onSelect={() => go(n.href, n.label)}><n.icon /> {n.label}{n.keys && <CommandShortcut>{n.keys}</CommandShortcut>}</CommandItem>
           ))}
         </CommandGroup>

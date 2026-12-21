@@ -3,7 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { card } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { hasRole, requireWs } from "@/lib/workspaces";
 import { getDashboard } from "@/lib/stats";
 import type { Status } from "@/lib/types";
 import { ActivityBars } from "@/components/dashboard-bits";
@@ -16,9 +16,10 @@ const statusMeta: [Status, string, string][] = [
   ["todo", "To do", "bg-ink-3/40"], ["in_progress", "In progress", "bg-primary"], ["blocked", "Blocked", "bg-bad"], ["done", "Done", "bg-ink-2"],
 ];
 
-export default async function DashboardPage() {
-  const { user, profile } = await requireUser();
-  const d = await getDashboard(user.id, profile.role === "admin", profile.timezone);
+export default async function DashboardPage({ params }: PageProps<"/w/[slug]/dashboard">) {
+  const { slug } = await params;
+  const { user, profile, workspace, role } = await requireWs(slug);
+  const d = await getDashboard(workspace.id, user.id, hasRole(role, "admin"), profile.timezone);
   if (d.error) return <EmptyState title="Couldn't load the dashboard" hint={d.error} />;
 
   const hour = new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: profile.timezone || "UTC" });
@@ -90,7 +91,7 @@ export default async function DashboardPage() {
           <ul className={`${card} divide-y divide-line`}>
             {d.attention.map((x) => (
               <li key={x.key}>
-                <Link href={`/tasks/${x.task_id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-sunken">
+                <Link href={`/w/${slug}/tasks/${x.task_id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-sunken">
                   <span className="truncate">{x.label}</span>
                   <span className="shrink-0 font-mono text-xs text-bad">{x.why}</span>
                 </Link>
@@ -102,7 +103,7 @@ export default async function DashboardPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium">Team</h2>
-        <div className={card}>{d.members.length === 0 ? <p className="p-5 text-sm text-ink-2">No members yet.</p> : <TeamTable members={d.members} />}</div>
+        <div className={card}>{d.members.length === 0 ? <p className="p-5 text-sm text-ink-2">No members yet.</p> : <TeamTable slug={slug} members={d.members} />}</div>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
@@ -114,7 +115,7 @@ export default async function DashboardPage() {
                 <li key={x.id} className="flex items-center gap-3 px-4 py-3 text-sm">
                   <Avatar name={x.who?.full_name ?? "?"} url={x.who?.avatar_url ?? null} size={24} />
                   <p className="min-w-0 flex-1 truncate">
-                    <span className="font-medium">{x.who?.full_name ?? "Someone"}</span> moved <Link href={`/tasks/${x.task_id}`} className="underline decoration-line underline-offset-2 hover:decoration-ink">{x.title}</Link> to <span className="font-mono tabular-nums">{x.progress}%</span>
+                    <span className="font-medium">{x.who?.full_name ?? "Someone"}</span> moved <Link href={`/w/${slug}/tasks/${x.task_id}`} className="underline decoration-line underline-offset-2 hover:decoration-ink">{x.title}</Link> to <span className="font-mono tabular-nums">{x.progress}%</span>
                   </p>
                   <time dateTime={x.created_at} className="shrink-0 font-mono text-xs text-ink-3">{formatDistanceToNow(new Date(x.created_at), { addSuffix: true })}</time>
                 </li>

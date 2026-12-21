@@ -9,7 +9,7 @@ import type { MemberStat } from "@/lib/stats";
 type Key = "name" | "open" | "done30" | "avgProgress" | "updates7" | "streak";
 const cols: [Key, string][] = [["name", "Member"], ["open", "Open"], ["done30", "Done, 30 d"], ["avgProgress", "Avg progress"], ["updates7", "Updates, 7 d"], ["streak", "Streak"]];
 
-export function TeamTable({ members }: { members: MemberStat[] }) {
+export function TeamTable({ slug, members }: { slug: string; members: MemberStat[] }) {
   const [key, setKey] = useState<Key>("open");
   const [desc, setDesc] = useState(true);
   const sorted = [...members].sort((a, b) => {
@@ -35,7 +35,7 @@ export function TeamTable({ members }: { members: MemberStat[] }) {
           {sorted.map((m) => (
             <tr key={m.id}>
               <td className="px-4 py-2.5">
-                <Link href={`/members/${m.id}`} className="flex items-center gap-2 hover:underline"><Avatar name={m.name} url={m.avatar_url} size={24} />{m.name}</Link>
+                <Link href={`/w/${slug}/members/${m.id}`} className="flex items-center gap-2 hover:underline"><Avatar name={m.name} url={m.avatar_url} size={24} />{m.name}</Link>
               </td>
               {([m.open, m.done30, `${m.avgProgress}%`, m.updates7, m.streak === null ? "-" : `${m.streak} d`] as (string | number)[]).map((v, i) => (
                 <td key={i} className="px-4 py-2.5 text-right font-mono tabular-nums">{v}</td>

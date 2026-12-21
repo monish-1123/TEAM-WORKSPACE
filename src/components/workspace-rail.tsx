@@ -7,13 +7,13 @@ import { Plus } from "lucide-react";
 import { spring } from "@/lib/motion";
 import { WorkspaceIcon } from "./workspace-icon";
 
-export type RailWorkspace = { slug: string; name: string; icon: string; color: string; isHome: boolean };
+export type RailWorkspace = { slug: string; name: string; icon: string; color: string; isHome: boolean; canCreateTasks?: boolean };
 
 /** Discord-style column of workspace tiles. The home workspace keeps the existing top-level routes. */
 export function WorkspaceRail({ workspaces }: { workspaces: RailWorkspace[] }) {
   const pathname = usePathname();
   const current = /^\/w\/([^/]+)/.exec(pathname)?.[1] ?? null;
-  const items = workspaces.map((w) => ({ ...w, href: w.isHome ? "/dashboard" : `/w/${w.slug}`, active: w.isHome ? !current && !pathname.startsWith("/workspaces") : current === w.slug }));
+  const items = workspaces.map((w) => ({ ...w, href: `/w/${w.slug}`, active: current ? current === w.slug : w.isHome && !pathname.startsWith("/workspaces") }));
   return (
     <nav aria-label="Workspaces" className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border py-3 md:flex">
       {items.map((w) => (

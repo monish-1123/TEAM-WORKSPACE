@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
 import { btnPrimary, card } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { daysUntil, isOverdue } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, TaskOverview } from "@/lib/types";
@@ -20,16 +20,17 @@ const tabs = [
   { key: "done", label: "Done" },
 ];
 
-export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
+export default async function TasksPage({ params, searchParams }: PageProps<"/w/[slug]/tasks">) {
+  const { slug } = await params;
   const sp = await searchParams;
   const tab = tabs.some((t) => t.key === sp.tab) ? (sp.tab as string) : "all";
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
-  const { user, profile } = await requireUser();
+  const { user, profile, workspace, role } = await requireWs(slug);
   const tz = profile.timezone;
   const supabase = await createClient();
   const [t, a, p] = await Promise.all([
-    supabase.from("task_overview").select("*").eq("archived", false).order("due_date", { ascending: true, nullsFirst: false }),
-    supabase.from("task_assignees").select("task_id, user_id"),
+    supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", false).order("due_date", { ascending: true, nullsFirst: false }),
+    supabase.from("task_assignees").select("task_id, user_id, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id),
     supabase.from("profiles").select("id, full_name, avatar_url"),
   ]);
   if (t.error) return <EmptyState title="Couldn't load tasks" hint={t.error.message} />;
@@ -51,25 +52,25 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-medium tracking-tight">Tasks</h1>
-        {profile.role === "admin" && <Link href="/tasks/new" className={btnPrimary}><Plus className="size-4" strokeWidth={1.5} /> New task</Link>}
+        {canCreateTasks(workspace, role) && <Link href={`/w/${slug}/tasks/new`} className={btnPrimary}><Plus className="size-4" strokeWidth={1.5} /> New task</Link>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap gap-1" aria-label="Task filter">
           {tabs.map((x) => (
-            <Link key={x.key} href={`/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={tab === x.key ? "page" : undefined}
+            <Link key={x.key} href={`/w/${slug}/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={tab === x.key ? "page" : undefined}
               className={`h-8 rounded-lg px-3 text-sm leading-8 transition-colors ${tab === x.key ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--border)]" : "text-ink-2 hover:bg-sunken"}`}>
               {x.label}
             </Link>
           ))}
         </nav>
-        <form action="/tasks">
+        <form action={`/w/${slug}/tasks`}>
           <input type="hidden" name="tab" value={tab} />
           <input name="q" defaultValue={q} placeholder="Search" aria-label="Search tasks" className="h-8 w-48 rounded-lg border border-line bg-surface px-3 text-sm" />
         </form>
       </div>
 
       {tasks.length === 0 ? (
-        <EmptyState title="No tasks here" hint={tab === "all" && !q ? "Admins can create one." : "Nothing matches this filter."} />
+        <EmptyState title="No tasks here" hint={tab === "all" && !q ? (canCreateTasks(workspace, role) ? "Create the first one." : "Admins can create one.") : "Nothing matches this filter."} />
       ) : (
         <ul className={`${card} divide-y divide-line`}>
           {tasks.map((x) => {
@@ -77,7 +78,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
             const tone = finished(x) || due === null ? "text-ink-2" : due < 0 ? "text-bad" : due <= 2 ? "text-warn" : "text-ink-2";
             return (
               <li key={x.id}>
-                <Link href={`/tasks/${x.id}`} className="grid gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-sunken sm:grid-cols-[1fr_auto]">
+                <Link href={`/w/${slug}/tasks/${x.id}`} className="grid gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-sunken sm:grid-cols-[1fr_auto]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{x.title}</p>
                     <div className="mt-1 flex items-center gap-3">

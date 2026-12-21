@@ -10,12 +10,13 @@ const field = "w-full rounded-lg border border-line bg-surface px-3 text-sm";
 type Person = { id: string; full_name: string };
 type Action = (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
 
-export function TaskForm({ action, task, people, assigned = [] }: {
-  action: Action; task?: Task; people: Person[]; assigned?: string[];
+export function TaskForm({ action, slug, task, people, assigned = [] }: {
+  action: Action; slug: string; task?: Task; people: Person[]; assigned?: string[];
 }) {
   const [state, run] = useActionState(action, null);
   return (
     <form action={run} className="max-w-2xl space-y-5">
+      <input type="hidden" name="slug" value={slug} />
       {task && <input type="hidden" name="id" value={task.id} />}
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Title</span>

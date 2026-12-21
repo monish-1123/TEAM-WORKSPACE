@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
-import { updateProgress } from "@/app/(app)/tasks/actions";
+import { updateProgress } from "@/app/(app)/w/[slug]/tasks/actions";
 import type { Status } from "@/lib/types";
 
 export function ProgressEditor({ taskId, userId, progress, status, note, compact = false }: {
