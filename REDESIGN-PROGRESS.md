@@ -3,7 +3,7 @@
 ## Phases
 - [x] R0 Preflight + audit (branch `redesign`, packages, shadcn init)
 - [x] R1 Design system (OKLCH tokens, 7 accents, next-themes, 32 shadcn components, 12 app components, motion presets, contrast script, /dev/ui)
-- [ ] R2 App shell, command palette, shortcuts
+- [x] R2 App shell, command palette, shortcuts (sidebar + icon rail, user menu, mobile tab bar + drawer, Ctrl K palette with server search, shortcuts + cheat sheet, toasts, skeleton/error/404)
 - [ ] R3 Database                       (🛑 Monty: run SQL + check)
 - [ ] R4 Workspaces + invites
 - [ ] R5 Templates
@@ -38,8 +38,13 @@ Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47
 - Dark mode is the `.dark` class (next-themes), not `prefers-color-scheme`.
 - `/dev/ui` is reachable only when `NODE_ENV !== "production"` (proxy allow-list + `notFound()`).
 
+- Shortcuts built in R2: Ctrl/Cmd K, `/`, `?`, `[`, `C` (admins), `G` then `D/T/P/M`. `G I` (inbox), `J/K/X` list navigation come with the inbox and lists in R6.
+- Command palette search is a server action (`searchAll`) that runs three RLS-protected `ilike` queries; it will be scoped to the current workspace in R4.
+- `/dev/shell` renders the real shell with sample data (development only), used to check the shell without signing in.
+
 ## Please look at (visual checks in a real browser, both themes, phone and desktop)
 - [ ] Landing, sign-in and dashboard after the teal restyle, in light and dark
+- [ ] Signed in on the preview: sidebar groups, active pill, collapse with `[`, user menu (theme, sign out), Ctrl K search finds a real task, bottom tab bar on a phone
 - [ ] Run `npm run dev` and open http://localhost:3000/dev/ui: flip theme and each accent, check nothing looks broken
 
 ## Please test (needs a second Google account)

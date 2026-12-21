@@ -6,7 +6,7 @@ import Loading from "./loading";
 async function Shell({ children }: { children: React.ReactNode }) {
   const { profile } = await requireUser();
   return (
-    <AppShell name={profile.full_name || profile.email || "You"} avatarUrl={profile.avatar_url} isAdmin={profile.role === "admin"}>
+    <AppShell name={profile.full_name || profile.email || "You"} email={profile.email} avatarUrl={profile.avatar_url} isAdmin={profile.role === "admin"}>
       {children}
     </AppShell>
   );

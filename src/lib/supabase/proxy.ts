@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const isPublic = (p: string) =>
   p === "/" || p === "/login" || p.startsWith("/auth/") || p.startsWith("/api/cron/") ||
   // design test bench, development only (the page itself also 404s in production)
-  (process.env.NODE_ENV !== "production" && p === "/dev/ui");
+  (process.env.NODE_ENV !== "production" && p.startsWith("/dev/"));
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
