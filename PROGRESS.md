@@ -35,5 +35,6 @@ next 16.5.3, react 19.3.1, @supabase/ssr ^0.12.7, node 26.15.1, tailwind 4.3.3
 - [ ] Mobile width: menu button opens the sidebar
 
 ## Notes
+- Phase 7 security checklist verified in code: RLS on all 8 tables (migration), no anon grants, every action calls requireUser/requireAdmin + zod, only URL and publishable key are NEXT_PUBLIC_, callback only follows relative paths, Markdown has no raw HTML, https enforced in zod and SQL. Monty can still run the pg_tables RLS query in Supabase to confirm.
 - Phase 1: `cacheComponents` is on in next.config.ts, so auth reads sit inside Suspense (app layout, /, /login). Do the same for new routes that read cookies, params or searchParams.
 - Phase 1: `getCurrentUser()` falls back to Google metadata until the profiles table exists (Phase 2).
