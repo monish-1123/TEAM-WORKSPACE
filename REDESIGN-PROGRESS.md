@@ -1,0 +1,42 @@
+# Redesign progress
+
+## Phases
+- [x] R0 Preflight + audit (branch `redesign`, packages, shadcn init)
+- [ ] R1 Design system
+- [ ] R2 App shell, command palette, shortcuts
+- [ ] R3 Database                       (🛑 Monty: run SQL + check)
+- [ ] R4 Workspaces + invites
+- [ ] R5 Templates
+- [ ] R5a Spaces (Notion-style sidebar tree, nested pages, trash)
+- [ ] R5a+ Personal workspace, sub-spaces, admin-only spaces
+- [ ] R5b Tables (any rows/columns, column types, views, forms, tasks custom columns)
+- [ ] R5c Block editor + page extras
+- [ ] R6 Restyle every screen + inbox
+- [ ] R7 Settings centre
+- [ ] R8 Onboarding + empty states
+- [ ] R9 Landing + sign-in
+- [ ] R10 Polish + launch               (🛑 Monty: preview check, "ship it")
+
+## Versions
+node 26.15.1, next 16.5.3, react 19.3.1, tailwindcss 4.3.3 (v4, CSS `@theme`), @supabase/ssr 0.12.7.
+
+## Audit
+Routes: `/` landing, `/login`, `(app)/dashboard`, `my-day`, `tasks` (+ `new`, `[id]`, `[id]/edit`), `members` (+ `[id]`), `pages` (+ `new`, `[id]`), `radar`, `settings` (+ `notifications`), `admin`, `api/cron/reminders`, `auth/callback`, `auth/signout`.
+Shared components (hand-rolled, no primitives): AppShell, NavLinks, Avatar, ProgressBar, Status/PriorityBadge, EmptyState (dashed box, no action), FormMessage, SubmitButton, GoogleButton, Markdown, ProgressEditor.
+Inconsistent: buttons/cards are class strings in `components/ui.ts`; inputs and selects are styled per page; dialogs/confirms use inline forms; no toasts, no command palette, no theme toggle (follows OS only), no skeletons matching layouts, flat sidebar with 8 links.
+Dependency graph (graphify): `createClient()` (62 edges) and `requireUser()` (47) are the hubs; every action file imports both, so workspace scoping (R4) must go through `requireUser`/`requireAdmin` in `src/lib/auth.ts`.
+
+## Decisions
+- Packages added in R0: `next-themes`, `sonner`, `cmdk`, `vaul`, shadcn (`clsx`, `tailwind-merge`, `class-variance-authority`, `tw-animate-css`, `radix-ui`). `motion` was already added earlier.
+- shadcn init overwrote `--accent` and added a self-referencing `--font-sans`; both repaired. R1 rebuilds the tokens fully.
+- REDESIGN.md says the new migration is `0004_workspaces.sql`, but `0004_service_role_grants.sql` already exists. The workspaces migration will be `0005_workspaces.sql`.
+- Two redesign commits (teal tokens, Plus Jakarta Sans, dashboard ring) went to `main` before this plan was read; rule 3 applies from now on.
+- Body font: Plus Jakarta Sans (from the ui-ux-pro-max design-system search) instead of REDESIGN.md's Geist; Geist Mono kept for numbers. Instrument Serif kept for display headings.
+
+## Please look at (visual checks in a real browser, both themes, phone and desktop)
+- [ ] Landing, sign-in and dashboard after the teal restyle
+
+## Please test (needs a second Google account)
+- [ ] (filled in from R4)
+
+## Notes

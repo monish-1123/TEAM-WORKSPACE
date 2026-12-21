@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion";
+import { cn } from "@/lib/utils";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${jakarta.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={cn("h-full", "antialiased", jakarta.variable, geistMono.variable, display.variable)}
     >
       <body className="min-h-full flex flex-col"><MotionProvider>{children}</MotionProvider></body>
     </html>
