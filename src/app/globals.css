@@ -9,19 +9,19 @@
    `data-accent` on <html> swaps the brand accent. `data-density` swaps row heights. */
 :root {
   --bg: #ffffff;
-  --sidebar: #f8f8f6;
-  --selected: #e3e2e0;
-  --pill: #ebebe9;
-  --view-tab: #f3f3f3;
+  --sidebar: #f4f5f7;
+  --selected: #e3e6ec;
+  --pill: #e9ebef;
+  --view-tab: var(--panel);
   --card: #ffffff;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --text: #2c2c2b;
-  --text-2: #5f5e5b;
-  --text-3: #73736f; /* reference #91918e is 3.2:1 on white */
-  --action: #4872bd; /* reference #5683d1 is 3.8:1 with white */
+  --line: rgba(20, 23, 26, 0.10);
+  --line-strong: rgba(20, 23, 26, 0.18);
+  --text: #14171a;
+  --text-2: #4b5260;
+  --text-3: #646b78; /* reference #91918e is 3.2:1 on white */
+  --action: #3144dc; /* reference #5683d1 is 3.8:1 with white */
   --action-text: #ffffff;
-  --link: #3f6cb5;
+  --link: #2837cf;
   --on-color: #ffffff; /* text on a workspace's own colour */
   --overlay: rgba(0, 0, 0, 0.2);
 
@@ -38,10 +38,10 @@
   --dot-blue: #5c85c3;
   --dot-orange: #b38957;
   --dot-green: #71967d;
-  --dot-red: #bd6255;
+  --dot-red: var(--accent-red);
 
   /* board column tints */
-  --column-grey: #f9f8f6;
+  --column-grey: #f7f8fa;
   --column-blue: #f6f9fe;
   --column-orange: #fbf7f4;
   --column-green: #f7f9f6;
@@ -56,14 +56,14 @@
 
   --radius-tag: 4px;
   --radius-control: 6px;
-  --radius-card: 10px;
+  --radius-card: 16px;
   --radius-pill: 9999px;
 
   /* role names the components use */
   --background: var(--bg);
   --foreground: var(--text);
   --card-foreground: var(--text);
-  --popover: var(--card);
+  --popover: var(--raised);
   --popover-foreground: var(--text);
   --primary: var(--action);
   --primary-foreground: var(--action-text);
@@ -79,13 +79,13 @@
   --surface-sunken: var(--view-tab);
   --border: var(--line);
   --border-strong: var(--line-strong);
-  --input: var(--line-strong);
+  --input: #ffffff;
 
   --success: #3f6b4d;
   --success-soft: var(--tag-green);
   --warning: #855c2b;
   --warning-soft: var(--tag-orange);
-  --danger: #a8453a;
+  --danger: #c2303c /* accent red, darkened for text */;
   --danger-soft: var(--tag-red);
   --destructive: var(--danger);
   --info: #3d659f;
@@ -113,21 +113,26 @@
   --radius: var(--radius-control);
   --row-h: var(--row-table);
   --ui-scale: 1;
+  --panel: #f4f5f7;
+  --raised: #ffffff;
+  --glow: #dde2ea;
+  --action-pressed: #2837cf;
+  --accent-red: #e1545e;
 }
 
 .dark {
-  --bg: #191919;
-  --sidebar: #202020;
-  --selected: #383838;
-  --pill: #2d2d2d;
-  --view-tab: #272727;
-  --card: #262626;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.17);
-  --text: #f0efed;
-  --text-2: #bcbab6;
-  --text-3: #919191;
-  --link: #8aaceb;
+  --bg: #14171a;
+  --sidebar: #1c2029;
+  --selected: #5c5f62;
+  --pill: var(--raised);
+  --view-tab: var(--panel);
+  --card: #22262f;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --text: #ffffff;
+  --text-2: #b4bac4;
+  --text-3: #a0a7b3;
+  --link: #9aa5ff;
   --overlay: rgba(0, 0, 0, 0.55);
 
   --tag-grey: #605f5d;   --tag-grey-fg: #f7f6f4;
@@ -140,20 +145,25 @@
   --tag-orange: #735339; --tag-orange-fg: #f7f6f4;
 
   /* dark board colours are not in the reference: faint tints of the same hues */
-  --column-grey: #202020;
+  --column-grey: var(--sidebar);
   --column-blue: #1c2027;
   --column-orange: #231f1b;
   --column-green: #1c211e;
 
   --success: #93c4a2;
   --warning: #dcb37f;
-  --danger: #eb9a8e;
+  --danger: #f0828a /* accent red, lightened for text */;
   --info: #9dbcf0;
 
   --lift: 0 0 0 1px var(--line);
   --shadow-xs: none;
   --shadow-sm: 0 0 0 1px var(--line);
   --shadow-lg: 0 0 0 1px var(--line), 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --panel: #252d35;
+  --raised: #2d313e;
+  --input: #101213;
+  --glow: #45515e;
+  --ring: var(--link);
 }
 
 /* Accents. Each sets the brand roles for light, then dark. */
@@ -223,7 +233,7 @@ html[data-density="compact"] { --row-h: 2rem; }
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-input: var(--input);
+  --color-input: var(--line-strong);
   --color-ring: var(--ring);
   --color-surface-sunken: var(--surface-sunken);
   --color-success: var(--success);
@@ -300,6 +310,25 @@ body {
 /* the action blue is too dim for text on a dark page */
 html:not([data-accent]) .text-primary { color: var(--link); }
 ::selection { background: var(--tag-blue); color: var(--tag-blue-fg); }
+
+/* Smoky glass: a soft glow behind the app; blur only on sidebar, top bar and pop-ups. Cards and tables stay solid. */
+body, [data-shell] {
+  background: radial-gradient(70rem 45rem at 0% 0%, color-mix(in srgb, var(--glow) 60%, transparent), transparent 70%), var(--bg);
+}
+[data-shell] > div { background: transparent; }
+.bg-sidebar, [data-shell] > div > header {
+  background: color-mix(in srgb, var(--sidebar) 70%, transparent);
+  backdrop-filter: blur(16px);
+}
+[data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dialog-content"],
+[data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-popup"] {
+  background-color: color-mix(in srgb, var(--raised) 82%, transparent);
+  backdrop-filter: blur(20px);
+}
+[data-slot="dialog-content"] [data-slot="command"] { background: transparent; }
+/* bordered fields only, so borderless table cells stay clear */
+:is(input, textarea, select).border { background-color: var(--input); }
+:is(a, button).bg-primary:active { background-color: var(--action-pressed); }
 
 :focus-visible {
   outline: 2px solid var(--ring);

@@ -63,6 +63,10 @@ function suite(name, map) {
   check(`${name} primary button`, map, "primary-foreground", "primary", 4.5);
   check(`${name} links`, map, name.endsWith("default") ? "link" : "primary", "background", 4.5);
   check(`${name} ring on bg (UI 3:1)`, map, "ring", "background", 3);
+  for (const bg of ["sidebar", "card", "raised", "panel", "input"]) for (const fg of ["text", "text-2", "text-3"]) check(`${name} ${fg} on ${bg}`, map, fg, bg, 4.5);
+  check(`${name} text on selected item`, map, "text", "selected", 4.5);
+  check(`${name} danger on card`, map, "danger", "card", 4.5);
+  check(`${name} link on card`, map, name.endsWith("default") ? "link" : "primary", "card", 4.5);
   check(`${name} success`, map, "success", "background", 4.5);
   check(`${name} warning`, map, "warning", "background", 4.5);
   check(`${name} danger`, map, "danger", "background", 4.5);

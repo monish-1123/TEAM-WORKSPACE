@@ -95,7 +95,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
   ];
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div data-shell className="flex h-dvh overflow-hidden bg-background">
       {workspaces.length > 0 && <WorkspaceRail workspaces={workspaces} />}
       <aside className={`hidden shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-2 md:flex ${collapsed ? "w-[68px]" : "w-[var(--sidebar-width)]"}`}>
         <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : ""}`}>
