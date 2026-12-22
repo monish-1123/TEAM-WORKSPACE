@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { LoginScene } from "@/components/login-scene";
 import { GoogleButton } from "@/components/google-button";
 
-export const metadata = { title: "Sign in · Team Workspace" };
+export const metadata = { title: "Sign in" };
 
 async function LoginForm({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const sp = await searchParams;

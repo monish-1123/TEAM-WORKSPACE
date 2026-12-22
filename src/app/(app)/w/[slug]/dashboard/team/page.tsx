@@ -10,7 +10,7 @@ import { ActivityBars } from "@/components/dashboard-bits";
 import { ProgressRing } from "@/components/progress-ring";
 import { TeamTable } from "../team-table";
 
-export const metadata = { title: "Team overview · Team Workspace" };
+export const metadata = { title: "Team overview" };
 
 const statusMeta: [Status, string, string][] = [
   ["todo", "To do", "bg-ink-3/40"], ["in_progress", "In progress", "bg-primary"], ["blocked", "Blocked", "bg-bad"], ["done", "Done", "bg-ink-2"],

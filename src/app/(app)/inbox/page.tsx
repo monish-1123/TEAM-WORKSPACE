@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { AppNotification } from "@/lib/types";
 import { MarkAllButton } from "./mark-all-button";
 
-export const metadata = { title: "Inbox · Team Workspace" };
+export const metadata = { title: "Inbox" };
 
 const dayLabel = (d: Date) => (isToday(d) ? "Today" : isYesterday(d) ? "Yesterday" : format(d, "d MMM yyyy"));
 

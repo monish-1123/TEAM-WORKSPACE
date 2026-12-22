@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header";
 import { NewWorkspaceForm } from "./new-workspace-form";
 
-export const metadata = { title: "New workspace · Team Workspace" };
+export const metadata = { title: "New workspace" };
 
 export default function NewWorkspacePage() {
   return (

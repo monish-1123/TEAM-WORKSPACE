@@ -7,7 +7,7 @@ import { SettingsForm } from "./settings-form";
 import { DangerPanel } from "./danger-panel";
 import { MembersPanel, type InviteRow, type MemberRow } from "./members-panel";
 
-export const metadata = { title: "Workspace settings · Team Workspace" };
+export const metadata = { title: "Workspace settings" };
 
 export default async function WorkspaceSettings({ params }: PageProps<"/w/[slug]/settings">) {
   const { slug } = await params;

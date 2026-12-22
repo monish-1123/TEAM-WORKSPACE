@@ -33,7 +33,12 @@ export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   useEffect(() => {
     if (inView) animate(v, to, { duration: 1.2, ease });
   }, [inView, to, v]);
-  return <motion.span ref={ref}>{text}</motion.span>;
+  return (
+    <>
+      <motion.span ref={ref} aria-hidden>{text}</motion.span>
+      <span className="sr-only">{to}{suffix}</span>
+    </>
+  );
 }
 
 // Crossfade whatever is inside when `id` changes (icon or label), with slight blur.

@@ -7,7 +7,7 @@ import { ViewTabLink } from "@/components/view-tabs";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Pages · Team Workspace" };
+export const metadata = { title: "Pages" };
 
 type Row = { id: string; title: string; owner_id: string; visibility: "private" | "team" | "space"; updated_at: string };
 

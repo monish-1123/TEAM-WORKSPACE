@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { MembersGrid } from "./members-grid";
 
-export const metadata = { title: "Members · Team Workspace" };
+export const metadata = { title: "Members" };
 
 export default async function MembersPage({ params }: PageProps<"/w/[slug]/members">) {
   const { slug } = await params;

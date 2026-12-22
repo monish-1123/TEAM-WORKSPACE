@@ -4,7 +4,7 @@ import { card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getHome } from "@/lib/home";
 
-export const metadata = { title: "Upcoming · Team Workspace" };
+export const metadata = { title: "Upcoming" };
 
 export default async function UpcomingPage() {
   const { user, profile } = await requireUser();

@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, TaskAssignee, TaskLink, TaskOverview, TaskUpdate } from "@/lib/types";
 import { AddLinkForm, RemoveLinkButton } from "../link-forms";
 
-export const metadata = { title: "Task · Team Workspace" };
+export const metadata = { title: "Task" };
 
 type Person = Pick<Profile, "id" | "full_name" | "avatar_url">;
 

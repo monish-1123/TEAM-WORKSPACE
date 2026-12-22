@@ -2,7 +2,7 @@ import { HomeView } from "@/components/home/home-view";
 import { getHome } from "@/lib/home";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
 
-export const metadata = { title: "Home · Team Workspace" };
+export const metadata = { title: "Home" };
 
 export default async function DashboardPage({ params }: PageProps<"/w/[slug]/dashboard">) {
   const { slug } = await params;

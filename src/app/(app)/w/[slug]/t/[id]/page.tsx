@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireWs } from "@/lib/workspaces";
 import { TableGrid, type Col, type Row } from "./table-grid";
 
-export const metadata = { title: "Table · Team Workspace" };
+export const metadata = { title: "Table" };
 
 export default async function TablePage({ params }: PageProps<"/w/[slug]/t/[id]">) {
   const { slug, id } = await params;
