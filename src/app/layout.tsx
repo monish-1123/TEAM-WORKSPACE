@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { MotionProvider } from "@/components/motion";
+import { Providers } from "@/components/providers";
+import { cn } from "@/lib/utils";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -13,15 +14,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const display = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-});
-
 export const metadata: Metadata = {
-  title: "Team Workspace",
-  description: "A free workspace for your college computer society",
+  title: { default: "Team Workspace", template: "%s · Team Workspace" },
+  description: "Tasks, pages and tables for your college society, with a workspace for every team.",
+  openGraph: { title: "Team Workspace", description: "Tasks, pages and tables for your college society.", type: "website" },
   manifest: "/manifest.webmanifest",
 };
 
@@ -30,9 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${jakarta.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={cn("h-full", "antialiased", inter.variable, geistMono.variable)}
     >
-      <body className="min-h-full flex flex-col"><MotionProvider>{children}</MotionProvider></body>
+      <body className="min-h-full flex flex-col"><Providers>{children}</Providers></body>
     </html>
   );
 }

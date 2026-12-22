@@ -16,9 +16,9 @@ export default async function SettingsPage() {
   ];
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-medium tracking-tight">Settings</h1>
+      <h1 className="page-title">Settings</h1>
       <SettingsForm profile={profile} />
-      <Link href="/settings/notifications" className="block max-w-md text-sm text-accent underline underline-offset-2">Notification settings</Link>
+      <Link href="/settings/notifications" className="block max-w-md text-sm text-primary underline underline-offset-2">Notification settings</Link>
       <section className={`${card} max-w-md p-5`}>
         <h2 className="text-sm font-medium">Set by admins</h2>
         <dl className="mt-3 space-y-2 text-sm">

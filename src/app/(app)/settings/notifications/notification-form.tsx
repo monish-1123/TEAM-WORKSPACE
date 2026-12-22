@@ -32,7 +32,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
     return r;
   });
 
-  const check = "size-4 accent-[var(--accent)]";
+  const check = "size-4 accent-[var(--primary)]";
   return (
     <div className="max-w-md space-y-6">
       <div className="space-y-3">
@@ -50,7 +50,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
         <button disabled={pending} onClick={() => run(() => sendTest("email"))} className={btnQuiet}>Send me a test email</button>
         <button disabled={pending} onClick={() => run(() => sendTest("push"))} className={btnQuiet}>Send me a test push</button>
       </div>
-      {msg && (msg.ok ? <p role="status" className="text-sm text-accent">Done</p> : <p role="alert" className="text-sm text-bad">{msg.error}</p>)}
+      {msg && (msg.ok ? <p role="status" className="text-sm text-primary">Done</p> : <p role="alert" className="text-sm text-bad">{msg.error}</p>)}
     </div>
   );
 }

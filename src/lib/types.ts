@@ -16,8 +16,15 @@ export type Profile = {
   updated_at: string;
 };
 
+export type TaskStatus = "backlog" | "todo" | "in_progress" | "review" | "done";
+
 export type Task = {
   id: string;
+  workspace_id: string;
+  space_id: string | null;
+  status: TaskStatus;
+  position: number;
+  properties: Record<string, unknown>;
   title: string;
   description: string;
   priority: Priority;
@@ -82,7 +89,12 @@ export type Page = {
   title: string;
   content: string;
   owner_id: string;
-  visibility: "private" | "team";
+  visibility: "private" | "team" | "space";
+  workspace_id: string;
+  space_id: string | null;
+  parent_page_id: string | null;
+  icon: string;
+  locked: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -95,3 +107,69 @@ export type PageShare = {
 };
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
+
+export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
+export type WorkspaceKind = "team" | "personal";
+
+export type Workspace = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  icon_url: string | null;
+  cover_url: string | null;
+  color: string;
+  category: string;
+  website: string | null;
+  kind: WorkspaceKind;
+  visibility: "invite" | "link";
+  members_can_create_tasks: boolean;
+  members_can_create_spaces: boolean;
+  viewers_can_comment: boolean;
+  who_can_invite: "admins" | "members";
+  auto_join: boolean;
+  is_home: boolean;
+  archived_at: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type WorkspaceMember = {
+  workspace_id: string;
+  user_id: string;
+  role: WorkspaceRole;
+  joined_at: string;
+  last_seen_at: string | null;
+};
+
+export type SpaceAccess = "open" | "closed" | "private" | "admins";
+
+export type Space = {
+  id: string;
+  workspace_id: string;
+  parent_space_id: string | null;
+  name: string;
+  icon: string;
+  color: string;
+  description: string;
+  access: SpaceAccess;
+  effective_access: SpaceAccess;
+  position: number;
+  created_by: string | null;
+  archived_at: string | null;
+  deleted_at: string | null;
+};
+
+export type AppNotification = {
+  id: string;
+  user_id: string;
+  workspace_id: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  url: string;
+  actor_id: string | null;
+  read_at: string | null;
+  created_at: string;
+};

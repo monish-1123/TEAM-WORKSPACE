@@ -55,7 +55,7 @@ export default async function MyDayPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-xl font-medium tracking-tight">{greeting(tz)}, {profile.full_name.split(" ")[0] || "there"}</h1>
+        <h1 className="page-title">{greeting(tz)}, {profile.full_name.split(" ")[0] || "there"}</h1>
         <p className="font-mono text-xs text-ink-3">{new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "full" }).format(new Date())}</p>
       </header>
 

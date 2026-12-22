@@ -22,7 +22,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
 1. Clone the repo and run `npm install`.
 2. Create a Supabase project and enable the **Google** provider under Authentication.
 3. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
-4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order.
+4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order (0001 to 0005; 0005 adds workspaces, spaces and tables). Then run `supabase/tests/0004_check.sql` to verify.
 5. Run `npm run dev` and sign in once at http://localhost:3000.
 6. Make yourself admin in the SQL Editor:
 

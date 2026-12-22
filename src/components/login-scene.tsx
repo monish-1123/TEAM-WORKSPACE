@@ -42,14 +42,14 @@ const pokes = [
 
 function Eye({ mx, my }: { mx: ReturnType<typeof useSpring>; my: ReturnType<typeof useSpring> }) {
   return (
-    <span className="blink relative grid size-4 place-items-center rounded-full bg-white">
-      <motion.span style={{ x: mx, y: my }} className="size-2 rounded-full bg-[#10201a]" />
+    <span className="blink relative grid size-4 place-items-center rounded-full bg-on-color">
+      <motion.span style={{ x: mx, y: my }} className="size-2 rounded-full bg-foreground dark:bg-background" />
     </span>
   );
 }
 
 function Confetti() {
-  const colors = ["bg-accent", "bg-warn", "bg-ink", "bg-bad"];
+  const colors = ["bg-primary", "bg-warn", "bg-ink", "bg-bad"];
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden>
       {Array.from({ length: 36 }, (_, i) => {
@@ -148,12 +148,12 @@ function Tick({ watching }: { watching: boolean }) {
           animate={watching ? { y: [0, -14, 0], rotate: [-5, 5, -5] } : hop ? { y: [0, -46, 0], rotate: [0, -8, 8, 0], scaleY: [1, 1.12, 0.84, 1] } : { y: [0, -5, 0] }}
           transition={watching ? { duration: 0.5, repeat: Infinity, ease: "easeInOut" } : hop ? { duration: 0.6, ease } : { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
           whileHover={{ scale: 1.06 }}
-          className="relative grid size-20 cursor-pointer place-items-center rounded-[1.4rem] bg-accent shadow-[0_14px_24px_-12px_rgb(0_0_0/0.45)]"
+          className="relative grid size-20 cursor-pointer place-items-center rounded-[1.4rem] bg-primary shadow-lg"
         >
           <div className="flex gap-3"><Eye mx={mx} my={my} /><Eye mx={mx} my={my} /></div>
-          <span className="absolute bottom-5 h-2.5 w-6 rounded-b-full border-b-[3px] border-[#10201a]" />
+          <span className="absolute bottom-5 h-2.5 w-6 rounded-b-full border-b-[3px] border-primary-foreground" />
         </motion.div>
-        <div className="mx-auto mt-2 h-2 w-16 rounded-full bg-black/10 blur-[2px]" />
+        <div className="mx-auto mt-2 h-2 w-16 rounded-full bg-overlay blur-[2px]" />
         {boom > 0 && <Confetti key={boom} />}
       </motion.div>
     </div>
@@ -185,16 +185,16 @@ function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
       <motion.div
         animate={{ y: [0, -12, 0], scale: done ? [1, 1.08, 1] : 1 }}
         transition={{ y: { duration: d, repeat: Infinity, ease: "easeInOut", delay: i * 0.4 }, scale: { duration: 0.4, ease } }}
-        className="rounded-xl border border-line bg-surface/90 p-3 shadow-[0_12px_28px_-18px_rgb(0_0_0/0.35)] backdrop-blur-sm"
+        className="rounded-xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur-sm"
       >
         <div className="flex items-center gap-2">
           <motion.span
-            animate={{ backgroundColor: done ? "var(--accent)" : "rgba(0,0,0,0)" }}
-            className={`grid size-4 shrink-0 place-items-center rounded border ${done ? "border-accent" : "border-line"}`}
+            animate={{ backgroundColor: done ? "var(--primary)" : "transparent" }}
+            className={`grid size-4 shrink-0 place-items-center rounded border ${done ? "border-primary" : "border-line"}`}
           >
             {done && (
               <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 600, damping: 18 }}>
-                <Check className="size-3 text-accent-ink" strokeWidth={3} />
+                <Check className="size-3 text-primary-foreground" strokeWidth={3} />
               </motion.span>
             )}
           </motion.span>
@@ -203,7 +203,7 @@ function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
         {tag && <span className="mt-2 inline-block rounded bg-sunken px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-ink-2">{tag}</span>}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
-            <motion.div className="h-full rounded-full bg-accent" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />
+            <motion.div className="h-full rounded-full bg-primary" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />
           </div>
           <span className="font-mono text-[10px] tabular-nums text-ink-3">{pct}%</span>
         </div>
@@ -244,7 +244,7 @@ export function LoginScene({ children }: { children: React.ReactNode }) {
     <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-12">
       <div
         aria-hidden
-        className="absolute inset-0 [background-image:radial-gradient(var(--ink-3)_1px,transparent_1.2px)] opacity-25 [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+        className="absolute inset-0 [background-image:radial-gradient(var(--subtle-foreground)_1px,transparent_1.2px)] opacity-25 [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
       />
       <Plane />
       <div aria-hidden>{chips.map((c, i) => <Chip key={c.t} {...c} i={i} />)}</div>
