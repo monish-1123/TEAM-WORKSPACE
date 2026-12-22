@@ -27,7 +27,7 @@ const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); 
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold">
+    <Link href="/dashboard" className="flex items-center gap-2 whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-semibold">
       <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
       {!collapsed && "Team Workspace"}
     </Link>

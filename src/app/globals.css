@@ -18,8 +18,8 @@
   --line-strong: rgba(0, 0, 0, 0.16);
   --text: #2c2c2b;
   --text-2: #5f5e5b;
-  --text-3: #91918e;
-  --action: #5683d1;
+  --text-3: #73736f; /* reference #91918e is 3.2:1 on white */
+  --action: #4872bd; /* reference #5683d1 is 3.8:1 with white */
   --action-text: #ffffff;
   --link: #3f6cb5;
   --on-color: #ffffff; /* text on a workspace's own colour */
@@ -126,7 +126,7 @@
   --line-strong: rgba(255, 255, 255, 0.17);
   --text: #f0efed;
   --text-2: #bcbab6;
-  --text-3: #898989;
+  --text-3: #919191;
   --link: #8aaceb;
   --overlay: rgba(0, 0, 0, 0.55);
 
@@ -295,9 +295,10 @@ body {
 
 .page-title { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .doc-title { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+@media (max-width: 767px) { .doc-title { font-size: 32px; line-height: 38px; } }
 
 /* the action blue is too dim for text on a dark page */
-.text-primary { color: var(--link); }
+html:not([data-accent]) .text-primary { color: var(--link); }
 ::selection { background: var(--tag-blue); color: var(--tag-blue-fg); }
 
 :focus-visible {

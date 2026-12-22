@@ -23,7 +23,7 @@ export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups
                 title={collapsed ? label : undefined}
                 aria-label={collapsed ? label : undefined}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-[var(--row-nav)] items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ${collapsed ? "justify-center px-0" : ""} ${
+                className={`relative flex h-[var(--row-nav)] pointer-coarse:h-10 items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ${collapsed ? "justify-center px-0" : ""} ${
                   active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"
                 }`}
               >

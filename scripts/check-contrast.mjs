@@ -61,13 +61,14 @@ function suite(name, map) {
   check(`${name} subtle text`, map, "subtle-foreground", "background", 4.5);
   check(`${name} subtle on card`, map, "subtle-foreground", "card", 4.5);
   check(`${name} primary button`, map, "primary-foreground", "primary", 4.5);
-  check(`${name} primary on bg (links)`, map, "primary", "background", 4.5);
+  check(`${name} links`, map, name.endsWith("default") ? "link" : "primary", "background", 4.5);
   check(`${name} ring on bg (UI 3:1)`, map, "ring", "background", 3);
   check(`${name} success`, map, "success", "background", 4.5);
   check(`${name} warning`, map, "warning", "background", 4.5);
   check(`${name} danger`, map, "danger", "background", 4.5);
   check(`${name} info`, map, "info", "background", 4.5);
-  check(`${name} primary on soft`, map, "primary", "primary-soft", 4.5);
+  check(`${name} text on selected`, map, "foreground", "primary-soft", 4.5);
+  for (const c of ["grey", "blue", "brown", "yellow", "red", "purple", "green", "orange"]) check(`${name} ${c} tag`, map, `tag-${c}-fg`, `tag-${c}`, 4.5);
 }
 
 suite("light/default", root);
