@@ -9,7 +9,7 @@ async function Join({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   await requireUser(); // signed-out visitors are sent to /login and come back here
   return (
-    <main className="grid min-h-screen place-items-center bg-background p-6">
+    <main className="grid min-h-screen place-items-center p-6">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center shadow-xs">
         <span className="mx-auto grid size-12 place-items-center rounded-xl bg-tag-grey text-tag-grey-fg"><Users className="size-6" aria-hidden /></span>
         <h1 className="mt-4 text-2xl font-bold">You have been invited</h1>
