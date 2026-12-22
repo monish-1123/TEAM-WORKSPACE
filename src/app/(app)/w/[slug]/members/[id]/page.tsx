@@ -39,7 +39,7 @@ export default async function MemberPage({ params }: PageProps<"/w/[slug]/member
       <header className="flex items-center gap-4">
         <Avatar name={member.full_name} url={member.avatar_url} size={56} />
         <div>
-          <h1 className="text-xl font-medium tracking-tight">{member.full_name}</h1>
+          <h1 className="page-title">{member.full_name}</h1>
           <p className="text-sm text-ink-2">
             {member.club_position ?? "No position yet"} · {wsRole} · joined {format(new Date(member.joined_on + "T00:00:00"), "d MMM yyyy")}
             {member.github_username && <> · <span className="font-mono">@{member.github_username}</span></>}

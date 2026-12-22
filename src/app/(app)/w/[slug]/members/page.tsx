@@ -24,7 +24,7 @@ export default async function MembersPage({ params }: PageProps<"/w/[slug]/membe
     })).sort((a, b) => a.full_name.localeCompare(b.full_name));
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-medium tracking-tight">Members</h1>
+      <h1 className="page-title">Members</h1>
       <MembersGrid slug={slug} members={members} />
     </div>
   );

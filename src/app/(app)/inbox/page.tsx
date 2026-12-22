@@ -41,7 +41,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
         [...groups].map(([day, list]) => (
           <section key={day} className="mb-6">
             <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-subtle-foreground">{day}</h2>
-            <ul className="divide-y divide-border rounded-lg border border-border">
+            <ul className="divide-y divide-border border-y border-border">
               {list.map((n) => (
                 <li key={n.id}>
                   <Link href={n.url} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">

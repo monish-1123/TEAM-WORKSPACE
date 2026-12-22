@@ -44,7 +44,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
         <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
           <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={88} className="-mt-11 ring-4 ring-card" />
           <div className="min-w-0 flex-1 pt-3">
-            <h1 className="font-display text-3xl">{w.name}</h1>
+            <h1 className="page-title">{w.name}</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">{w.description || "No description yet."}</p>
           </div>
           <span className="rounded-full bg-tag-grey px-2.5 py-1 text-xs font-medium capitalize text-tag-grey-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
@@ -58,7 +58,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Members" value={members.count ?? 0} />
         <StatCard label="Open tasks" value={open.count ?? 0} />
-        <div className="rounded-xl bg-card p-4 shadow-[var(--lift)]">
+        <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
           <p className="text-xs text-muted-foreground">Members can create tasks</p>
           <p className="mt-1 text-2xl font-semibold">{w.members_can_create_tasks ? "On" : "Off"}</p>
         </div>

@@ -35,7 +35,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-medium tracking-tight">Pages</h1>
+        <h1 className="page-title">Pages</h1>
         <Link href={`/w/${slug}/pages/new`} className={btnPrimary}><Plus className="size-4" strokeWidth={1.5} /> New page</Link>
       </div>
       {isAdmin && (

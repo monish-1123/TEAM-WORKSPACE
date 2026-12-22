@@ -103,7 +103,7 @@ export function Hero() {
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08, ease }}
-          className="mt-6 font-display text-5xl leading-[1.04] tracking-normal sm:text-7xl"
+          className="mt-6 font-display font-bold text-5xl leading-[1.04] tracking-normal sm:text-7xl"
         >
           One calm place for everything your team is doing
         </motion.h1>
@@ -144,7 +144,7 @@ export function Features() {
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
       <Reveal className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-widest text-ink-3">Features</p>
-        <h2 className="mt-3 font-display text-4xl leading-tight tracking-normal sm:text-5xl">Everything a society needs, nothing it does not</h2>
+        <h2 className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Everything a society needs, nothing it does not</h2>
       </Reveal>
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {features.map(({ icon: Icon, title, body, span }, i) => (
@@ -175,7 +175,7 @@ export function Stats() {
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:grid-cols-3">
         {items.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08}>
-            <p className="font-display text-6xl tracking-normal tabular-nums"><CountUp to={s.n} suffix={s.suffix} /></p>
+            <p className="font-display font-bold text-6xl tracking-normal tabular-nums"><CountUp to={s.n} suffix={s.suffix} /></p>
             <p className="mt-2 max-w-[24ch] text-sm text-ink-2">{s.label}</p>
           </Reveal>
         ))}
@@ -195,7 +195,7 @@ export function Steps() {
     <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
       <Reveal className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-widest text-ink-3">How it works</p>
-        <h2 className="mt-3 font-display text-4xl leading-tight tracking-normal sm:text-5xl">Set up in the time it takes to sign in</h2>
+        <h2 className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Set up in the time it takes to sign in</h2>
       </Reveal>
       <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
         {steps.map(([n, t, b], i) => (
@@ -217,7 +217,7 @@ export function Cta() {
     <section className="mx-auto max-w-6xl px-6 pb-24">
       <Reveal>
         <div className="rounded-3xl bg-ink px-8 py-16 text-center text-canvas sm:py-20">
-          <h2 className="mx-auto max-w-2xl font-display text-4xl leading-tight tracking-normal sm:text-5xl">Give your team a workspace it will actually use</h2>
+          <h2 className="mx-auto max-w-2xl font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Give your team a workspace it will actually use</h2>
           <p className="mx-auto mt-4 max-w-md text-sm text-canvas/70">Sign in with Google and your society is running in a minute.</p>
           <div className="mt-8 flex justify-center">
             <Link href="/login" className="inline-flex h-11 items-center rounded-lg bg-canvas px-6 text-sm font-medium text-ink transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]">

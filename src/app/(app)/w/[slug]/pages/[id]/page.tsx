@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { Pencil } from "lucide-react";
 import { Markdown } from "@/components/markdown";
-import { btnQuiet, card } from "@/components/ui";
+import { btnQuiet } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 import type { Page, PageShare, Profile } from "@/lib/types";
@@ -34,11 +34,11 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
   const people = (pr.data ?? []).map((r) => r.profiles as unknown as Pick<Profile, "id" | "full_name" | "avatar_url"> | null).filter((x): x is Pick<Profile, "id" | "full_name" | "avatar_url"> => !!x).sort((a, b) => a.full_name.localeCompare(b.full_name));
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[var(--doc-width)] space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {!editing && <h1 className="truncate text-xl font-medium tracking-tight">{page.title}</h1>}
-          <p className="font-mono text-xs text-ink-3">Last edited {formatDistanceToNow(new Date(page.updated_at), { addSuffix: true })}</p>
+          {!editing && <h1 className="doc-title">{page.title}</h1>}
+          <p className="font-mono text-xs text-ink-3 mt-2">Last edited {formatDistanceToNow(new Date(page.updated_at), { addSuffix: true })}</p>
         </div>
         {canEdit && (
           <Link href={editing ? `/w/${slug}/pages/${id}` : `/w/${slug}/pages/${id}?edit=1`} className={btnQuiet}>
@@ -48,7 +48,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
       </div>
       {editing
         ? <Editor id={id} title={page.title} content={page.content} />
-        : <article className={`${card} min-h-40 p-5`}>{page.content ? <Markdown>{page.content}</Markdown> : <p className="text-sm text-ink-2">Empty page.</p>}</article>}
+        : <article className="min-h-40 border-t border-line pt-5">{page.content ? <Markdown>{page.content}</Markdown> : <p className="text-sm text-ink-2">Empty page.</p>}</article>}
       {canShare && <SharePanel slug={slug} pageId={id} visibility={page.visibility} shares={shares} people={people} ownerId={page.owner_id} />}
     </div>
   );

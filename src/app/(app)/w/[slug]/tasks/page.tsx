@@ -51,7 +51,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-medium tracking-tight">Tasks</h1>
+        <h1 className="page-title">Tasks</h1>
         {canCreateTasks(workspace, role) && <Link href={`/w/${slug}/tasks/new`} className={btnPrimary}><Plus className="size-4" strokeWidth={1.5} /> New task</Link>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">

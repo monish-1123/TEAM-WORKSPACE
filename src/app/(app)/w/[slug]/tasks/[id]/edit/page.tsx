@@ -22,7 +22,7 @@ export default async function EditTaskPage({ params }: PageProps<"/w/[slug]/task
   if (!task || task.workspace_id !== workspace.id) notFound();
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-medium tracking-tight">Edit task</h1>
+      <h1 className="page-title">Edit task</h1>
       <TaskForm action={updateTask} task={task} slug={slug} people={(people.data ?? []).map((m) => ({ id: m.user_id as string, full_name: ((m.profiles as unknown as { full_name: string } | null)?.full_name) || "Member" }))} assigned={(a.data ?? []).map((r) => r.user_id)} />
       <DangerZone slug={slug} id={task.id} archived={task.archived} />
     </div>

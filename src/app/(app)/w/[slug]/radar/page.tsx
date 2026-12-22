@@ -34,7 +34,7 @@ export default async function RadarPage({ params }: PageProps<"/w/[slug]/radar">
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-medium tracking-tight">Conflict radar</h1>
+        <h1 className="page-title">Conflict radar</h1>
         <p className="mt-1 text-sm text-ink-2">Files changed by more than one open pull request, so you can coordinate before merging. Refreshes every 5 minutes.</p>
       </div>
       {isAdmin && <AddRepoForm slug={slug} />}

@@ -51,7 +51,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
     <div className="space-y-8">
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-xl font-medium tracking-tight">{task.title}</h1>
+          <h1 className="page-title">{task.title}</h1>
           <div className="flex gap-2">
             {meet && <a href={meet.url} target="_blank" rel="noopener noreferrer" className={btnPrimary}><Video className="size-4" strokeWidth={1.5} /> Join Meet</a>}
             {canEdit && <Link href={`/w/${slug}/tasks/${id}/edit`} className={btnQuiet}><Pencil className="size-4" strokeWidth={1.5} /> Edit</Link>}

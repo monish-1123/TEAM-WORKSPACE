@@ -37,7 +37,7 @@ export default async function DashboardPage({ params }: PageProps<"/w/[slug]/das
     <div className="space-y-8">
       <header>
         <p className="font-mono text-xs text-ink-3">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: profile.timezone || "UTC" })}</p>
-        <h1 className="mt-1 font-display text-4xl tracking-normal">{greet}, {first}</h1>
+        <h1 className="page-title mt-1">{greet}, {first}</h1>
       </header>
 
       <section className={`${card} flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:gap-10`}>
