@@ -8,10 +8,10 @@ export function PageHeader({ crumbs, title, count, description, actions }: {
   crumbs?: Crumb[]; title: string; count?: number; description?: string; actions?: React.ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 pb-6">
+    <header className="flex flex-wrap items-end justify-between gap-4 pb-4">
       <div className="min-w-0">
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+          <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-sm text-muted-foreground md:absolute md:left-4 md:top-0 md:mb-0 md:h-[var(--topbar-height)]">
             {crumbs.map((c, i) => (
               <span key={c.label} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight className="size-3" strokeWidth={1.75} aria-hidden />}
@@ -20,8 +20,8 @@ export function PageHeader({ crumbs, title, count, description, actions }: {
             ))}
           </nav>
         )}
-        <h1 className="font-display text-3xl font-normal tracking-normal">
-          {title}{count != null && <span className="ml-2 font-mono text-lg text-subtle-foreground">{count}</span>}
+        <h1 className="page-title">
+          {title}{count != null && <span className="ml-2 text-lg font-normal text-subtle-foreground">{count}</span>}
         </h1>
         {description && <p className="mt-1 max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>

@@ -15,7 +15,7 @@ export function WorkspaceRail({ workspaces }: { workspaces: RailWorkspace[] }) {
   const current = /^\/w\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const items = workspaces.map((w) => ({ ...w, href: `/w/${w.slug}`, active: current ? current === w.slug : w.isHome && !pathname.startsWith("/workspaces") }));
   return (
-    <nav aria-label="Workspaces" className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border py-3 md:flex">
+    <nav aria-label="Workspaces" className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border bg-sidebar py-3 md:flex">
       {items.map((w) => (
         <Link key={w.slug} href={w.href} title={w.name} aria-label={w.name} aria-current={w.active ? "page" : undefined} className="group relative grid h-11 w-full place-items-center">
           {w.active && <motion.span layoutId="rail-pill" transition={spring} className="absolute left-0 h-8 w-1 rounded-r-full bg-foreground" />}

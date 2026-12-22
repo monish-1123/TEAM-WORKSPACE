@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CalendarCheck, CheckSquare, Check, LayoutDashboard, Menu, PanelLeft, Search } from "lucide-react";
+import { CalendarCheck, CheckSquare, Check, FilePlus, LayoutDashboard, Menu, PanelLeft, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -11,7 +11,7 @@ import { NavLinks } from "./nav-links";
 // cmdk + search code load as separate chunks, off the first paint
 const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
 const ShortcutsDialog = dynamic(() => import("./shortcuts-dialog").then((m) => m.ShortcutsDialog), { ssr: false });
-import { NotificationBell } from "./notification-bell";
+import { NotificationBell, useUnreadCount } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
 import { UserMenu } from "./user-menu";
@@ -27,7 +27,7 @@ const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); 
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-[15px] font-medium tracking-tight">
+    <Link href="/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold">
       <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
       {!collapsed && "Team Workspace"}
     </Link>
@@ -42,6 +42,10 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const lastG = useRef(0);
+  const unread = useUnreadCount();
+  const mainRef = useRef<HTMLElement>(null);
+  // the content area scrolls on its own, so a new page has to be sent back to the top
+  useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [pathname]);
   const slug = /^\/w\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const currentWs = slug ? workspaces.find((w) => w.slug === slug) : undefined;
   const activeWs = currentWs ?? workspaces.find((w) => w.isHome) ?? workspaces[0];
@@ -78,7 +82,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
   const openHelp = () => setHelpOpen(true);
   const searchButton = (c: boolean) => (
     <button onClick={() => setPaletteOpen(true)} aria-label="Search" title={c ? "Search (Ctrl K)" : undefined}
-      className={`flex h-8 w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground shadow-xs transition-colors hover:bg-accent ${c ? "justify-center px-0" : ""}`}>
+      className={`flex h-[31px] w-full shrink-0 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-selected ${c ? "justify-center px-0" : ""}`}>
       <Search className="size-4" strokeWidth={1.75} aria-hidden />
       {!c && <><span className="flex-1 text-left">Search</span><Kbd>Ctrl K</Kbd></>}
     </button>
@@ -91,40 +95,49 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
   ];
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background">
       {workspaces.length > 0 && <WorkspaceRail workspaces={workspaces} />}
-      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col gap-4 p-3 transition-[width] duration-200 md:flex ${collapsed ? "w-[68px]" : "w-[248px]"}`}>
-        <div className={`flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
-          {currentWs ? (
-            <div className="flex min-w-0 items-center gap-2 px-1.5 py-1" title={currentWs.name}>
-              {!collapsed && <span className="truncate text-[15px] font-medium tracking-tight">{currentWs.name}</span>}
-              {!collapsed && <span className="shrink-0 rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-medium capitalize text-primary">{currentWs.role}</span>}
-            </div>
-          ) : <Brand collapsed={collapsed} />}
+      <aside className={`hidden shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-2 md:flex ${collapsed ? "w-[68px]" : "w-[var(--sidebar-width)]"}`}>
+        <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : ""}`}>
+          <button onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar ["
+            className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">
+            <PanelLeft className="size-4" strokeWidth={1.75} aria-hidden />
+          </button>
+          <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "ml-auto"}`}>
+            <NotificationBell count={unread} />
+            {activeWs && activeWs.role !== "viewer" && (
+              <Link href={`/w/${activeSlug}/pages/new`} aria-label="New page" title="New page" className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">
+                <FilePlus className="size-4" strokeWidth={1.75} aria-hidden />
+              </Link>
+            )}
+          </div>
         </div>
+        {currentWs ? (
+          !collapsed && (
+            <div className="flex min-w-0 items-center gap-2 px-2" title={currentWs.name}>
+              <span className="truncate text-sm font-semibold">{currentWs.name}</span>
+              <span className="shrink-0 rounded-sm bg-tag-grey px-1.5 text-xs capitalize text-tag-grey-fg">{currentWs.role}</span>
+            </div>
+          )
+        ) : <div className={collapsed ? "flex justify-center" : ""}><Brand collapsed={collapsed} /></div>}
         {searchButton(collapsed)}
         <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} groups={groups} />{!collapsed && activeWs && <SpacesTree slug={activeSlug} spaces={spaces.filter((s) => s.slug === activeSlug)} canCreate={activeWs.role !== "viewer"} />}</div>
-        <div className="space-y-1">
-          <button onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar ["
-            className={`flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${collapsed ? "justify-center px-0" : ""}`}>
-            <PanelLeft className="size-4" strokeWidth={1.75} aria-hidden />{!collapsed && <><span className="flex-1 text-left">Collapse</span><Kbd>[</Kbd></>}
-          </button>
-          <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} collapsed={collapsed} onShortcuts={openHelp} />
-        </div>
+        <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} collapsed={collapsed} onShortcuts={openHelp} />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col p-0 md:py-2 md:pr-2">
-        <div className="flex min-h-full flex-1 flex-col overflow-hidden bg-card md:rounded-xl md:border md:border-border md:shadow-[var(--lift)]">
-          <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-4 md:px-6">
-            <div className="md:hidden"><Brand /></div>
-            <div className="ml-auto flex items-center gap-2">
-              <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"><Search className="size-4" strokeWidth={1.75} /></button>
-              <NotificationBell />
-              <ThemeToggle />
-            </div>
-          </header>
-          <main className="mx-auto w-full max-w-[1200px] flex-1 p-4 pb-24 md:px-8 md:py-8 md:pb-8">{children}</main>
-        </div>
+      {/* `relative`: PageHeader pins its breadcrumb into the top bar of this box */}
+      <div className="relative flex min-w-0 flex-1 flex-col bg-background">
+        <header className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-3 px-3">
+          <div className="md:hidden"><Brand /></div>
+          <div className="ml-auto flex items-center gap-2">
+            <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"><Search className="size-4" strokeWidth={1.75} /></button>
+            <div className="md:hidden"><NotificationBell count={unread} /></div>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-4 md:px-12 md:pb-12 md:pt-8 lg:px-24">
+          <div className="max-w-[1200px]">{children}</div>
+        </main>
       </div>
 
       <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

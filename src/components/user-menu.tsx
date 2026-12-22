@@ -12,7 +12,7 @@ export function UserMenu({ name, email, avatarUrl, isAdmin, collapsed, onShortcu
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={`flex w-full items-center gap-2.5 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring ${collapsed ? "justify-center" : ""}`} aria-label="Account menu">
+      <DropdownMenuTrigger className={`flex w-full items-center gap-2.5 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-selected focus-visible:ring-2 focus-visible:ring-ring ${collapsed ? "justify-center" : ""}`} aria-label="Account menu">
         <Avatar name={name} url={avatarUrl} size={28} />
         {!collapsed && (
           <span className="min-w-0 flex-1">

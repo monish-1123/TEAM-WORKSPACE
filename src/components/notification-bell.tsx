@@ -6,7 +6,7 @@ import { Bell } from "lucide-react";
 import { unreadCount } from "@/app/(app)/inbox/actions";
 
 /** Unread badge. Polls every 60s and when the tab regains focus (Realtime is a later upgrade). */
-export function NotificationBell() {
+export function useUnreadCount() {
   const [n, setN] = useState(0);
   useEffect(() => {
     let live = true;
@@ -16,6 +16,11 @@ export function NotificationBell() {
     window.addEventListener("focus", load);
     return () => { live = false; clearInterval(t); window.removeEventListener("focus", load); };
   }, []);
+  return n;
+}
+
+// The count is passed in so the sidebar and the mobile top bar share one poll.
+export function NotificationBell({ count: n }: { count: number }) {
   return (
     <Link href="/inbox" aria-label={n ? `Inbox, ${n} unread` : "Inbox"} className="relative grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
       <Bell className="size-4" aria-hidden />
