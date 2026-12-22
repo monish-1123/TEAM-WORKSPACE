@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Check, CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
 import { ease } from "@/lib/motion";
 import { CountUp, Reveal } from "./motion";
+import { Decode, MaskedText } from "./text-fx";
 import { GoogleButton } from "./google-button";
 import { btnQuiet } from "./ui";
 
@@ -106,7 +107,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08, ease }}
           className="mt-6 font-display font-bold text-5xl leading-[1.04] tracking-normal sm:text-7xl"
         >
-          One calm place for everything your team is doing
+          <Decode text="One calm place for everything your team is doing" />
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18, ease }}
@@ -145,7 +146,7 @@ export function Features() {
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
       <Reveal className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-widest text-ink-3">Features</p>
-        <h2 className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Everything a society needs, nothing it does not</h2>
+        <MaskedText text="Everything a society needs, nothing it does not" className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl" />
       </Reveal>
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {features.map(({ icon: Icon, title, body, span }, i) => (
@@ -196,7 +197,7 @@ export function Steps() {
     <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
       <Reveal className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-widest text-ink-3">How it works</p>
-        <h2 className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Set up in the time it takes to sign in</h2>
+        <MaskedText text="Set up in the time it takes to sign in" className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl" />
       </Reveal>
       <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
         {steps.map(([n, t, b], i) => (
