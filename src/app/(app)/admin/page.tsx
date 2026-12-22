@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { MemberRow } from "./member-row";
 
-export const metadata = { title: "Admin · Team Workspace" };
+export const metadata = { title: "Admin" };
 
 export default async function AdminPage() {
   await requireAdmin();

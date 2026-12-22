@@ -11,7 +11,7 @@ import type { Page, PageShare, Profile } from "@/lib/types";
 import { Editor } from "./editor";
 import { SharePanel } from "./share-panel";
 
-export const metadata = { title: "Page · Team Workspace" };
+export const metadata = { title: "Page" };
 
 export default async function PageView({ params, searchParams }: PageProps<"/w/[slug]/pages/[id]">) {
   const { id, slug } = await params;

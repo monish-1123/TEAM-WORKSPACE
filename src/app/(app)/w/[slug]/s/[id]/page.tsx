@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Space } from "@/lib/types";
 import { requireWs } from "@/lib/workspaces";
 
-export const metadata = { title: "Space · Team Workspace" };
+export const metadata = { title: "Space" };
 const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private: "Private", admins: "Admins only" };
 
 export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]">) {

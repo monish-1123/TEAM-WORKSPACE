@@ -12,6 +12,7 @@ export default function NewPagePage() {
   const space = useSearchParams().get("space") ?? "";
   return (
     <div className="max-w-md space-y-6">
+      <title>New page · Team Workspace</title>
       <h1 className="page-title">New page</h1>
       <form action={action} className="space-y-4">
         <input type="hidden" name="slug" value={slug} />

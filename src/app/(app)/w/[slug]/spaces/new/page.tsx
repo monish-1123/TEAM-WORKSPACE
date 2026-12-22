@@ -2,7 +2,7 @@ import { PageHeader } from "@/components/page-header";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { NewSpaceForm } from "./new-space-form";
 
-export const metadata = { title: "New space · Team Workspace" };
+export const metadata = { title: "New space" };
 
 export default async function NewSpacePage({ params, searchParams }: PageProps<"/w/[slug]/spaces/new">) {
   const { slug } = await params;

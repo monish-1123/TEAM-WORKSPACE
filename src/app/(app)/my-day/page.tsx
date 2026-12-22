@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { DailyCheckin, Status } from "@/lib/types";
 import { CheckinForm } from "./checkin-form";
 
-export const metadata = { title: "My day · Team Workspace" };
+export const metadata = { title: "My day" };
 
 type Row = { progress: number; status: Status; note: string; tasks: { id: string; title: string; due_date: string | null } };
 

@@ -5,7 +5,7 @@ import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { createTask } from "../actions";
 import { TaskForm } from "../task-form";
 
-export const metadata = { title: "New task · Team Workspace" };
+export const metadata = { title: "New task" };
 
 export default async function NewTaskPage({ params }: PageProps<"/w/[slug]/tasks/new">) {
   const { slug } = await params;

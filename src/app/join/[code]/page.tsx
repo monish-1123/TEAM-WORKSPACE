@@ -3,7 +3,7 @@ import { Users } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { JoinButton } from "./join-button";
 
-export const metadata = { title: "Join a workspace · Team Workspace" };
+export const metadata = { title: "Join a workspace" };
 
 async function Join({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;

@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationForm } from "./notification-form";
 
-export const metadata = { title: "Notifications · Team Workspace" };
+export const metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
   const { user } = await requireUser();

@@ -5,7 +5,7 @@ import type { Space } from "@/lib/types";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { SpaceSettings } from "./space-settings";
 
-export const metadata = { title: "Space settings · Team Workspace" };
+export const metadata = { title: "Space settings" };
 
 export default async function SpaceSettingsPage({ params }: PageProps<"/w/[slug]/s/[id]/settings">) {
   const { slug, id } = await params;

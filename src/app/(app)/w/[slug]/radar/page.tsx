@@ -5,7 +5,7 @@ import { loadRepo, type PR } from "@/lib/github";
 import { createClient } from "@/lib/supabase/server";
 import { AddRepoForm, RemoveRepoButton } from "./repo-forms";
 
-export const metadata = { title: "Conflict radar · Team Workspace" };
+export const metadata = { title: "Conflict radar" };
 
 export default async function RadarPage({ params }: PageProps<"/w/[slug]/radar">) {
   const { slug } = await params;

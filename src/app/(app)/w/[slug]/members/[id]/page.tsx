@@ -9,7 +9,7 @@ import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 import type { DailyCheckin, Profile } from "@/lib/types";
 
-export const metadata = { title: "Member · Team Workspace" };
+export const metadata = { title: "Member" };
 
 type Assigned = { progress: number; status: string; tasks: { id: string; title: string; due_date: string | null; archived: boolean } };
 type Update = { id: number; progress: number | null; status: string | null; created_at: string; tasks: { id: string; title: string } | null };

@@ -12,7 +12,7 @@ import { daysUntil, isOverdue } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, TaskOverview } from "@/lib/types";
 
-export const metadata = { title: "Tasks · Team Workspace" };
+export const metadata = { title: "Tasks" };
 
 const tabs = [
   { key: "all", label: "All" },

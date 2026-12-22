@@ -10,7 +10,7 @@ import { getWorkspace, hasRole } from "@/lib/workspaces";
 import { GettingStarted } from "./getting-started";
 import { LeaveButton } from "./leave-button";
 
-export const metadata = { title: "Workspace · Team Workspace" };
+export const metadata = { title: "Workspace" };
 
 const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private: "Private", admins: "Admins only" };
 

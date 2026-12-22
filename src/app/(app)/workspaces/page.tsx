@@ -5,7 +5,7 @@ import { WorkspaceIcon } from "@/components/workspace-icon";
 import { requireUser } from "@/lib/auth";
 import { getMyWorkspaces } from "@/lib/workspaces";
 
-export const metadata = { title: "Workspaces · Team Workspace" };
+export const metadata = { title: "Workspaces" };
 
 export default async function WorkspacesPage() {
   const { user } = await requireUser();

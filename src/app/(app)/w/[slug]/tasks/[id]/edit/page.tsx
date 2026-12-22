@@ -6,7 +6,7 @@ import { updateTask } from "../../actions";
 import { TaskForm } from "../../task-form";
 import { DangerZone } from "./danger-zone";
 
-export const metadata = { title: "Edit task · Team Workspace" };
+export const metadata = { title: "Edit task" };
 
 export default async function EditTaskPage({ params }: PageProps<"/w/[slug]/tasks/[id]/edit">) {
   const { id, slug } = await params;

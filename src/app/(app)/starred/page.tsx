@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getMyWorkspaces } from "@/lib/workspaces";
 
-export const metadata = { title: "Starred · Team Workspace" };
+export const metadata = { title: "Starred" };
 
 export default async function StarredPage() {
   const { user } = await requireUser();
