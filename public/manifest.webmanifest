@@ -3,7 +3,7 @@
   "short_name": "Workspace",
   "start_url": "/my-day",
   "display": "standalone",
-  "background_color": "#0e1110",
-  "theme_color": "#0a7d62",
+  "background_color": "#15142a",
+  "theme_color": "#8db9f0",
   "icons": []
 }
