@@ -2,7 +2,9 @@
 // Run: node scripts/check-contrast.mjs   Exit code 1 if any pair fails.
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8")
+  // comments and at-rule lines would otherwise become part of the next selector
+  .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^@(import|custom-variant)[^\n]*$/gm, "");
 
 function blocks() {
   const out = {};
@@ -14,7 +16,9 @@ function blocks() {
 const B = blocks();
 const vars = (b) => Object.fromEntries([...(b ?? "").matchAll(/--([\w-]+):\s*([^;]+);/g)].map((x) => [x[1], x[2].trim()]));
 
-function oklch(str) {
+function colour(str) {
+  const hex = str.match(/^#([0-9a-f]{6})$/i);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   const m = str.match(/oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\)/);
   if (!m) return null;
   const [L, C, h] = [+m[1], +m[2], (+m[3] * Math.PI) / 180];
@@ -42,8 +46,8 @@ const accents = ["indigo", "blue", "violet", "rose", "orange", "graphite"];
 let fail = 0;
 
 function check(label, map, fg, bg, min) {
-  const f = oklch(resolve(map, fg) ?? ""), b = oklch(resolve(map, bg) ?? "");
-  if (!f || !b) return;
+  const f = colour(resolve(map, fg) ?? ""), b = colour(resolve(map, bg) ?? "");
+  if (!f || !b) { console.log(`FAIL  ${label}: cannot read ${fg} or ${bg}`); fail++; return; }
   const r = ratio(f, b);
   const ok = r >= min;
   if (!ok) fail++;
@@ -66,8 +70,8 @@ function suite(name, map) {
   check(`${name} primary on soft`, map, "primary", "primary-soft", 4.5);
 }
 
-suite("light/emerald", root);
-suite("dark/emerald", dark);
+suite("light/default", root);
+suite("dark/default", dark);
 for (const a of accents) {
   suite(`light/${a}`, { ...root, ...vars(B[`html[data-accent="${a}"]`]) });
   suite(`dark/${a}`, { ...dark, ...vars(B[`html[data-accent="${a}"].dark`]) });

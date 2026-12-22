@@ -41,7 +41,7 @@ export function Nav() {
 
 function Mockup() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_2px_4px_rgb(0_0_0/0.04),0_40px_80px_-30px_rgb(0_0_0/0.28)]" aria-hidden>
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg" aria-hidden>
       <div className="flex items-center gap-1.5 border-b border-line bg-sunken/60 px-4 py-2.5">
         {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-line" />)}
         <span className="mx-auto font-mono text-[11px] text-ink-3">team-workspace / tasks</span>
@@ -151,7 +151,7 @@ export function Features() {
           <Reveal key={title} delay={(i % 3) * 0.07} className={span}>
             <motion.div
               whileHover={{ y: -3 }} transition={{ duration: 0.25, ease }}
-              className="h-full rounded-2xl border border-line bg-surface p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-24px_rgb(0_0_0/0.25)]"
+              className="h-full rounded-2xl border border-line bg-surface p-6 transition-shadow duration-300 hover:shadow-lg"
             >
               <span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary"><Icon className="size-4.5" strokeWidth={1.5} /></span>
               <h3 className="mt-5 text-base font-medium tracking-tight">{title}</h3>

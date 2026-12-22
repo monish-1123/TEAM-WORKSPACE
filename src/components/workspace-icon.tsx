@@ -4,7 +4,7 @@ export function WorkspaceIcon({ name, icon, color, size = 40, className = "" }: 
     <span
       aria-hidden
       style={{ width: size, height: size, background: color, fontSize: size * 0.46, borderRadius: size * 0.28 }}
-      className={`grid shrink-0 place-items-center font-medium leading-none text-white ${className}`}
+      className={`grid shrink-0 place-items-center font-medium leading-none text-on-color ${className}`}
     >
       {icon || name.trim().charAt(0).toUpperCase()}
     </span>
