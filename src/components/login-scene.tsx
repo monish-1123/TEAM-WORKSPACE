@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Check, SendHorizontal } from "lucide-react";
-import { ease } from "./motion";
+import { ease } from "@/lib/motion";
 
 type ChipData = { t: string; p: number; pos: string; d: number; tag?: string };
 const chips: ChipData[] = [

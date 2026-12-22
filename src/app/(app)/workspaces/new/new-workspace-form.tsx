@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { TEMPLATES } from "@/lib/templates";
 import { Button } from "@/components/ui/button";
+import { FieldTick } from "@/components/field-tick";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -71,8 +72,11 @@ export function NewWorkspaceForm() {
         <WorkspaceIcon name={name || "Workspace"} icon={icon} color={color} size={64} />
         <div className="min-w-0 flex-1 space-y-1.5">
           <Label htmlFor="ws-name">Workspace name</Label>
-          <Input id="ws-name" name="name" required minLength={2} maxLength={50} autoFocus placeholder="CS Society" value={name}
-            onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} />
+          <div className="relative">
+            <Input id="ws-name" name="name" required minLength={2} maxLength={50} autoFocus placeholder="CS Society" value={name} className="pr-9"
+              onChange={(e) => { setName(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} />
+            <FieldTick />
+          </div>
         </div>
       </section>
 

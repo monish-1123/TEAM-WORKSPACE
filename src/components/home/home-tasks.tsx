@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { BookOpen, Check, FileText, Flag, Play, Users } from "lucide-react";
+import { BookOpen, FileText, Flag, Play, Users } from "lucide-react";
 import { toast } from "sonner";
+import { CheckMark } from "@/components/check-mark";
 import { updateProgress } from "@/app/(app)/w/[slug]/tasks/actions";
 import type { Priority, Status } from "@/lib/types";
 
@@ -36,8 +37,8 @@ function Row({ t }: { t: HomeTask }) {
   return (
     <li className="flex items-center gap-4 border-t border-border py-3.5">
       <button type="button" role="checkbox" aria-checked={ticked} aria-label={`Mark "${t.title}" done`} disabled={pending || ticked} onClick={tick}
-        className={`grid size-[22px] shrink-0 place-items-center rounded-sm border ${ticked ? "border-primary bg-primary text-primary-foreground" : "border-border-strong hover:border-primary"}`}>
-        {ticked && <Check className="tick size-3.5" strokeWidth={2.5} aria-hidden />}
+        className={`grid size-[22px] shrink-0 place-items-center rounded-sm border ${ticked ? "check-pop border-primary bg-primary text-primary-foreground" : "border-border-strong hover:border-primary"}`}>
+        {ticked && <CheckMark />}
       </button>
       <Icon className="size-5 shrink-0 text-muted-foreground max-sm:hidden" strokeWidth={1.5} aria-hidden />
       <div className="min-w-0 flex-1">

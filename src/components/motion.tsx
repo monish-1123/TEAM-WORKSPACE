@@ -1,9 +1,10 @@
 "use client";
 
-import { animate, MotionConfig, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { animate, AnimatePresence, MotionConfig, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import { ease, swap } from "@/lib/motion";
 
-export const ease = [0.22, 1, 0.36, 1] as const;
+export { ease };
 
 // Respects the OS "reduce motion" setting for every animation below.
 export function MotionProvider({ children }: { children: React.ReactNode }) {
@@ -33,4 +34,15 @@ export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
     if (inView) animate(v, to, { duration: 1.2, ease });
   }, [inView, to, v]);
   return <motion.span ref={ref}>{text}</motion.span>;
+}
+
+// Crossfade whatever is inside when `id` changes (icon or label), with slight blur.
+export function Swap({ id, children, className }: { id: string | number; children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`relative inline-grid place-items-center ${className ?? ""}`}>
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span key={id} className="inline-flex items-center gap-1.5" {...swap}>{children}</motion.span>
+      </AnimatePresence>
+    </span>
+  );
 }

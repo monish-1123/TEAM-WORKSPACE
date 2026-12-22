@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Check, CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
-import { CountUp, ease, Reveal } from "./motion";
+import { ease } from "@/lib/motion";
+import { CountUp, Reveal } from "./motion";
 import { GoogleButton } from "./google-button";
 import { btnQuiet } from "./ui";
 

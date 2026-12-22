@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
+import { FieldTick } from "@/components/field-tick";
 import { SubmitButton } from "@/components/submit-button";
 import type { ActionResult, Task } from "@/lib/types";
 
@@ -20,7 +21,7 @@ export function TaskForm({ action, slug, task, people, assigned = [] }: {
       {task && <input type="hidden" name="id" value={task.id} />}
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Title</span>
-        <input name="title" defaultValue={task?.title} required maxLength={200} className={`${field} h-9`} />
+        <div className="relative"><input name="title" defaultValue={task?.title} required maxLength={200} className={`${field} h-9 pr-9`} /><FieldTick /></div>
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Description <span className="font-normal text-ink-3">(Markdown)</span></span>
