@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { Pencil } from "lucide-react";
 import { Markdown } from "@/components/markdown";
+import { StarButton } from "@/components/star-button";
 import { btnQuiet } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
@@ -18,10 +19,11 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
   const { user, workspace, role } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [pg, sh, pr] = await Promise.all([
+  const [pg, sh, pr, star] = await Promise.all([
     supabase.from("pages").select("*").eq("id", id).maybeSingle(),
     supabase.from("page_shares").select("*").eq("page_id", id),
     supabase.from("workspace_members").select("profiles(id, full_name, avatar_url)").eq("workspace_id", workspace.id),
+    supabase.from("favorites").select("item_id").eq("user_id", user.id).eq("kind", "page").eq("item_id", id).maybeSingle(),
   ]);
   const page = pg.data as Page | null;
   if (!page || page.workspace_id !== workspace.id) notFound(); // RLS hides pages the user can't see
@@ -40,11 +42,14 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
           {!editing && <h1 className="doc-title">{page.title}</h1>}
           <p className="font-mono text-xs text-ink-3 mt-2">Last edited {formatDistanceToNow(new Date(page.updated_at), { addSuffix: true })}</p>
         </div>
+        <div className="flex items-center gap-2">
+        <StarButton kind="page" id={id} starred={!!star.data} />
         {canEdit && (
           <Link href={editing ? `/w/${slug}/pages/${id}` : `/w/${slug}/pages/${id}?edit=1`} className={btnQuiet}>
             {editing ? "Done" : <><Pencil className="size-4" strokeWidth={1.5} /> Edit</>}
           </Link>
         )}
+        </div>
       </div>
       {editing
         ? <Editor id={id} title={page.title} content={page.content} />

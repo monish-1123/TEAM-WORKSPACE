@@ -7,6 +7,7 @@ import { Markdown } from "@/components/markdown";
 import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
 import { ProgressEditor } from "@/components/progress-editor";
+import { StarButton } from "@/components/star-button";
 import { StatusBadge } from "@/components/status-badge";
 import { btnPrimary, btnQuiet, card } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
@@ -25,12 +26,13 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
   const { user, profile, workspace, role } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [t, a, l, u, p] = await Promise.all([
+  const [t, a, l, u, p, star] = await Promise.all([
     supabase.from("task_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("task_assignees").select("*").eq("task_id", id),
     supabase.from("task_links").select("*").eq("task_id", id).order("created_at"),
     supabase.from("task_updates").select("*").eq("task_id", id).order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id, full_name, avatar_url"),
+    supabase.from("favorites").select("item_id").eq("user_id", user.id).eq("kind", "task").eq("item_id", id).maybeSingle(),
   ]);
   const task = t.data as TaskOverview | null;
   if (!task || task.workspace_id !== workspace.id) notFound();
@@ -53,6 +55,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="page-title">{task.title}</h1>
           <div className="flex gap-2">
+            <StarButton kind="task" id={id} starred={!!star.data} />
             {meet && <a href={meet.url} target="_blank" rel="noopener noreferrer" className={btnPrimary}><Video className="size-4" strokeWidth={1.5} /> Join Meet</a>}
             {canEdit && <Link href={`/w/${slug}/tasks/${id}/edit`} className={btnQuiet}><Pencil className="size-4" strokeWidth={1.5} /> Edit</Link>}
           </div>

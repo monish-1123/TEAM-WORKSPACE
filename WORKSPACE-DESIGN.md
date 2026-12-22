@@ -1,5 +1,7 @@
 # WORKSPACE-DESIGN.md: app interface style reference (Notion workspace)
 
+> **Look:** `design-reference.webp` is now the final look. It replaces every colour, glass and type rule below. Layout and feature rules still apply where they do not conflict.
+
 Source: a signed-in Notion workspace viewed at 1440 x 900 on 2026-12-22, in light and dark mode.
 Screens studied: table view, card gallery, board view, and an open document.
 
@@ -47,17 +49,24 @@ Use this as a style guide for an original app. Do not copy Notion's name, logo, 
   --radius-pill: 9999px;
 }
 
+/* Dark mode: smoky glass. Slate glow behind the app; blur only on sidebar, top bar and pop-ups;
+   solid cards and tables; 16px card corners; blue for main buttons and highlights, red for alerts and overdue. */
 [data-theme="dark"] {
-  --bg: #191919;
-  --sidebar: #202020;
-  --selected: #383838;
-  --pill: #2d2d2d;
-  --view-tab: #272727;
-  --card: #262626;
-  --line: rgba(255, 255, 255, 0.09); /* suggested */
-  --text: #f0efed;                   /* suggested */
-  --text-2: #bcbab6;                 /* suggested */
-  --text-3: #898989;
+  --bg: #14171a;
+  --sidebar: #1c2029;
+  --panel: #252d35;
+  --card: #22262f;
+  --raised: #2d313e;
+  --input: #101213;
+  --selected: #5c5f62;
+  --glow: #45515e;
+  --action: #3144dc;
+  --action-pressed: #2837cf;
+  --accent-red: #e1545e;
+  --text: #ffffff;
+  --text-2: #b4bac4;
+  --line: rgba(255, 255, 255, 0.10);
+  --link: #9aa5ff;
 }
 ```
 
