@@ -8,8 +8,8 @@ import { BookOpen, ChevronRight, Folder, Leaf, Lock, Plus, ShieldCheck, User } f
 const ICONS: Record<string, typeof Folder> = { "📖": BookOpen, "📚": BookOpen, "🌿": Leaf, "🍃": Leaf, "🧬": Leaf, "👤": User };
 
 function SpaceIcon({ icon, access }: { icon: string; access: string }) {
-  const Icon = !icon || icon === "📁" ? (access === "private" ? Lock : Folder) : ICONS[icon];
-  return Icon ? <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden /> : <span aria-hidden className="w-4 shrink-0 text-center">{icon}</span>;
+  const Icon = ICONS[icon] ?? (access === "private" ? Lock : Folder);
+  return <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />;
 }
 
 export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; access: string };
@@ -26,7 +26,7 @@ function Node({ node, kids, depth, all, activeId }: { node: SpaceNode; kids: Spa
         <Link href={`/w/${node.slug}/s/${node.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
           <SpaceIcon icon={node.icon} access={node.access} />
           <span className="truncate">{node.name}</span>
-          {node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && node.icon && node.icon !== "📁" ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
+          {node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && ICONS[node.icon] ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
         </Link>
       </div>
       {open && kids.length > 0 && (

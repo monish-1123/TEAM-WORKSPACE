@@ -10,7 +10,7 @@ export function StarButton({ kind, id, starred }: { kind: "task" | "page"; id: s
   const [pending, start] = useTransition();
   const toggle = () => {
     setOn(!on);
-    start(async () => { const r = await setStar(kind, id, !on); if (!r.ok) { setOn(on); toast.error(r.error); } });
+    start(async () => { const r = await setStar(kind, id, !on).catch(() => ({ ok: false as const, error: "Couldn't save. Check your connection." })); if (!r.ok) { setOn(on); toast.error(r.error); } });
   };
   return (
     <button type="button" aria-pressed={on} aria-label={on ? "Remove star" : "Add star"} disabled={pending} onClick={toggle}

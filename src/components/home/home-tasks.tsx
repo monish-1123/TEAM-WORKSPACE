@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { BookOpen, Check, FileText, Flag, Play, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +17,8 @@ export type HomeTask = {
 function save(t: HomeTask, status: Status, progress: number) {
   const form = new FormData();
   for (const [k, v] of Object.entries({ task_id: t.id, user_id: t.userId, status, progress: String(progress), note: t.note })) form.set(k, v);
-  return updateProgress(null, form);
+  // a dropped connection rejects the action; report it instead of crashing the page
+  return updateProgress(null, form).catch(() => ({ ok: false as const, error: "Couldn't save. Check your connection." }));
 }
 
 export const Place = ({ t }: { t: HomeTask }) => (
@@ -70,10 +72,11 @@ export function TaskList({ tasks }: { tasks: HomeTask[] }) {
 
 export function StartButton({ t }: { t: HomeTask }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   const cls = "inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
   if (t.status !== "todo") return <Link href={`/w/${t.slug}/tasks/${t.id}`} className={cls}><Play className="size-3.5 fill-current" aria-hidden />Continue</Link>;
   return (
-    <button type="button" className={cls} disabled={pending} onClick={() => start(async () => { const r = await save(t, "in_progress", t.progress); if (!r.ok) toast.error(r.error); })}>
+    <button type="button" className={cls} disabled={pending} onClick={() => start(async () => { const r = await save(t, "in_progress", t.progress); if (r.ok) router.push(`/w/${t.slug}/tasks/${t.id}`); else toast.error(r.error); })}>
       <Play className="size-3.5 fill-current" aria-hidden />Start
     </button>
   );

@@ -28,8 +28,7 @@ type Props = { name: string; email: string | null; avatarUrl: string | null; isA
 const COLLAPSE_KEY = "tw-sidebar-collapsed";
 const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("tw-pref", cb); window.removeEventListener("storage", cb); }; };
 
-function ProjectIcon({ name, icon }: { name: string; icon: string }) {
-  if (icon) return <span aria-hidden className="w-5 shrink-0 text-center">{icon}</span>;
+function ProjectIcon({ name }: { name: string }) {
   const Icon = /eng|dev|code|tech/i.test(name) ? Code : /market|media/i.test(name) ? Megaphone : /product/i.test(name) ? BarChart3 : Users;
   return <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />;
 }
@@ -120,7 +119,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
           {!mini && <div className="flex items-center justify-between px-2 pb-2"><p className="section-label">Team projects</p><Link href="/workspaces/new" aria-label="Create a workspace" className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-selected"><Plus className="size-4" strokeWidth={1.5} aria-hidden /></Link></div>}
           {workspaces.map((w) => (
             <Link key={w.slug} href={`/w/${w.slug}`} title={w.name} aria-current={slug === w.slug ? "page" : undefined} className={`flex h-10 items-center gap-3 rounded-md px-3 text-sm hover:bg-selected ${slug === w.slug ? "font-medium" : "text-muted-foreground"} ${mini ? "justify-center px-0" : ""}`}>
-              <ProjectIcon name={w.name} icon={w.icon} />{!mini && <span className="truncate">{w.name}</span>}
+              <ProjectIcon name={w.name} />{!mini && <span className="truncate">{w.name}</span>}
             </Link>
           ))}
         </nav>
