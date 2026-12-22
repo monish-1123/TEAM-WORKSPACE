@@ -5,7 +5,8 @@ import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
-import { btnPrimary, viewTab } from "@/components/ui";
+import { btnPrimary } from "@/components/ui";
+import { ViewTabLink } from "@/components/view-tabs";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { daysUntil, isOverdue } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -57,22 +58,21 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap gap-1" aria-label="Task filter">
           {tabs.map((x) => (
-            <Link key={x.key} href={`/w/${slug}/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={tab === x.key ? "page" : undefined}
-              className={viewTab(tab === x.key)}>
+            <ViewTabLink key={x.key} group="tasks" active={tab === x.key} href={`/w/${slug}/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>
               {x.label}
-            </Link>
+            </ViewTabLink>
           ))}
         </nav>
         <form action={`/w/${slug}/tasks`}>
           <input type="hidden" name="tab" value={tab} />
-          <input name="q" defaultValue={q} placeholder="Search" aria-label="Search tasks" className="h-8 w-48 rounded-lg border border-line bg-surface px-3 text-sm" />
+          <input name="q" defaultValue={q} placeholder="Search" aria-label="Search tasks" className="h-8 w-40 rounded-lg border border-line bg-surface px-3 text-sm transition-[width] duration-[var(--dur-panel)] ease-[var(--ease-out)] focus:w-64 max-sm:focus:w-full" />
         </form>
       </div>
 
       {tasks.length === 0 ? (
         <EmptyState title="No tasks here" hint={tab === "all" && !q ? (canCreateTasks(workspace, role) ? "Create the first one." : "Admins can create one.") : "Nothing matches this filter."} />
       ) : (
-        <ul className={"divide-y divide-line border-y border-line"}>
+        <ul className={"stagger divide-y divide-line border-y border-line"}>
           {tasks.map((x) => {
             const due = x.due_date ? daysUntil(x.due_date, tz) : null;
             const tone = finished(x) || due === null ? "text-ink-2" : due < 0 ? "text-bad" : due <= 2 ? "text-warn" : "text-ink-2";

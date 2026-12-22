@@ -14,8 +14,8 @@ export function StarButton({ kind, id, starred }: { kind: "task" | "page"; id: s
   };
   return (
     <button type="button" aria-pressed={on} aria-label={on ? "Remove star" : "Add star"} disabled={pending} onClick={toggle}
-      className="grid size-10 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent">
-      <Star className={`size-5 ${on ? "fill-gold text-gold" : ""}`} strokeWidth={1.5} aria-hidden />
+      className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-[transform,background-color] duration-[var(--dur-press)] hover:bg-accent active:scale-90">
+      <Star key={String(on)} className={`size-5 transition-[fill,color] duration-[var(--dur-press)] ${on ? "star-pop fill-gold text-gold" : ""}`} strokeWidth={1.5} aria-hidden />
     </button>
   );
 }

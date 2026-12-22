@@ -2,7 +2,8 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { Lock, Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { btnPrimary, viewTab } from "@/components/ui";
+import { btnPrimary } from "@/components/ui";
+import { ViewTabLink } from "@/components/view-tabs";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,8 +42,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
       {isAdmin && (
         <nav className="flex gap-1" aria-label="Page view">
           {[["", "Mine and shared"], ["all", "All pages"]].map(([k, label]) => (
-            <Link key={k} href={k ? `/w/${slug}/pages?tab=${k}` : `/w/${slug}/pages`} aria-current={(showAll ? "all" : "") === k ? "page" : undefined}
-              className={viewTab((showAll ? "all" : "") === k)}>{label}</Link>
+            <ViewTabLink key={k} group="pages" href={k ? `/w/${slug}/pages?tab=${k}` : `/w/${slug}/pages`} active={(showAll ? "all" : "") === k}>{label}</ViewTabLink>
           ))}
         </nav>
       )}
@@ -50,7 +50,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
         <section key={label} className="space-y-3">
           <h2 className="text-sm font-medium">{label}</h2>
           {list.length === 0 ? <EmptyState title={label === "My pages" ? "No pages yet" : "Nothing here"} hint={label === "My pages" ? "Create one. It's private until you share it." : undefined} /> : (
-            <ul className={"divide-y divide-line border-y border-line"}>
+            <ul className={"stagger divide-y divide-line border-y border-line"}>
               {list.map((p) => (
                 <li key={p.id}>
                   <Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 transition-colors hover:bg-sunken">

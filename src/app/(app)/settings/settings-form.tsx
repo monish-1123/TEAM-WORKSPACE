@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { FieldTick } from "@/components/field-tick";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
@@ -39,7 +40,7 @@ export function SettingsForm({ profile }: { profile: Profile }) {
     <form action={action} className="max-w-md space-y-5">
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Full name</span>
-        <input name="full_name" defaultValue={profile.full_name} required maxLength={100} className={field} />
+        <div className="relative"><input name="full_name" defaultValue={profile.full_name} required maxLength={100} className={`${field} pr-9`} /><FieldTick /></div>
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">GitHub username</span>
