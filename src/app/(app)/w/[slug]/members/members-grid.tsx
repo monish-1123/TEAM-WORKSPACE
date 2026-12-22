@@ -42,7 +42,7 @@ export function MembersGrid({ slug, members }: { slug: string; members: MemberCa
                     since {format(new Date(m.joined_on + "T00:00:00"), "MMM yyyy")} · {m.active} active
                   </p>
                 </div>
-                {m.role === "admin" && <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs text-primary">admin</span>}
+                {m.role === "admin" && <span className="rounded-md bg-tag-grey px-2 py-0.5 text-xs text-tag-grey-fg">admin</span>}
               </Link>
             </li>
           ))}

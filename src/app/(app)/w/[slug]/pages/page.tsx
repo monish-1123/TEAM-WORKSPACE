@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { Lock, Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { btnPrimary, card } from "@/components/ui";
+import { btnPrimary, card, viewTab } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,7 +42,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
         <nav className="flex gap-1" aria-label="Page view">
           {[["", "Mine and shared"], ["all", "All pages"]].map(([k, label]) => (
             <Link key={k} href={k ? `/w/${slug}/pages?tab=${k}` : `/w/${slug}/pages`} aria-current={(showAll ? "all" : "") === k ? "page" : undefined}
-              className={`h-8 rounded-lg px-3 text-sm leading-8 transition-colors ${(showAll ? "all" : "") === k ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--border)]" : "text-ink-2 hover:bg-sunken"}`}>{label}</Link>
+              className={viewTab((showAll ? "all" : "") === k)}>{label}</Link>
           ))}
         </nav>
       )}

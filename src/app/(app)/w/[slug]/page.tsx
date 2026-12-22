@@ -47,7 +47,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
             <h1 className="font-display text-3xl">{w.name}</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">{w.description || "No description yet."}</p>
           </div>
-          <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium capitalize text-primary">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
+          <span className="rounded-full bg-tag-grey px-2.5 py-1 text-xs font-medium capitalize text-tag-grey-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
           {canManage && <Link href={`/w/${w.slug}/settings`} className="rounded-md border border-border px-3 py-1.5 text-sm transition-colors hover:bg-accent">Settings</Link>}
           {role !== "owner" && <LeaveButton slug={w.slug} name={w.name} />}
         </div>

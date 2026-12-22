@@ -5,7 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
-import { btnPrimary, card } from "@/components/ui";
+import { btnPrimary, card, viewTab } from "@/components/ui";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { daysUntil, isOverdue } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +58,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
         <nav className="flex flex-wrap gap-1" aria-label="Task filter">
           {tabs.map((x) => (
             <Link key={x.key} href={`/w/${slug}/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={tab === x.key ? "page" : undefined}
-              className={`h-8 rounded-lg px-3 text-sm leading-8 transition-colors ${tab === x.key ? "bg-sunken font-medium shadow-[inset_0_0_0_1px_var(--border)]" : "text-ink-2 hover:bg-sunken"}`}>
+              className={viewTab(tab === x.key)}>
               {x.label}
             </Link>
           ))}

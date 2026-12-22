@@ -11,7 +11,7 @@ async function Join({ params }: { params: Promise<{ code: string }> }) {
   return (
     <main className="grid min-h-screen place-items-center bg-background p-6">
       <div className="w-full max-w-sm rounded-xl bg-card p-8 text-center shadow-[var(--lift)]">
-        <span className="mx-auto grid size-12 place-items-center rounded-xl bg-primary-soft text-primary"><Users className="size-6" aria-hidden /></span>
+        <span className="mx-auto grid size-12 place-items-center rounded-xl bg-tag-grey text-tag-grey-fg"><Users className="size-6" aria-hidden /></span>
         <h1 className="mt-4 font-display text-2xl">You have been invited</h1>
         <p className="mt-1 text-sm text-muted-foreground">Join the workspace to see its tasks, pages and people.</p>
         <JoinButton code={code} />

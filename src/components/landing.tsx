@@ -153,7 +153,7 @@ export function Features() {
               whileHover={{ y: -3 }} transition={{ duration: 0.25, ease }}
               className="h-full rounded-2xl border border-line bg-surface p-6 transition-shadow duration-300 hover:shadow-lg"
             >
-              <span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary"><Icon className="size-4.5" strokeWidth={1.5} /></span>
+              <span className="grid size-9 place-items-center rounded-lg bg-tag-grey text-tag-grey-fg"><Icon className="size-4.5" strokeWidth={1.5} /></span>
               <h3 className="mt-5 text-base font-medium tracking-tight">{title}</h3>
               <p className="mt-2 text-sm text-ink-2">{body}</p>
             </motion.div>

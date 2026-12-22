@@ -1,10 +1,10 @@
 const tones = {
-  neutral: "bg-surface-sunken text-muted-foreground",
-  primary: "bg-primary-soft text-primary",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
+  neutral: "bg-tag-grey text-tag-grey-fg",
+  primary: "bg-tag-blue text-tag-blue-fg",
+  success: "bg-tag-green text-tag-green-fg",
+  warning: "bg-tag-orange text-tag-orange-fg",
+  danger: "bg-tag-red text-tag-red-fg",
+  info: "bg-tag-purple text-tag-purple-fg",
 } as const;
 
 export function LabelChip({ children, tone = "neutral" }: { children: React.ReactNode; tone?: keyof typeof tones }) {
