@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronRight, Lock, Plus, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronRight, Folder, Leaf, Lock, Plus, ShieldCheck, User } from "lucide-react";
+
+const ICONS: Record<string, typeof Folder> = { "📖": BookOpen, "📚": BookOpen, "🌿": Leaf, "🍃": Leaf, "🧬": Leaf, "👤": User };
+
+function SpaceIcon({ icon, access }: { icon: string; access: string }) {
+  const Icon = !icon || icon === "📁" ? (access === "private" ? Lock : Folder) : ICONS[icon];
+  return Icon ? <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden /> : <span aria-hidden className="w-4 shrink-0 text-center">{icon}</span>;
+}
 
 export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; access: string };
 
@@ -16,10 +23,10 @@ function Node({ node, kids, depth, all, activeId }: { node: SpaceNode; kids: Spa
         <button aria-label={open ? "Collapse" : "Expand"} aria-expanded={open} onClick={() => setOpen(!open)} className={`grid size-5 place-items-center rounded ${kids.length ? "" : "invisible"}`}>
           <ChevronRight className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
         </button>
-        <Link href={`/w/${node.slug}/s/${node.id}`} className="flex min-w-0 flex-1 items-center gap-1.5 pr-2">
-          <span aria-hidden className="w-4 shrink-0 text-center">{node.icon || "#"}</span>
+        <Link href={`/w/${node.slug}/s/${node.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
+          <SpaceIcon icon={node.icon} access={node.access} />
           <span className="truncate">{node.name}</span>
-          {node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
+          {node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && node.icon && node.icon !== "📁" ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
         </Link>
       </div>
       {open && kids.length > 0 && (

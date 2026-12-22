@@ -10,11 +10,11 @@ export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups
   const pathname = usePathname();
   return (
     <nav className="flex flex-col gap-4" aria-label="Main">
-      {groups.map((g) => (
-        <div key={g.label} className="flex flex-col gap-px">
-          {!collapsed && g.label && <p className="px-2 pb-1 text-xs font-medium text-subtle-foreground">{g.label}</p>}
-          {g.items.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || (!/^\/w\/[^/]+$/.test(href) && pathname.startsWith(href + "/"));
+      {groups.map((g) => {
+        // the longest matching href wins, so /dashboard/team does not also light up Home
+        const current = groups.flatMap((x) => x.items).map((i) => i.href).filter((h) => pathname === h || (!/^\/w\/[^/]+$/.test(h) && pathname.startsWith(h + "/"))).sort((a, b) => b.length - a.length)[0];
+        const links = g.items.map(({ href, label, icon: Icon }) => {
+            const active = href === current;
             return (
               <Link
                 key={href}
@@ -32,9 +32,15 @@ export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups
                 {!collapsed && <span className="relative">{label}</span>}
               </Link>
             );
-          })}
-        </div>
-      ))}
+        });
+        // a labelled group folds away as a native disclosure
+        return !g.label || collapsed ? <div key={g.label} className="flex flex-col gap-px">{links}</div> : (
+          <details key={g.label} open={g.items.some((i) => i.href === current) || undefined}>
+            <summary className="section-label flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 hover:bg-selected">{g.label}</summary>
+            <div className="mt-1 flex flex-col gap-px">{links}</div>
+          </details>
+        );
+      })}
     </nav>
   );
 }

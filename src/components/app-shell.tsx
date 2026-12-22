@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ChevronDown, ChevronRight, Menu, PanelLeft, Plus, Search } from "lucide-react";
+import { BarChart3, ChevronDown, ChevronRight, Code, Megaphone, Menu, PanelLeft, Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -14,7 +14,6 @@ const ShortcutsDialog = dynamic(() => import("./shortcuts-dialog").then((m) => m
 import { NotificationBell, useUnreadCount } from "./notification-bell";
 import { Avatar } from "./avatar";
 import { Logo, Ornament } from "./marks";
-import { WorkspaceIcon } from "./workspace-icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./ui/sheet";
 import { UserMenu } from "./user-menu";
@@ -28,6 +27,12 @@ type Props = { name: string; email: string | null; avatarUrl: string | null; isA
 
 const COLLAPSE_KEY = "tw-sidebar-collapsed";
 const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("tw-pref", cb); window.removeEventListener("storage", cb); }; };
+
+function ProjectIcon({ name, icon }: { name: string; icon: string }) {
+  if (icon) return <span aria-hidden className="w-5 shrink-0 text-center">{icon}</span>;
+  const Icon = /eng|dev|code|tech/i.test(name) ? Code : /market|media/i.test(name) ? Megaphone : /product/i.test(name) ? BarChart3 : Users;
+  return <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden />;
+}
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
@@ -85,7 +90,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
 
     const openHelp = () => setHelpOpen(true);
   const people = members.filter((m) => m.slug === activeSlug);
-  const crumb = groups.flatMap((g) => g.items).find((i) => pathname === i.href || (!/^\/w\/[^/]+$/.test(i.href) && pathname.startsWith(i.href + "/")))?.label ?? activeWs?.name ?? "Home";
+  const crumb = groups.flatMap((g) => g.items).sort((a, b) => b.href.length - a.href.length).find((i) => pathname === i.href || (!/^\/w\/[^/]+$/.test(i.href) && pathname.startsWith(i.href + "/")))?.label ?? activeWs?.name ?? "Home";
   const newItems = [
     ...(canCreate ? [["New task", `/w/${activeSlug}/tasks/new`]] : []),
     ...(activeWs && activeWs.role !== "viewer" ? [["New page", `/w/${activeSlug}/pages/new`], ["New table", `/w/${activeSlug}/t/new`], ["New space", `/w/${activeSlug}/spaces/new`]] : []),
@@ -115,7 +120,7 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
           {!mini && <div className="flex items-center justify-between px-2 pb-2"><p className="section-label">Team projects</p><Link href="/workspaces/new" aria-label="Create a workspace" className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-selected"><Plus className="size-4" strokeWidth={1.5} aria-hidden /></Link></div>}
           {workspaces.map((w) => (
             <Link key={w.slug} href={`/w/${w.slug}`} title={w.name} aria-current={slug === w.slug ? "page" : undefined} className={`flex h-10 items-center gap-3 rounded-md px-3 text-sm hover:bg-selected ${slug === w.slug ? "font-medium" : "text-muted-foreground"} ${mini ? "justify-center px-0" : ""}`}>
-              <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={20} />{!mini && <span className="truncate">{w.name}</span>}
+              <ProjectIcon name={w.name} icon={w.icon} />{!mini && <span className="truncate">{w.name}</span>}
             </Link>
           ))}
         </nav>
@@ -146,7 +151,9 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
               </Link>
             )}
             <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground hover:bg-accent lg:hidden"><Search className="size-5" strokeWidth={1.5} /></button>
+            <span className="h-8 w-px bg-border max-sm:hidden" aria-hidden />
             <NotificationBell count={unread} />
+            <span className="h-8 w-px bg-border max-sm:hidden" aria-hidden />
             <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} collapsed onShortcuts={openHelp} />
           </div>
         </header>

@@ -49,6 +49,7 @@ export async function getHome(userId: string, tz: string) {
     greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
     dayIndex: Math.floor(Date.parse(today) / 86_400_000),
     tasks: soon.map(toTask),
+    open: open.map(toTask),
     next: open[0] ? toTask(open[0]) : null,
     week: {
       done: rows.filter((r) => r.status === "done" && r.updated_at.slice(0, 10) >= monday).length,

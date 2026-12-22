@@ -26,7 +26,7 @@ export const Place = ({ t }: { t: HomeTask }) => (
 function Row({ t }: { t: HomeTask }) {
   const [ticked, setTicked] = useState(false);
   const [pending, start] = useTransition();
-  const Icon = t.space ? BookOpen : t.workspace ? FileText : Users;
+  const Icon = /meet|sync|call|team/i.test(t.title) ? Users : t.space ? BookOpen : FileText;
   const tick = () => {
     setTicked(true);
     start(async () => { const r = await save(t, "done", 100); if (!r.ok) { setTicked(false); toast.error(r.error); } });

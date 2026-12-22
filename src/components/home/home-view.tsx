@@ -49,14 +49,14 @@ function Ring({ done, total }: { done: number; total: number }) {
 
 const card = "rounded-xl border border-border bg-card p-5";
 
-export function HomeView({ date, greeting, name, dayIndex, tasks, week, next, viewAll, createHref, children }: {
+export function HomeView({ date, greeting, name, dayIndex, tasks, week, next, viewAll, createHref }: {
   date: string; greeting: string; name: string; dayIndex: number; tasks: HomeTask[]; week: Week;
-  next: HomeTask | null; viewAll: string; createHref: string | null; children?: React.ReactNode;
+  next: HomeTask | null; viewAll: string; createHref: string | null;
 }) {
   const total = week.done + week.active + week.upcoming;
   return (
-    <div className="fade space-y-10">
-      <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="fade">
+      <div className="grid min-[1100px]:min-h-[calc(100dvh-var(--topbar-height)-3rem)] gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <header className="flex items-start justify-between gap-6">
             <div className="pt-4">
@@ -95,6 +95,7 @@ export function HomeView({ date, greeting, name, dayIndex, tasks, week, next, vi
               </dl>
             </div>
             <blockquote className="mt-5 border-t border-border pt-4 font-display text-xl italic text-muted-foreground">“{QUOTES[dayIndex % QUOTES.length]}”</blockquote>
+            <p className="section-label mt-4 flex items-center gap-4"><span className="h-0.5 w-8 bg-gold" aria-hidden />A brighter you</p>
           </section>
 
           <section className={card} aria-labelledby="next">
@@ -116,7 +117,6 @@ export function HomeView({ date, greeting, name, dayIndex, tasks, week, next, vi
           </div>
         </aside>
       </div>
-      {children}
     </div>
   );
 }
