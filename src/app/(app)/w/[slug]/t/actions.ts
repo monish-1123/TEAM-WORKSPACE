@@ -88,6 +88,17 @@ export async function deleteRow(slug: string, rowId: string): Promise<ActionResu
   return { ok: true };
 }
 
+export async function restoreRow(slug: string, rowId: string): Promise<ActionResult> {
+  if (!slugField.safeParse(slug).success || !uuid.safeParse(rowId).success) return { ok: false, error: "Bad request" };
+  await requireWs(slug);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("db_rows").update({ deleted_at: null }).eq("id", rowId).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) return { ok: false, error: "You can't edit this table" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function deleteTable(slug: string, tableId: string): Promise<ActionResult> {
   if (!slugField.safeParse(slug).success || !uuid.safeParse(tableId).success) return { ok: false, error: "Bad request" };
   await requireWs(slug);

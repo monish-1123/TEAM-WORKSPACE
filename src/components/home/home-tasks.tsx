@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { useState, useTransition } from "react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { BookOpen, FileText, Flag, Play, Users } from "lucide-react";
 import { toast } from "sonner";
 import { CheckMark } from "@/components/check-mark";
 import { updateProgress } from "@/app/(app)/w/[slug]/tasks/actions";
-import { softSpring } from "@/lib/motion";
+import { bounce, duration, ease, softSpring } from "@/lib/motion";
 import type { Priority, Status } from "@/lib/types";
 
 export type HomeTask = {
@@ -28,18 +28,36 @@ export const Place = ({ t }: { t: HomeTask }) => (
   <p className="truncate text-sm text-muted-foreground">{t.workspace}{t.space && <> <span aria-hidden className="px-1">›</span> {t.space}</>}</p>
 );
 
-function Row({ t }: { t: HomeTask }) {
+const OPEN = 96; // px the swipe action reveals
+const coarse = { sub: (cb: () => void) => { const m = matchMedia("(pointer: coarse)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); }, get: () => matchMedia("(pointer: coarse)").matches };
+
+function Row({ t, onTick }: { t: HomeTask; onTick: (id: string, on: boolean) => void }) {
+  const touch = useSyncExternalStore(coarse.sub, coarse.get, () => false);
+  const x = useMotionValue(0);
+  const actionOpacity = useTransform(x, [0, -24], [0, 1]);
   const [ticked, setTicked] = useState(false);
   const [pending, start] = useTransition();
   const Icon = /meet|sync|call|team/i.test(t.title) ? Users : t.space ? BookOpen : FileText;
   const tick = () => {
     setTicked(true);
-    start(async () => { const r = await save(t, "done", 100); if (!r.ok) { setTicked(false); toast.error(r.error); } });
+    onTick(t.id, true);
+    animate(x, 0, { duration: duration.menu, ease });
+    start(async () => { const r = await save(t, "done", 100); if (!r.ok) { setTicked(false); onTick(t.id, false); toast.error(r.error); } });
   };
   return (
-    <li className="flex items-center gap-4 border-t border-border py-3.5">
+    <li className="relative overflow-hidden border-t border-border">
+      {/* swipe left (touch only) to reveal "Done"; dragging past the edge stretches with resistance */}
+      {touch && !ticked && (
+        <motion.button type="button" aria-hidden tabIndex={-1} onClick={tick} style={{ opacity: actionOpacity, width: OPEN }}
+          className="absolute inset-y-0 right-0 flex items-center justify-center gap-1.5 bg-success text-sm font-medium text-white">
+          <CheckMark className="size-4" />Done
+        </motion.button>
+      )}
+      <motion.div className="flex items-center gap-4 bg-transparent py-3.5" style={{ x }}
+        drag={touch && !ticked ? "x" : false} dragDirectionLock dragConstraints={{ left: -OPEN, right: 0 }} dragElastic={{ left: 0.3, right: 0.1 }} dragMomentum={false}
+        onDragEnd={(_, i) => animate(x, i.offset.x < -OPEN / 2 ? -OPEN : 0, { ...softSpring })}>
       <button type="button" role="checkbox" aria-checked={ticked} aria-label={`Mark "${t.title}" done`} disabled={pending || ticked} onClick={tick}
-        className={`grid size-[22px] shrink-0 place-items-center rounded-sm border ${ticked ? "check-pop border-primary bg-primary text-primary-foreground" : "border-border-strong hover:border-primary"}`}>
+        className={`relative grid size-[22px] shrink-0 place-items-center rounded-sm border after:absolute after:-inset-3 after:content-['']  ${ticked ? "check-pop border-primary bg-primary text-primary-foreground" : "border-border-strong hover:border-primary"}`}>
         {ticked && <CheckMark />}
       </button>
       <Icon className="size-5 shrink-0 text-muted-foreground max-sm:hidden" strokeWidth={1.5} aria-hidden />
@@ -50,6 +68,7 @@ function Row({ t }: { t: HomeTask }) {
       <span className={`shrink-0 text-sm ${t.urgent ? "text-urgent" : "text-muted-foreground"}`}>{t.due}</span>
       <Flag role="img" aria-label={`${t.priority} priority`} strokeWidth={1.5}
         className={`size-4.5 shrink-0 ${t.priority === "urgent" ? "fill-urgent text-urgent" : t.priority === "high" ? "fill-gold-text text-gold-text" : "text-muted-foreground"}`} />
+      </motion.div>
     </li>
   );
 }
@@ -60,6 +79,9 @@ export function TaskList({ tasks }: { tasks: HomeTask[] }) {
   const [dir, setDir] = useState(1); // slide the list the way the tab moved
   const pick = (n: string) => { const all = ["", ...names]; setDir(Math.sign(all.indexOf(n) - all.indexOf(tab)) || 1); setTab(n); };
   const shown = tasks.filter((t) => !tab || t.workspace === tab);
+  const [ticked, setTicked] = useState<string[]>([]);
+  const onTick = (id: string, on: boolean) => setTicked((l) => (on ? [...l, id] : l.filter((x) => x !== id)));
+  const allDone = tasks.length > 0 && ticked.length === tasks.length;
   return (
     <>
       <div className="flex gap-6 overflow-x-auto" role="tablist" aria-label="Filter by workspace">
@@ -71,8 +93,23 @@ export function TaskList({ tasks }: { tasks: HomeTask[] }) {
           </button>
         ))}
       </div>
-      <ul className="slide-in stagger" style={{ "--from": `${dir * 16}px` } as React.CSSProperties} key={tab}>{shown.map((t) => <Row key={t.id} t={t} />)}</ul>
+      <ul className="slide-in stagger" style={{ "--from": `${dir * 16}px` } as React.CSSProperties} key={tab}>{shown.map((t) => <Row key={t.id} t={t} onTick={onTick} />)}</ul>
+      {allDone && <AllDone />}
     </>
+  );
+}
+
+// Peak-end: a small, quiet finish when the last task of the day is ticked.
+function AllDone() {
+  return (
+    <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.panel, ease }}
+      className="mt-4 flex items-center gap-3 rounded-xl border border-border bg-card p-4">
+      <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-success text-white">
+        <motion.span className="absolute inset-0 rounded-full border-2 border-success" initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 1.8, opacity: 0 }} transition={{ duration: 0.9, ease }} />
+        <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={bounce}><CheckMark className="size-5" /></motion.span>
+      </span>
+      <div><p className="font-medium">All done for today</p><p className="text-sm text-muted-foreground">Nice work. Everything on today&apos;s list is ticked.</p></div>
+    </motion.div>
   );
 }
 

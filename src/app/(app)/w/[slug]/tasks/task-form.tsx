@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { FieldTick } from "@/components/field-tick";
+import { flyToSidebar } from "@/components/fly";
+import { StickyBar } from "@/components/sticky-bar";
 import { SubmitButton } from "@/components/submit-button";
 import type { ActionResult, Task } from "@/lib/types";
 
@@ -16,7 +18,8 @@ export function TaskForm({ action, slug, task, people, assigned = [] }: {
 }) {
   const [state, run] = useActionState(action, null);
   return (
-    <form action={run} className="max-w-2xl space-y-5">
+    <form action={run} className="max-w-2xl space-y-5"
+      onSubmit={(e) => { if (!task) { const f = e.currentTarget; flyToSidebar(f.querySelector("button[type=submit]") ?? f, String(new FormData(f).get("title") ?? ""), [`/w/${slug}/tasks`, `/w/${slug}`]); } }}>
       <input type="hidden" name="slug" value={slug} />
       {task && <input type="hidden" name="id" value={task.id} />}
       <label className="block space-y-1.5">
@@ -56,10 +59,10 @@ export function TaskForm({ action, slug, task, people, assigned = [] }: {
           <textarea name="links" rows={3} className={`${field} p-3 font-mono`} placeholder="https://meet.google.com/..." />
         </label>
       )}
-      <div className="flex items-center gap-4">
+      <StickyBar>
         <SubmitButton>{task ? "Save changes" : "Create task"}</SubmitButton>
         <FormMessage state={state?.ok ? null : state} />
-      </div>
+      </StickyBar>
     </form>
   );
 }

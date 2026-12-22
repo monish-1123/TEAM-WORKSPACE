@@ -5,7 +5,7 @@ import { Calendar, ChevronDownCircle, Hash, Link2, Plus, SquareCheck, Trash2, Do
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import { addColumn, addRow, deleteColumn, deleteRow, deleteTable, setCell } from "../actions";
+import { addColumn, addRow, deleteColumn, deleteRow, deleteTable, restoreRow, setCell } from "../actions";
 
 export type Col = { id: string; name: string; type: string; config: { options?: string[] }; is_builtin: boolean };
 export type Row = { id: string; values: Record<string, string | number | boolean | null>; row_number: number };
@@ -38,7 +38,18 @@ export function TableGrid({ slug, tableId, name, canEdit, canDelete, columns, ro
   const [ctype, setCtype] = useState("text");
   const [opts, setOpts] = useState("");
   const [del, setDel] = useState(false);
+  const [gone, setGone] = useState<string[]>([]); // rows collapsing right now (optimistic delete)
   const run = (p: Promise<{ ok: boolean; error?: string }>) => start(async () => { const r = await p; if (!r.ok) toast.error(r.error ?? "Failed"); });
+
+  // Collapse the row at once, delete in the background; Undo restores it. A failed delete brings the row back.
+  const removeRow = (id: string) => {
+    setGone((g) => [...g, id]);
+    start(async () => {
+      const r = await deleteRow(slug, id).catch(() => ({ ok: false as const, error: "Couldn't delete. Check your connection." }));
+      if (!r.ok) { setGone((g) => g.filter((x) => x !== id)); toast.error(r.error ?? "Failed"); return; }
+      toast("Row deleted", { duration: 6000, action: { label: "Undo", onClick: () => { void restoreRow(slug, id).then((u) => { if (u.ok) setGone((g) => g.filter((x) => x !== id)); else toast.error(u.error ?? "Failed"); }); } } });
+    });
+  };
 
   const exportCsv = () => {
     const esc = (s: unknown) => `"${String(s ?? "").replace(/"/g, '""')}"`;
@@ -87,10 +98,10 @@ export function TableGrid({ slug, tableId, name, canEdit, canDelete, columns, ro
           <tbody>
             {rows.length === 0 && <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">No rows yet.{canEdit ? " Add the first one." : ""}</td></tr>}
             {rows.map((r) => (
-              <tr key={r.id} className="group h-[var(--row-h)] border-b border-border">
+              <tr key={r.id} className={`group h-[var(--row-h)] border-b border-border ${gone.includes(r.id) ? "row-out" : ""}`}>
                 <td className="px-2 text-center font-mono text-xs text-muted-foreground">{r.row_number}</td>
                 {columns.map((c) => <td key={c.id} className="border-l border-border/60 p-0"><Cell col={c} value={r.values[c.id]} disabled={!canEdit} onSave={(v) => run(setCell(slug, r.id, c.id, v))} /></td>)}
-                <td className="border-l border-border/60 text-center">{canEdit && <button aria-label="Delete row" onClick={() => run(deleteRow(slug, r.id))} className="rounded p-1 text-muted-foreground opacity-0 hover:text-danger focus:opacity-100 group-hover:opacity-100"><Trash2 className="size-3.5" aria-hidden /></button>}</td>
+                <td className="border-l border-border/60 text-center">{canEdit && <button aria-label="Delete row" onClick={() => removeRow(r.id)} className="rounded p-1 text-muted-foreground opacity-0 hover:text-danger focus:opacity-100 group-hover:opacity-100"><Trash2 className="size-3.5" aria-hidden /></button>}</td>
               </tr>
             ))}
             {canEdit && <tr className="h-[var(--row-h)] border-b border-border"><td colSpan={columns.length + 2} className="p-0"><button type="button" onClick={() => run(addRow(slug, tableId))} className="flex h-full min-h-9 w-full items-center gap-1.5 px-2.5 text-sm text-subtle-foreground hover:bg-accent"><Plus className="size-4" aria-hidden />New</button></td></tr>}

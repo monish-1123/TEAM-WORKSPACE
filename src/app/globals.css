@@ -410,3 +410,11 @@ html:not([data-accent]) .text-primary { color: var(--link); }
 .stagger > :nth-child(2) { animation-delay: 40ms; } .stagger > :nth-child(3) { animation-delay: 80ms; } .stagger > :nth-child(4) { animation-delay: 120ms; }
 .stagger > :nth-child(5) { animation-delay: 160ms; } .stagger > :nth-child(6) { animation-delay: 200ms; } .stagger > :nth-child(7) { animation-delay: 240ms; } .stagger > :nth-child(8) { animation-delay: 280ms; }
 @media (prefers-reduced-motion: reduce) { .shimmer::after { animation: none; display: none; } .page-in > *, .stagger > * { animation: none; } }
+
+/* Deleting a table row: it collapses; Undo (toast) brings it back */
+@keyframes row-out { to { opacity: 0; } }
+@keyframes cell-out { to { height: 0; min-height: 0; padding: 0; opacity: 0; } }
+.row-out { height: 0 !important; pointer-events: none; animation: row-out var(--dur-menu) var(--ease-in) forwards; }
+.row-out > td { padding-block: 0 !important; line-height: 0; font-size: 0; }
+.row-out > td > * { overflow: hidden; animation: cell-out var(--dur-panel) var(--ease-in) forwards; }
+@media (prefers-reduced-motion: reduce) { .row-out { display: none; } }

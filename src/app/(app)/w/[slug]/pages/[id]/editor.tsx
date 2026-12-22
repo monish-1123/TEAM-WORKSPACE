@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Markdown } from "@/components/markdown";
+import { StickyBar } from "@/components/sticky-bar";
 import { SubmitButton } from "@/components/submit-button";
 import { ViewTabButton } from "@/components/view-tabs";
 import { savePage } from "../actions";
@@ -21,10 +22,10 @@ export function Editor({ id, title, content }: { id: string; title: string; cont
       </div>
       <textarea name="content" value={text} onChange={(e) => setText(e.target.value)} rows={18} hidden={tab !== "write"} className="w-full rounded-lg border border-line bg-surface p-3 font-mono text-sm" aria-label="Content" />
       {tab === "preview" && <div className="min-h-64 rounded-lg border border-line bg-surface p-4"><Markdown>{text || "Nothing to preview"}</Markdown></div>}
-      <div className="flex items-center gap-4">
+      <StickyBar>
         <SubmitButton>Save</SubmitButton>
         <FormMessage state={state} />
-      </div>
+      </StickyBar>
     </form>
   );
 }
