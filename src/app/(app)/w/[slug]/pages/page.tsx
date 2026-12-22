@@ -2,7 +2,8 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { Lock, Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { btnPrimary, viewTab } from "@/components/ui";
+import { btnPrimary } from "@/components/ui";
+import { ViewTabLink } from "@/components/view-tabs";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,8 +42,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
       {isAdmin && (
         <nav className="flex gap-1" aria-label="Page view">
           {[["", "Mine and shared"], ["all", "All pages"]].map(([k, label]) => (
-            <Link key={k} href={k ? `/w/${slug}/pages?tab=${k}` : `/w/${slug}/pages`} aria-current={(showAll ? "all" : "") === k ? "page" : undefined}
-              className={viewTab((showAll ? "all" : "") === k)}>{label}</Link>
+            <ViewTabLink key={k} group="pages" href={k ? `/w/${slug}/pages?tab=${k}` : `/w/${slug}/pages`} active={(showAll ? "all" : "") === k}>{label}</ViewTabLink>
           ))}
         </nav>
       )}

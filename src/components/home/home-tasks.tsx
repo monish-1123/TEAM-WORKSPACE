@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { useState, useTransition } from "react";
 import { BookOpen, FileText, Flag, Play, Users } from "lucide-react";
 import { toast } from "sonner";
 import { CheckMark } from "@/components/check-mark";
 import { updateProgress } from "@/app/(app)/w/[slug]/tasks/actions";
+import { softSpring } from "@/lib/motion";
 import type { Priority, Status } from "@/lib/types";
 
 export type HomeTask = {
@@ -55,18 +57,21 @@ function Row({ t }: { t: HomeTask }) {
 export function TaskList({ tasks }: { tasks: HomeTask[] }) {
   const [tab, setTab] = useState("");
   const names = [...new Set(tasks.map((t) => t.workspace))];
+  const [dir, setDir] = useState(1); // slide the list the way the tab moved
+  const pick = (n: string) => { const all = ["", ...names]; setDir(Math.sign(all.indexOf(n) - all.indexOf(tab)) || 1); setTab(n); };
   const shown = tasks.filter((t) => !tab || t.workspace === tab);
   return (
     <>
       <div className="flex gap-6 overflow-x-auto" role="tablist" aria-label="Filter by workspace">
         {["", ...names].map((n) => (
-          <button key={n} type="button" role="tab" aria-selected={tab === n} onClick={() => setTab(n)}
-            className={`shrink-0 border-b-2 px-2 pb-2.5 text-sm ${tab === n ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+          <button key={n} type="button" role="tab" aria-selected={tab === n} onClick={() => pick(n)}
+            className={`relative shrink-0 px-2 pb-2.5 text-sm transition-colors duration-[var(--dur-press)] pointer-coarse:py-3 ${tab === n ? "font-medium" : "text-muted-foreground hover:text-foreground"}`}>
             {n || "All"} ({n ? tasks.filter((t) => t.workspace === n).length : tasks.length})
+            {tab === n && <motion.span layoutId="home-tab" transition={softSpring} className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary" />}
           </button>
         ))}
       </div>
-      <ul className="fade" key={tab}>{shown.map((t) => <Row key={t.id} t={t} />)}</ul>
+      <ul className="slide-in" style={{ "--from": `${dir * 16}px` } as React.CSSProperties} key={tab}>{shown.map((t) => <Row key={t.id} t={t} />)}</ul>
     </>
   );
 }

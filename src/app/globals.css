@@ -348,11 +348,13 @@ html:not([data-accent]) .text-primary { color: var(--link); }
 :root { --dur-press: 120ms; --dur-menu: 180ms; --dur-panel: 300ms; --ease-in: cubic-bezier(0.55, 0, 1, 0.45); }
 @keyframes check-draw { from { stroke-dashoffset: 1; } }
 @keyframes check-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(var(--from, 16px)); } }
+.slide-in { animation: slide-in var(--dur-panel) var(--ease-out); }
 @keyframes star-pop { 0% { transform: scale(0.8); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .check-draw { stroke-dasharray: 1; animation: check-draw 220ms var(--ease-out) 60ms both; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.3)); }
 .check-pop { animation: check-pop 260ms var(--ease-out); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.25); }
 .star-pop { animation: star-pop 280ms var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .check-draw, .check-pop, .star-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .check-draw, .check-pop, .star-pop, .slide-in { animation: none; } }
 
 :focus-visible {
   outline: 2px solid var(--ring);
@@ -392,3 +394,6 @@ html:not([data-accent]) .text-primary { color: var(--link); }
     @apply font-sans;
   }
 }
+
+/* Theme wipe: the new theme is revealed by a growing circle, so the old snapshot must not fade or blend. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
