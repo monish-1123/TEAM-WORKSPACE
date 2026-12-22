@@ -71,7 +71,7 @@ export function TaskList({ tasks }: { tasks: HomeTask[] }) {
           </button>
         ))}
       </div>
-      <ul className="slide-in" style={{ "--from": `${dir * 16}px` } as React.CSSProperties} key={tab}>{shown.map((t) => <Row key={t.id} t={t} />)}</ul>
+      <ul className="slide-in stagger" style={{ "--from": `${dir * 16}px` } as React.CSSProperties} key={tab}>{shown.map((t) => <Row key={t.id} t={t} />)}</ul>
     </>
   );
 }

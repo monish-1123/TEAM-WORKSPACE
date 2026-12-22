@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { CountUp } from "./motion";
+import { Num } from "./number";
 
 function Spark({ data }: { data: number[] }) {
   const max = Math.max(1, ...data);
@@ -19,7 +19,7 @@ export function StatCard({ label, value, suffix, delta, goodWhenUp = true, spark
     <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
       <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-end justify-between gap-3">
-        <p className="font-mono text-2xl font-medium tabular-nums"><CountUp to={value} suffix={suffix} /></p>
+        <p className="font-mono text-2xl font-medium tabular-nums"><Num id={label} value={value} suffix={suffix} /></p>
         {spark && <Spark data={spark} />}
       </div>
       {delta != null && delta !== 0 && (

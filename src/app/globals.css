@@ -397,3 +397,16 @@ html:not([data-accent]) .text-primary { color: var(--link); }
 
 /* Theme wipe: the new theme is revealed by a growing circle, so the old snapshot must not fade or blend. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Loading: shimmer moves a highlight with transform only; the page fades in where the skeleton was. */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 7%, transparent), transparent); animation: shimmer 1.4s var(--ease-in-out, ease-in-out) infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+.page-in > :not([aria-busy]) { animation: page-in var(--dur-panel) var(--ease-out) both; }
+/* Lists: only the first 8 rows stagger (40ms apart) */
+@keyframes row-in { from { opacity: 0; transform: translateY(6px); } }
+.stagger > :nth-child(-n+8) { animation: row-in var(--dur-panel) var(--ease-out) both; }
+.stagger > :nth-child(2) { animation-delay: 40ms; } .stagger > :nth-child(3) { animation-delay: 80ms; } .stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; } .stagger > :nth-child(6) { animation-delay: 200ms; } .stagger > :nth-child(7) { animation-delay: 240ms; } .stagger > :nth-child(8) { animation-delay: 280ms; }
+@media (prefers-reduced-motion: reduce) { .shimmer::after { animation: none; display: none; } .page-in > *, .stagger > * { animation: none; } }

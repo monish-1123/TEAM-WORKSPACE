@@ -72,7 +72,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
       {tasks.length === 0 ? (
         <EmptyState title="No tasks here" hint={tab === "all" && !q ? (canCreateTasks(workspace, role) ? "Create the first one." : "Admins can create one.") : "Nothing matches this filter."} />
       ) : (
-        <ul className={"divide-y divide-line border-y border-line"}>
+        <ul className={"stagger divide-y divide-line border-y border-line"}>
           {tasks.map((x) => {
             const due = x.due_date ? daysUntil(x.due_date, tz) : null;
             const tone = finished(x) || due === null ? "text-ink-2" : due < 0 ? "text-bad" : due <= 2 ? "text-warn" : "text-ink-2";

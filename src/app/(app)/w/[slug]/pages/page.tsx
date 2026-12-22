@@ -50,7 +50,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
         <section key={label} className="space-y-3">
           <h2 className="text-sm font-medium">{label}</h2>
           {list.length === 0 ? <EmptyState title={label === "My pages" ? "No pages yet" : "Nothing here"} hint={label === "My pages" ? "Create one. It's private until you share it." : undefined} /> : (
-            <ul className={"divide-y divide-line border-y border-line"}>
+            <ul className={"stagger divide-y divide-line border-y border-line"}>
               {list.map((p) => (
                 <li key={p.id}>
                   <Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 transition-colors hover:bg-sunken">
