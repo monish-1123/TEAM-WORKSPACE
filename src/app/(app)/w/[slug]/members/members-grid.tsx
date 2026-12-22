@@ -30,7 +30,7 @@ export function MembersGrid({ slug, members }: { slug: string; members: MemberCa
         </select>
       </div>
       {shown.length === 0 ? <EmptyState title="No members match" /> : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((m) => (
             <li key={m.id}>
               <Link href={`/w/${slug}/members/${m.id}`} className={`${card} flex items-center gap-3 p-4 transition-colors hover:bg-sunken`}>

@@ -5,7 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
-import { btnPrimary, card, viewTab } from "@/components/ui";
+import { btnPrimary, viewTab } from "@/components/ui";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { daysUntil, isOverdue } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -72,13 +72,13 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
       {tasks.length === 0 ? (
         <EmptyState title="No tasks here" hint={tab === "all" && !q ? (canCreateTasks(workspace, role) ? "Create the first one." : "Admins can create one.") : "Nothing matches this filter."} />
       ) : (
-        <ul className={`${card} divide-y divide-line`}>
+        <ul className={"divide-y divide-line border-y border-line"}>
           {tasks.map((x) => {
             const due = x.due_date ? daysUntil(x.due_date, tz) : null;
             const tone = finished(x) || due === null ? "text-ink-2" : due < 0 ? "text-bad" : due <= 2 ? "text-warn" : "text-ink-2";
             return (
               <li key={x.id}>
-                <Link href={`/w/${slug}/tasks/${x.id}`} className="grid gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-sunken sm:grid-cols-[1fr_auto]">
+                <Link href={`/w/${slug}/tasks/${x.id}`} className="grid gap-x-6 gap-y-1.5 px-2.5 py-2.5 transition-colors hover:bg-sunken sm:grid-cols-[1fr_auto]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{x.title}</p>
                     <div className="mt-1 flex items-center gap-3">
@@ -96,6 +96,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
               </li>
             );
           })}
+          {canCreateTasks(workspace, role) && <li><Link href={`/w/${slug}/tasks/new`} className="flex h-[var(--row-h)] items-center gap-1.5 px-2.5 text-sm text-subtle-foreground hover:bg-sunken"><Plus className="size-4" aria-hidden /> New</Link></li>}
         </ul>
       )}
     </div>

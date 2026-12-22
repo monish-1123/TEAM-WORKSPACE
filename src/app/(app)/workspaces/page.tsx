@@ -12,12 +12,12 @@ export default async function WorkspacesPage() {
   const mine = (await getMyWorkspaces(user.id)).filter((m) => m.workspace.kind === "team");
   return (
     <div>
-      <PageHeader title="Workspaces" description="Everything you belong to." actions={<Link href="/workspaces/new" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New workspace</Link>} />
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PageHeader title="Workspaces" description="Everything you belong to." actions={<Link href="/workspaces/new" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New workspace</Link>} />
+      <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {mine.map(({ workspace: w, role }) => (
           <li key={w.id}>
-            <Link href={`/w/${w.slug}`} className="block overflow-hidden rounded-xl bg-card shadow-[var(--lift)] transition-transform hover:-translate-y-0.5">
-              <div className="h-14" style={{ background: `linear-gradient(135deg, ${w.color}, color-mix(in oklab, ${w.color} 45%, black))` }} />
+            <Link href={`/w/${w.slug}`} className="block overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors hover:bg-accent">
+              <div className="h-14" style={{ background: w.color }} />
               <div className="flex items-center gap-3 p-4">
                 <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={40} className="-mt-9 ring-4 ring-card" />
                 <div className="min-w-0 flex-1 pt-1"><p className="truncate font-medium">{w.name}</p><p className="truncate text-xs capitalize text-muted-foreground">{role}</p></div>
@@ -26,6 +26,7 @@ export default async function WorkspacesPage() {
             </Link>
           </li>
         ))}
+        <li><Link href="/workspaces/new" className="flex h-full min-h-32 items-center justify-center gap-1.5 rounded-xl border border-border text-sm text-subtle-foreground hover:bg-accent"><Plus className="size-4" aria-hidden />New workspace</Link></li>
       </ul>
     </div>
   );

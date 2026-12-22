@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { Lock, Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { btnPrimary, card, viewTab } from "@/components/ui";
+import { btnPrimary, viewTab } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 
@@ -50,10 +50,10 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
         <section key={label} className="space-y-3">
           <h2 className="text-sm font-medium">{label}</h2>
           {list.length === 0 ? <EmptyState title={label === "My pages" ? "No pages yet" : "Nothing here"} hint={label === "My pages" ? "Create one. It's private until you share it." : undefined} /> : (
-            <ul className={`${card} divide-y divide-line`}>
+            <ul className={"divide-y divide-line border-y border-line"}>
               {list.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-sunken">
+                  <Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 transition-colors hover:bg-sunken">
                     {p.visibility !== "private" ? <Users className="size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-label="Team" /> : <Lock className="size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-label="Private" />}
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.title}</span>
                     {p.owner_id !== user.id && <span className="hidden text-xs text-ink-2 sm:block">{owners.get(p.owner_id) ?? "Someone"}</span>}

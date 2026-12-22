@@ -65,8 +65,8 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
       <section>
         <h2 className="mb-2 text-sm font-medium">Tables</h2>
         {(tables.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No tables yet.</p> : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {(tables.data ?? []).map((t) => <li key={t.id as string}><Link href={`/w/${slug}/t/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><Table2 className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{t.name as string}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+          <ul className="divide-y divide-border border-y border-border">
+            {(tables.data ?? []).map((t) => <li key={t.id as string}><Link href={`/w/${slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><Table2 className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{t.name as string}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.updated_at as string), { addSuffix: true })}</span></Link></li>)}
           </ul>
         )}
       </section>
@@ -74,8 +74,8 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
       <section>
         <h2 className="mb-2 text-sm font-medium">Pages</h2>
         {(pages.data ?? []).length === 0 ? <EmptyState title="No pages yet" hint={canEdit ? "Create the first page in this space." : undefined} /> : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {(pages.data ?? []).map((p) => <li key={p.id as string}><Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><FileText className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{(p.title as string) || "Untitled"}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+          <ul className="divide-y divide-border border-y border-border">
+            {(pages.data ?? []).map((p) => <li key={p.id as string}><Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><FileText className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{(p.title as string) || "Untitled"}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.updated_at as string), { addSuffix: true })}</span></Link></li>)}
           </ul>
         )}
       </section>

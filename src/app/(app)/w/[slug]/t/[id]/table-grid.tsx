@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, Trash2, Download } from "lucide-react";
+import { Calendar, ChevronDownCircle, Hash, Link2, Plus, SquareCheck, Trash2, Download, Type } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ export type Col = { id: string; name: string; type: string; config: { options?: 
 export type Row = { id: string; values: Record<string, string | number | boolean | null>; row_number: number };
 
 const TYPES = [["text", "Text"], ["number", "Number"], ["select", "Select"], ["date", "Date"], ["checkbox", "Checkbox"], ["url", "URL"]] as const;
+const ICONS: Record<string, typeof Type> = { text: Type, number: Hash, select: ChevronDownCircle, date: Calendar, checkbox: SquareCheck, url: Link2 };
 const cell = "h-9 w-full bg-transparent px-2.5 text-sm outline-none focus:bg-primary-soft";
 
 function Cell({ col, value, disabled, onSave }: { col: Col; value: Row["values"][string]; disabled: boolean; onSave: (v: string | number | boolean | null) => void }) {
@@ -65,30 +66,34 @@ export function TableGrid({ slug, tableId, name, canEdit, canDelete, columns, ro
           <Button type="submit" size="sm">Add column</Button>
         </form>
       )}
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-max border-collapse text-sm">
           <thead>
-            <tr className="bg-muted/50 text-left text-xs text-muted-foreground">
-              <th className="w-10 border-b border-border px-2 py-2 font-medium">#</th>
-              {columns.map((c) => (
-                <th key={c.id} className="min-w-40 border-b border-l border-border px-2.5 py-2 font-medium">
-                  <span className="flex items-center justify-between gap-2">{c.name}
+            <tr className="h-[35px] text-left text-sm text-muted-foreground">
+              <th className="w-10 border-y border-border px-2 font-normal">#</th>
+              {columns.map((c, i) => {
+                const Icon = ICONS[c.type] ?? Type;
+                return (
+                <th key={c.id} className={`${i ? "min-w-[200px]" : "min-w-[280px]"} border-y border-l border-border/60 border-y-border px-2.5 font-normal`}>
+                  <span className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><Icon className="size-3.5 text-subtle-foreground" aria-hidden />{c.name}</span>
                     {canEdit && !c.is_builtin && <button aria-label={`Delete column ${c.name}`} onClick={() => run(deleteColumn(slug, c.id))} className="rounded p-0.5 hover:bg-accent hover:text-danger"><Trash2 className="size-3" aria-hidden /></button>}
                   </span>
                 </th>
-              ))}
-              <th className="w-8 border-b border-l border-border" />
+                );
+              })}
+              <th className="w-8 border-y border-l border-border/60 border-y-border" />
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={columns.length + 2} className="px-4 py-8 text-center text-muted-foreground">No rows yet.{canEdit ? " Add the first one." : ""}</td></tr>}
             {rows.map((r) => (
-              <tr key={r.id} className="group border-b border-border last:border-b-0">
+              <tr key={r.id} className="group h-[var(--row-h)] border-b border-border">
                 <td className="px-2 text-center font-mono text-xs text-muted-foreground">{r.row_number}</td>
-                {columns.map((c) => <td key={c.id} className="border-l border-border p-0"><Cell col={c} value={r.values[c.id]} disabled={!canEdit} onSave={(v) => run(setCell(slug, r.id, c.id, v))} /></td>)}
-                <td className="border-l border-border text-center">{canEdit && <button aria-label="Delete row" onClick={() => run(deleteRow(slug, r.id))} className="rounded p-1 text-muted-foreground opacity-0 hover:text-danger focus:opacity-100 group-hover:opacity-100"><Trash2 className="size-3.5" aria-hidden /></button>}</td>
+                {columns.map((c) => <td key={c.id} className="border-l border-border/60 p-0"><Cell col={c} value={r.values[c.id]} disabled={!canEdit} onSave={(v) => run(setCell(slug, r.id, c.id, v))} /></td>)}
+                <td className="border-l border-border/60 text-center">{canEdit && <button aria-label="Delete row" onClick={() => run(deleteRow(slug, r.id))} className="rounded p-1 text-muted-foreground opacity-0 hover:text-danger focus:opacity-100 group-hover:opacity-100"><Trash2 className="size-3.5" aria-hidden /></button>}</td>
               </tr>
             ))}
+            {canEdit && <tr className="h-[var(--row-h)] border-b border-border"><td colSpan={columns.length + 2} className="p-0"><button type="button" onClick={() => run(addRow(slug, tableId))} className="flex h-full min-h-9 w-full items-center gap-1.5 px-2.5 text-sm text-subtle-foreground hover:bg-accent"><Plus className="size-4" aria-hidden />New</button></td></tr>}
           </tbody>
         </table>
       </div>

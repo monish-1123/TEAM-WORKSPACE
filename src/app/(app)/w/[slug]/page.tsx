@@ -40,7 +40,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   return (
     <div className="space-y-8">
       <section className="overflow-hidden rounded-xl border border-border">
-        <div className="h-32 md:h-44" style={{ background: `linear-gradient(135deg, ${w.color}, color-mix(in oklab, ${w.color} 45%, black))` }} />
+        <div className="h-32 md:h-44" style={{ background: w.color }} />
         <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
           <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={88} className="-mt-11 ring-4 ring-card" />
           <div className="min-w-0 flex-1 pt-3">
@@ -69,9 +69,9 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
         {list.length === 0 ? (
           <EmptyState title="No spaces yet" hint="Spaces are the sections of a workspace, like channels. Use the + next to Spaces in the sidebar." />
         ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <ul className="divide-y divide-border border-y border-border">
             {list.map((s) => (
-              <li key={s.id}><Link href={`/w/${w.slug}/s/${s.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent">
+              <li key={s.id}><Link href={`/w/${w.slug}/s/${s.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent">
                 <span className="text-base" aria-hidden>{s.icon || "#"}</span>
                 <span className="flex-1 truncate font-medium">{s.name}</span>
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -87,8 +87,8 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
       {tables.length > 0 && (
         <section>
           <h2 className="mb-3 text-sm font-medium">Tables</h2>
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {tables.map((t) => <li key={t.id as string}><Link href={`/w/${w.slug}/t/${t.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent"><span aria-hidden>{(t.icon as string) || "▦"}</span><span className="truncate font-medium">{t.name as string}</span></Link></li>)}
+          <ul className="divide-y divide-border border-y border-border">
+            {tables.map((t) => <li key={t.id as string}><Link href={`/w/${w.slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><span aria-hidden>{(t.icon as string) || "▦"}</span><span className="truncate font-medium">{t.name as string}</span></Link></li>)}
           </ul>
         </section>
       )}
