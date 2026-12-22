@@ -8,23 +8,25 @@
    Light is the base; `.dark` on <html> (set by next-themes) swaps the set.
    `data-accent` on <html> swaps the brand accent. `data-density` swaps row heights. */
 :root {
-  --background: oklch(0.985 0.003 90);
-  --card: oklch(1 0 0);
+  --background: oklch(0.965 0.012 285); /* lavender white, tint of #E9E8F8 */
+  --card: oklch(1 0 0 / 0.72); /* glass over the gradient */
   --popover: oklch(1 0 0);
-  --surface-sunken: oklch(0.962 0.004 90);
-  --border: oklch(0.22 0.01 90 / 0.1);
-  --border-strong: oklch(0.22 0.01 90 / 0.2);
-  --foreground: oklch(0.22 0.01 90);
-  --card-foreground: oklch(0.22 0.01 90);
-  --popover-foreground: oklch(0.22 0.01 90);
-  --muted-foreground: oklch(0.45 0.01 90);
-  --subtle-foreground: oklch(0.52 0.01 90);
+  --peach: oklch(0.82 0.08 50); /* #F5B69E */
+  --powder: oklch(0.78 0.092 250); /* #8DB9F0 */
+  --surface-sunken: oklch(0.93 0.025 285); /* #E9E8F8 */
+  --border: oklch(0.22 0.01 285 / 0.1);
+  --border-strong: oklch(0.22 0.01 285 / 0.2);
+  --foreground: oklch(0.22 0.01 285);
+  --card-foreground: oklch(0.22 0.01 285);
+  --popover-foreground: oklch(0.22 0.01 285);
+  --muted-foreground: oklch(0.45 0.01 285);
+  --subtle-foreground: oklch(0.52 0.01 285);
 
   /* shadcn expects these names */
   --secondary: var(--surface-sunken);
   --secondary-foreground: var(--foreground);
   --muted: var(--surface-sunken);
-  --accent: oklch(0.95 0.005 90);
+  --accent: oklch(0.93 0.025 285);
   --accent-foreground: var(--foreground);
   --input: var(--border-strong);
 
@@ -38,15 +40,15 @@
   --info: oklch(0.5 0.14 245);
   --info-soft: oklch(0.95 0.03 245);
 
-  /* brand accent: emerald (default) */
-  --primary: oklch(0.5 0.1 178);
+  /* brand accent: powder-blue palette (default) */
+  --primary: oklch(0.45 0.12 265); /* deep blue derived from #8DB9F0 */
   --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.03 178);
-  --ring: oklch(0.5 0.1 178);
+  --primary-soft: oklch(0.93 0.04 250);
+  --ring: oklch(0.78 0.092 250); /* powder blue #8DB9F0 */
 
   --chart-1: var(--primary);
   --chart-2: oklch(0.55 0.13 245);
-  --chart-3: oklch(0.6 0.14 65);
+  --chart-3: oklch(0.82 0.08 50); /* peach #F5B69E */
   --chart-4: oklch(0.52 0.19 27);
   --chart-5: oklch(0.5 0.01 90);
   --sidebar: var(--background);
@@ -91,10 +93,10 @@
   --danger-soft: oklch(0.28 0.06 25);
   --info: oklch(0.76 0.12 245);
   --info-soft: oklch(0.27 0.05 245);
-  --primary: oklch(0.78 0.14 172);
-  --primary-foreground: oklch(0.2 0.04 172);
-  --primary-soft: oklch(0.27 0.05 172);
-  --ring: oklch(0.78 0.14 172);
+  --primary: oklch(0.78 0.092 250);
+  --primary-foreground: oklch(0.2 0.05 260);
+  --primary-soft: oklch(0.28 0.05 260);
+  --ring: oklch(0.78 0.092 250);
   --chart-2: oklch(0.76 0.12 245);
   --chart-3: oklch(0.8 0.13 75);
   --chart-4: oklch(0.74 0.15 25);
@@ -131,6 +133,8 @@ html[data-density="compact"] { --row-h: 2rem; }
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-peach: var(--peach);
+  --color-powder: var(--powder);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -203,13 +207,27 @@ html.dark {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(60rem 40rem at 100% 100%, color-mix(in oklab, var(--peach) 35%, transparent), transparent 70%),
+    radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--powder) 40%, transparent), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-jakarta), system-ui, sans-serif;
   font-size: calc(14px * var(--ui-scale));
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+html.dark body {
+  background:
+    radial-gradient(60rem 40rem at 100% 100%, color-mix(in oklab, var(--peach) 10%, transparent), transparent 70%),
+    radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--powder) 12%, transparent), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
+[data-slot="card"] { backdrop-filter: blur(14px); }
+::selection { background: var(--peach); color: oklch(0.25 0.03 50); }
 
 :focus-visible {
   outline: 2px solid var(--ring);
