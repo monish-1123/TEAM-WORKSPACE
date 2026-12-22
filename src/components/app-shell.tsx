@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CalendarCheck, CheckSquare, Check, FilePlus, LayoutDashboard, Menu, PanelLeft, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, PanelLeft, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -12,29 +12,33 @@ import { NavLinks } from "./nav-links";
 const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
 const ShortcutsDialog = dynamic(() => import("./shortcuts-dialog").then((m) => m.ShortcutsDialog), { ssr: false });
 import { NotificationBell, useUnreadCount } from "./notification-bell";
-import { ThemeToggle } from "./theme-toggle";
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "./ui/drawer";
+import { Avatar } from "./avatar";
+import { Logo, Ornament } from "./marks";
+import { WorkspaceIcon } from "./workspace-icon";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./ui/sheet";
 import { UserMenu } from "./user-menu";
 import { SpacesTree, type SpaceNode } from "./spaces-tree";
-import { WorkspaceRail, type RailWorkspace } from "./workspace-rail";
+import type { RailWorkspace } from "./workspace-rail";
 import { workspaceGroups } from "@/lib/nav";
 import { hasRole } from "@/lib/workspaces-client";
 
-type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; workspaces?: (RailWorkspace & { role: string })[]; spaces?: SpaceNode[]; children: React.ReactNode };
+type Member = { slug: string; id: string; name: string; url: string | null };
+type Props = { name: string; email: string | null; avatarUrl: string | null; isAdmin: boolean; workspaces?: (RailWorkspace & { role: string })[]; spaces?: SpaceNode[]; members?: Member[]; children: React.ReactNode };
 
 const COLLAPSE_KEY = "tw-sidebar-collapsed";
 const subscribe = (cb: () => void) => { window.addEventListener("tw-pref", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("tw-pref", cb); window.removeEventListener("storage", cb); }; };
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2 whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-semibold">
-      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
-      {!collapsed && "Team Workspace"}
+    <Link href="/dashboard" aria-label="Team Workspace home" className="flex items-center gap-3 rounded-md px-1 py-1">
+      <Logo className="h-11 w-8 shrink-0" />
+      {!collapsed && <span className="font-display text-[22px] leading-6">Team<br />Workspace</span>}
     </Link>
   );
 }
 
-export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spaces = [], children }: Props) {
+export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spaces = [], members = [], children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribe, () => localStorage.getItem(COLLAPSE_KEY) === "1", () => false);
@@ -79,92 +83,85 @@ export function AppShell({ name, email, avatarUrl, isAdmin, workspaces = [], spa
     return () => window.removeEventListener("keydown", onKey);
   }, [router, toggleSidebar, canCreate, activeSlug]);
 
-  const openHelp = () => setHelpOpen(true);
-  const searchButton = (c: boolean) => (
-    <button onClick={() => setPaletteOpen(true)} aria-label="Search" title={c ? "Search (Ctrl K)" : undefined}
-      className={`flex h-[31px] w-full shrink-0 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-selected ${c ? "justify-center px-0" : ""}`}>
-      <Search className="size-4" strokeWidth={1.75} aria-hidden />
-      {!c && <><span className="flex-1 text-left">Search</span><Kbd>Ctrl K</Kbd></>}
-    </button>
-  );
-
-  const mobileTabs = [
-    { href: `/w/${activeSlug}/dashboard`, label: "Home", icon: LayoutDashboard },
-    { href: `/w/${activeSlug}/tasks`, label: "Tasks", icon: CheckSquare },
-    { href: "/my-day", label: "My day", icon: CalendarCheck },
+    const openHelp = () => setHelpOpen(true);
+  const people = members.filter((m) => m.slug === activeSlug);
+  const crumb = groups.flatMap((g) => g.items).find((i) => pathname === i.href || (!/^\/w\/[^/]+$/.test(i.href) && pathname.startsWith(i.href + "/")))?.label ?? activeWs?.name ?? "Home";
+  const newItems = [
+    ...(canCreate ? [["New task", `/w/${activeSlug}/tasks/new`]] : []),
+    ...(activeWs && activeWs.role !== "viewer" ? [["New page", `/w/${activeSlug}/pages/new`], ["New table", `/w/${activeSlug}/t/new`], ["New space", `/w/${activeSlug}/spaces/new`]] : []),
+    ["New workspace", "/workspaces/new"],
   ];
 
+  const sidebar = (mini: boolean, mobile = false) => (
+    <div className="flex h-full flex-col gap-4 p-4" onClick={mobile ? (e) => { if ((e.target as HTMLElement).closest("a")) setMenuOpen(false); } : undefined}>
+      <Brand collapsed={mini} />
+      <button onClick={() => { setMenuOpen(false); setPaletteOpen(true); }} aria-label="Search"
+        className={`flex h-10 shrink-0 items-center gap-2 rounded-md border border-border bg-background text-sm text-muted-foreground hover:bg-selected ${mini ? "justify-center" : "px-3"}`}>
+        <Search className="size-4" strokeWidth={1.5} aria-hidden />{!mini && <><span className="flex-1 text-left">Search spaces…</span><Kbd>Ctrl K</Kbd></>}
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label="New" className="flex h-11 shrink-0 items-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <span className={`flex flex-1 items-center gap-3 ${mini ? "justify-center" : "px-4"}`}><Plus className="size-4" aria-hidden />{!mini && "New"}</span>
+          {!mini && <span className="grid h-full w-10 place-items-center border-l border-primary-foreground/25"><ChevronDown className="size-4" aria-hidden /></span>}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-52">
+          {newItems.map(([label, href]) => <DropdownMenuItem key={href} render={<Link href={href} />} onClick={() => setMenuOpen(false)}>{label}</DropdownMenuItem>)}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+        <NavLinks idPrefix={mobile ? "m" : "d"} collapsed={mini} groups={groups} />
+        {!mini && activeWs && <div className="border-t border-border pt-4"><SpacesTree slug={activeSlug} spaces={spaces.filter((s) => s.slug === activeSlug)} canCreate={activeWs.role !== "viewer"} /></div>}
+        <nav aria-label="Workspaces" className="border-t border-border pt-4">
+          {!mini && <div className="flex items-center justify-between px-2 pb-2"><p className="section-label">Team projects</p><Link href="/workspaces/new" aria-label="Create a workspace" className="grid size-6 place-items-center rounded text-muted-foreground hover:bg-selected"><Plus className="size-4" strokeWidth={1.5} aria-hidden /></Link></div>}
+          {workspaces.map((w) => (
+            <Link key={w.slug} href={`/w/${w.slug}`} title={w.name} aria-current={slug === w.slug ? "page" : undefined} className={`flex h-10 items-center gap-3 rounded-md px-3 text-sm hover:bg-selected ${slug === w.slug ? "font-medium" : "text-muted-foreground"} ${mini ? "justify-center px-0" : ""}`}>
+              <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={20} />{!mini && <span className="truncate">{w.name}</span>}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className={`flex items-center gap-2 border-t border-border pt-3 text-sm text-muted-foreground ${mini ? "justify-center" : ""}`}>
+        {!mini && <><Ornament className="size-6 shrink-0" /><span className="flex-1 truncate">A calmer, brighter you.</span></>}
+        {!mobile && <button onClick={toggleSidebar} aria-label={mini ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar [" className="grid size-7 place-items-center rounded-md hover:bg-selected"><PanelLeft className="size-4" strokeWidth={1.5} aria-hidden /></button>}
+      </div>
+    </div>
+  );
+
   return (
-    <div data-shell className="flex h-dvh overflow-hidden bg-background">
-      {workspaces.length > 0 && <WorkspaceRail workspaces={workspaces} />}
-      <aside className={`hidden shrink-0 flex-col gap-3 border-r border-border bg-sidebar p-2 md:flex ${collapsed ? "w-[68px]" : "w-[var(--sidebar-width)]"}`}>
-        <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : ""}`}>
-          <button onClick={toggleSidebar} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title="Toggle sidebar ["
-            className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">
-            <PanelLeft className="size-4" strokeWidth={1.75} aria-hidden />
+    <div className="flex h-dvh overflow-hidden bg-background">
+      <aside className={`hidden shrink-0 border-r border-border bg-sidebar md:block ${collapsed ? "w-[76px]" : "w-[280px]"}`}>{sidebar(collapsed)}</aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-[var(--topbar-height)] shrink-0 items-center gap-4 border-b border-border px-4 md:px-6">
+          <button onClick={() => setMenuOpen(true)} aria-label="Open menu" className="grid size-10 place-items-center rounded-md hover:bg-selected md:hidden"><Menu className="size-5" strokeWidth={1.5} aria-hidden /></button>
+          <div className="flex min-w-0 items-center gap-4"><Ornament className="size-6 shrink-0 max-sm:hidden" /><span className="truncate">{crumb}</span><ChevronRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden /></div>
+          <button onClick={() => setPaletteOpen(true)} className="mx-auto hidden h-11 w-full max-w-xl items-center gap-3 rounded-md border border-border bg-background px-4 text-sm text-muted-foreground hover:bg-accent lg:flex">
+            <Search className="size-4" strokeWidth={1.5} aria-hidden /><span className="flex-1 text-left">Search across your work…</span><Kbd>Ctrl K</Kbd>
           </button>
-          <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "ml-auto"}`}>
-            <NotificationBell count={unread} />
-            {activeWs && activeWs.role !== "viewer" && (
-              <Link href={`/w/${activeSlug}/pages/new`} aria-label="New page" title="New page" className="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-selected hover:text-foreground">
-                <FilePlus className="size-4" strokeWidth={1.75} aria-hidden />
+          <div className="ml-auto flex items-center gap-3">
+            {people.length > 0 && (
+              <Link href={`/w/${activeSlug}/members`} aria-label={`${people.length} members`} className="hidden items-center rounded-full border border-border p-1 xl:flex">
+                {people.slice(0, 3).map((m, i) => <span key={m.id} className={`rounded-full ring-2 ring-background ${i ? "-ml-2" : ""}`}><Avatar name={m.name} url={m.url} size={32} /></span>)}
+                {people.length > 3 && <span className="px-2 text-xs text-muted-foreground">+{people.length - 3}</span>}
               </Link>
             )}
-          </div>
-        </div>
-        {currentWs ? (
-          !collapsed && (
-            <div className="flex min-w-0 items-center gap-2 px-2" title={currentWs.name}>
-              <span className="truncate text-sm font-semibold">{currentWs.name}</span>
-              <span className="shrink-0 rounded-sm bg-tag-grey px-1.5 text-xs capitalize text-tag-grey-fg">{currentWs.role}</span>
-            </div>
-          )
-        ) : <div className={collapsed ? "flex justify-center" : ""}><Brand collapsed={collapsed} /></div>}
-        {searchButton(collapsed)}
-        <div className="flex-1 overflow-y-auto"><NavLinks collapsed={collapsed} groups={groups} />{!collapsed && activeWs && <SpacesTree slug={activeSlug} spaces={spaces.filter((s) => s.slug === activeSlug)} canCreate={activeWs.role !== "viewer"} />}</div>
-        <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} collapsed={collapsed} onShortcuts={openHelp} />
-      </aside>
-
-      {/* `relative`: PageHeader pins its breadcrumb into the top bar of this box */}
-      <div className="relative flex min-w-0 flex-1 flex-col bg-background">
-        <header className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-3 px-3">
-          <div className="md:hidden"><Brand /></div>
-          <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"><Search className="size-4" strokeWidth={1.75} /></button>
-            <div className="md:hidden"><NotificationBell count={unread} /></div>
-            <ThemeToggle />
+            <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="rounded-md p-2 text-muted-foreground hover:bg-accent lg:hidden"><Search className="size-5" strokeWidth={1.5} /></button>
+            <NotificationBell count={unread} />
+            <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} collapsed onShortcuts={openHelp} />
           </div>
         </header>
-        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-4 md:px-12 md:pb-12 md:pt-8 lg:px-24">
-          <div className="max-w-[1200px]">{children}</div>
+        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
+          <div className="mx-auto max-w-[1200px]">{children}</div>
         </main>
       </div>
 
-      <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-5 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {mobileTabs.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(href + "/");
-          return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "text-primary" : "text-muted-foreground"}`}>
-              <Icon className="size-5" strokeWidth={1.75} aria-hidden />{label}
-            </Link>
-          );
-        })}
-        <button onClick={() => setPaletteOpen(true)} className="flex flex-col items-center justify-center gap-0.5 text-[11px] text-muted-foreground"><Search className="size-5" strokeWidth={1.75} aria-hidden />Search</button>
-        <button onClick={() => setMenuOpen(true)} className="flex flex-col items-center justify-center gap-0.5 text-[11px] text-muted-foreground"><Menu className="size-5" strokeWidth={1.75} aria-hidden />Menu</button>
-      </nav>
-
-      <Drawer open={menuOpen} onOpenChange={setMenuOpen}>
-        <DrawerContent>
-          <DrawerTitle className="sr-only">Menu</DrawerTitle>
-          <DrawerDescription className="sr-only">Navigate Team Workspace</DrawerDescription>
-          <div className="space-y-4 p-4">
-            <NavLinks idPrefix="m" groups={groups} onNavigate={() => setMenuOpen(false)} />
-            <div className="border-t border-border pt-3">
-              <UserMenu name={name} email={email} avatarUrl={avatarUrl} isAdmin={isAdmin} onShortcuts={() => { setMenuOpen(false); openHelp(); }} />
-            </div>
-          </div>
-        </DrawerContent>
-      </Drawer>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-[280px] bg-sidebar p-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetDescription className="sr-only">Navigation</SheetDescription>
+          {sidebar(false, true)}
+        </SheetContent>
+      </Sheet>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} canCreate={canCreate} slug={activeSlug} onShortcuts={openHelp} />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />

@@ -12,7 +12,7 @@ export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups
     <nav className="flex flex-col gap-4" aria-label="Main">
       {groups.map((g) => (
         <div key={g.label} className="flex flex-col gap-px">
-          {!collapsed && <p className="px-2 pb-1 text-xs font-medium text-subtle-foreground">{g.label}</p>}
+          {!collapsed && g.label && <p className="px-2 pb-1 text-xs font-medium text-subtle-foreground">{g.label}</p>}
           {g.items.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || (!/^\/w\/[^/]+$/.test(href) && pathname.startsWith(href + "/"));
             return (
@@ -23,12 +23,12 @@ export function NavLinks({ onNavigate, idPrefix = "d", collapsed = false, groups
                 title={collapsed ? label : undefined}
                 aria-label={collapsed ? label : undefined}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-[var(--row-nav)] pointer-coarse:h-10 items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150 ${collapsed ? "justify-center px-0" : ""} ${
+                className={`relative flex h-9 pointer-coarse:h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 ${collapsed ? "justify-center px-0" : ""} ${
                   active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"
                 }`}
               >
                 {active && <motion.span layoutId={`nav-pill-${idPrefix}`} className="absolute inset-0 rounded-md bg-selected" transition={spring} />}
-                <Icon className="relative size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                <Icon className="relative size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
                 {!collapsed && <span className="relative">{label}</span>}
               </Link>
             );

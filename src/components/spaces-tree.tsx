@@ -12,7 +12,7 @@ function Node({ node, kids, depth, all, activeId }: { node: SpaceNode; kids: Spa
   const active = activeId === node.id;
   return (
     <li>
-      <div className={`group flex h-[var(--row-nav)] items-center rounded-md text-sm transition-colors ${active ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"}`} style={{ paddingLeft: 2 + depth * 8 }}>
+      <div className={`group flex h-9 items-center rounded-md text-sm transition-colors ${active ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"}`} style={{ paddingLeft: 2 + depth * 8 }}>
         <button aria-label={open ? "Collapse" : "Expand"} aria-expanded={open} onClick={() => setOpen(!open)} className={`grid size-5 place-items-center rounded ${kids.length ? "" : "invisible"}`}>
           <ChevronRight className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
         </button>
@@ -23,7 +23,7 @@ function Node({ node, kids, depth, all, activeId }: { node: SpaceNode; kids: Spa
         </Link>
       </div>
       {open && kids.length > 0 && (
-        <ul>{kids.map((k) => <Node key={k.id} node={k} kids={all.filter((x) => x.parentId === k.id)} depth={depth + 1} all={all} activeId={activeId} />)}</ul>
+        <ul className="ml-3.5 border-l border-border">{kids.map((k) => <Node key={k.id} node={k} kids={all.filter((x) => x.parentId === k.id)} depth={depth + 1} all={all} activeId={activeId} />)}</ul>
       )}
     </li>
   );
@@ -37,7 +37,7 @@ export function SpacesTree({ slug, spaces, canCreate }: { slug: string; spaces: 
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between px-2 pb-1">
-        <p className="text-xs font-medium text-subtle-foreground">Spaces</p>
+        <p className="section-label">My spaces</p>
         {canCreate && <Link href={`/w/${slug}/spaces/new`} aria-label="Create a space" title="Create a space" className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-selected hover:text-foreground"><Plus className="size-3.5" aria-hidden /></Link>}
       </div>
       {roots.length === 0 ? <p className="px-2.5 py-1 text-xs text-subtle-foreground">No spaces yet</p> : (

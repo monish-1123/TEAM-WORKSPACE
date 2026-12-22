@@ -1,5 +1,7 @@
 # WORKSPACE-DESIGN.md: app interface style reference (Notion workspace)
 
+> **Look:** `design-reference.webp` is now the final look. It replaces every colour, glass and type rule below. Layout and feature rules still apply where they do not conflict.
+
 Source: a signed-in Notion workspace viewed at 1440 x 900 on 2026-12-22, in light and dark mode.
 Screens studied: table view, card gallery, board view, and an open document.
 

@@ -3,14 +3,16 @@ import { formatDistanceToNow } from "date-fns";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { card } from "@/components/ui";
-import { hasRole, requireWs } from "@/lib/workspaces";
+import { canCreateTasks, hasRole, requireWs } from "@/lib/workspaces";
+import { HomeView } from "@/components/home/home-view";
+import { getHome } from "@/lib/home";
 import { getDashboard } from "@/lib/stats";
 import type { Status } from "@/lib/types";
 import { ActivityBars } from "@/components/dashboard-bits";
 import { ProgressRing } from "@/components/progress-ring";
 import { TeamTable } from "./team-table";
 
-export const metadata = { title: "Dashboard · Team Workspace" };
+export const metadata = { title: "Home · Team Workspace" };
 
 const statusMeta: [Status, string, string][] = [
   ["todo", "To do", "bg-ink-3/40"], ["in_progress", "In progress", "bg-primary"], ["blocked", "Blocked", "bg-bad"], ["done", "Done", "bg-ink-2"],
@@ -19,12 +21,12 @@ const statusMeta: [Status, string, string][] = [
 export default async function DashboardPage({ params }: PageProps<"/w/[slug]/dashboard">) {
   const { slug } = await params;
   const { user, profile, workspace, role } = await requireWs(slug);
-  const d = await getDashboard(workspace.id, user.id, hasRole(role, "admin"), profile.timezone);
+  const [d, home] = await Promise.all([
+    getDashboard(workspace.id, user.id, hasRole(role, "admin"), profile.timezone),
+    getHome(user.id, profile.timezone),
+  ]);
   if (d.error) return <EmptyState title="Couldn't load the dashboard" hint={d.error} />;
 
-  const hour = new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: profile.timezone || "UTC" });
-  const greet = Number(hour) < 12 ? "Good morning" : Number(hour) < 18 ? "Good afternoon" : "Good evening";
-  const first = (profile.full_name || "there").split(" ")[0];
   const stats: [string, number, string][] = [
     ["Open", d.cards.open, ""], ["Overdue", d.cards.overdue, d.cards.overdue ? "text-bad" : ""],
     ["Due this week", d.cards.dueWeek, ""], ["Done in 7 days", d.cards.done7, "text-primary"],
@@ -34,11 +36,9 @@ export default async function DashboardPage({ params }: PageProps<"/w/[slug]/das
   const max = Math.max(1, ...d.activity.map((x) => x.count));
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="font-mono text-xs text-ink-3">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: profile.timezone || "UTC" })}</p>
-        <h1 className="page-title mt-1">{greet}, {first}</h1>
-      </header>
+    <HomeView {...home} name={(profile.full_name || "there").split(" ")[0]} viewAll={`/w/${slug}/tasks?tab=mine`} createHref={canCreateTasks(workspace, role) ? `/w/${slug}/tasks/new` : null}>
+    <div className="space-y-8 border-t border-border pt-8">
+      <h2 className="font-display text-[28px]">Team overview</h2>
 
       <section className={`${card} flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:gap-10`}>
         <ProgressRing value={d.cards.progress} />
@@ -139,5 +139,6 @@ export default async function DashboardPage({ params }: PageProps<"/w/[slug]/das
         </section>
       </div>
     </div>
+    </HomeView>
   );
 }

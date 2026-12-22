@@ -23,8 +23,8 @@ export function useUnreadCount() {
 export function NotificationBell({ count: n }: { count: number }) {
   return (
     <Link href="/inbox" aria-label={n ? `Inbox, ${n} unread` : "Inbox"} className="relative grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
-      <Bell className="size-4" aria-hidden />
-      {n > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-medium leading-4 text-primary-foreground">{n > 9 ? "9+" : n}</span>}
+      <Bell className="size-5" strokeWidth={1.5} aria-hidden />
+      {n > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-urgent px-1 text-[10px] font-medium leading-4 text-background">{n > 9 ? "9+" : n}</span>}
     </Link>
   );
 }

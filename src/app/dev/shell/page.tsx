@@ -1,22 +1,33 @@
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { PageHeader } from "@/components/page-header";
-import { EmptyState } from "@/components/empty-state";
-import { Button } from "@/components/ui/button";
-import { NewWorkspaceForm } from "@/app/(app)/workspaces/new/new-workspace-form";
+import { HomeView } from "@/components/home/home-view";
+import type { HomeTask } from "@/components/home/home-tasks";
 
-// Renders the real signed-in shell with sample data so it can be checked without logging in. Development only.
+// Renders the real frame and home page with made-up data so they can be checked without signing in. Development only.
 export default function DevShell() {
   if (process.env.NODE_ENV === "production") notFound();
+  const task = (id: number, title: string, workspace: string, space: string | null, priority: HomeTask["priority"], due: string, urgent = false): HomeTask =>
+    ({ id: String(id), userId: "u", title, slug: "demo", workspace, space, priority, status: "todo", progress: 0, note: "", due, urgent });
+  const tasks = [
+    task(1, "Write the field notes", "Sample School", "Science", "urgent", "Today", true),
+    task(2, "Read the second section", "Sample School", "History", "high", "Today", true),
+    task(3, "Plan the next meeting", "Sample Team", "Planning", "medium", "Today"),
+    task(4, "Draft questions", "Sample School", null, "low", "Tomorrow"),
+    task(5, "Tidy the prototype", "Sample Team", "Website", "urgent", "Urgent priority", true),
+  ];
   return (
-    <AppShell name="Aditi Rao" email="aditi@example.com" avatarUrl={null} isAdmin workspaces={[
-      { slug: "home", name: "Team Workspace", icon: "", color: "#0f766e", isHome: true, role: "owner" },
-      { slug: "study-group", name: "Study Group", icon: "📚", color: "#4f46e5", isHome: false, role: "member" },
-      { slug: "hack-night", name: "Hack Night", icon: "🚀", color: "#be123c", isHome: false, role: "admin" },
-    ]}>
-      <PageHeader crumbs={[{ label: "Home workspace", href: "#" }, { label: "Tasks" }]} title="Tasks" count={12} actions={<Button size="sm">New task</Button>} />
-      <EmptyState title="No tasks yet" hint="Tasks you create or get assigned show up here." action={<Button size="sm">Create task</Button>} />
-      <div className="mx-auto mt-8 max-w-xl border-t border-border pt-8"><NewWorkspaceForm /></div>
+    <AppShell name="Sample Person" email="sample@example.com" avatarUrl={null} isAdmin
+      workspaces={[
+        { slug: "demo", name: "Sample School", icon: "", color: "#4b5d45", isHome: true, role: "owner", canCreateTasks: true },
+        { slug: "team", name: "Sample Team", icon: "", color: "#7a5f33", isHome: false, role: "member" },
+      ]}
+      spaces={[
+        { id: "a", slug: "demo", parentId: null, name: "Subjects", icon: "📁", access: "private" },
+        { id: "b", slug: "demo", parentId: "a", name: "Science", icon: "🌿", access: "open" },
+        { id: "c", slug: "demo", parentId: "a", name: "History", icon: "📖", access: "open" },
+      ]}
+      members={["Ana", "Ben", "Cam", "Dee", "Eli", "Fay"].map((n) => ({ slug: "demo", id: n, name: n, url: null }))}>
+      <HomeView date="Tuesday, Apr 23, 2024" greeting="Good morning" name="Sample" dayIndex={0} tasks={tasks} week={{ done: 3, active: 2, upcoming: 4 }} next={tasks[0]} viewAll="#" createHref="#" />
     </AppShell>
   );
 }

@@ -11,7 +11,7 @@ export function PageHeader({ crumbs, title, count, description, actions }: {
     <header className="flex flex-wrap items-end justify-between gap-4 pb-4">
       <div className="min-w-0">
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-sm text-muted-foreground md:absolute md:left-4 md:top-0 md:mb-0 md:h-[var(--topbar-height)]">
+          <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-sm text-muted-foreground">
             {crumbs.map((c, i) => (
               <span key={c.label} className="flex items-center gap-1">
                 {i > 0 && <ChevronRight className="size-3" strokeWidth={1.75} aria-hidden />}

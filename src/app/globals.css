@@ -8,20 +8,20 @@
    Light is the base; `.dark` on <html> (set by next-themes) swaps the set.
    `data-accent` on <html> swaps the brand accent. `data-density` swaps row heights. */
 :root {
-  --bg: #ffffff;
-  --sidebar: #f4f5f7;
-  --selected: #e3e6ec;
-  --pill: #e9ebef;
-  --view-tab: var(--panel);
-  --card: #ffffff;
-  --line: rgba(20, 23, 26, 0.10);
-  --line-strong: rgba(20, 23, 26, 0.18);
-  --text: #14171a;
-  --text-2: #4b5260;
-  --text-3: #575e6b; /* reference #91918e is 3.2:1 on white */
-  --action: #3144dc; /* reference #5683d1 is 3.8:1 with white */
+  --bg: #faf6f1;
+  --sidebar: #f4f1e9;
+  --selected: #e0e2d5;
+  --pill: #eae8de;
+  --view-tab: #eceade;
+  --card: #f8f7f1;
+  --line: #e3e0d6;
+  --line-strong: #cbc7b9;
+  --text: #1b1d28;
+  --text-2: #55565a;
+  --text-3: #63645f;
+  --action: #4b5d45;
   --action-text: #ffffff;
-  --link: #2837cf;
+  --link: #4b5d45;
   --on-color: #ffffff; /* text on a workspace's own colour */
   --overlay: rgba(0, 0, 0, 0.2);
 
@@ -38,9 +38,7 @@
   --dot-blue: #5c85c3;
   --dot-orange: #b38957;
   --dot-green: #71967d;
-  --dot-red: var(--accent-red);
-
-  /* board column tints */
+  --dot-red: var(--urgent);
   --column-grey: #f7f8fa;
   --column-blue: #f6f9fe;
   --column-orange: #fbf7f4;
@@ -49,14 +47,14 @@
   --font: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --sidebar-width: 270px;
-  --topbar-height: 44px;
+  --topbar-height: 84px;
   --row-nav: 30px;
   --row-table: 37px;
   --doc-width: 708px;
 
   --radius-tag: 4px;
   --radius-control: 6px;
-  --radius-card: 16px;
+  --radius-card: 6px;
   --radius-pill: 9999px;
 
   /* role names the components use */
@@ -79,13 +77,13 @@
   --surface-sunken: var(--view-tab);
   --border: var(--line);
   --border-strong: var(--line-strong);
-  --input: #ffffff;
+  --input: #faf6f1;
 
   --success: #3f6b4d;
   --success-soft: var(--tag-green);
   --warning: #855c2b;
   --warning-soft: var(--tag-orange);
-  --danger: #c2303c /* accent red, darkened for text */;
+  --danger: #7a1f35;
   --danger-soft: var(--tag-red);
   --destructive: var(--danger);
   --info: #3d659f;
@@ -105,41 +103,40 @@
   --sidebar-ring: var(--ring);
 
   /* quiet interface: a hairline and barely any shadow */
-  --lift: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(0, 0, 0, 0.22);
+  --lift: 0 0 0 1px var(--line);
+  --shadow-xs: none;
+  --shadow-sm: 0 0 0 1px var(--line);
+  --shadow-lg: 0 0 0 1px var(--line), 0 12px 32px -16px rgba(27, 29, 40, 0.2);
 
   --radius: var(--radius-control);
   --row-h: var(--row-table);
   --ui-scale: 1;
-  --panel: #f4f5f7;
-  --raised: #ffffff;
-  --glow: #dde2ea;
-  --action-pressed: #2837cf;
-  --accent-red: #e1545e;
-  /* ambient light behind the glass */
-  --aura-blue: color-mix(in srgb, var(--action) 30%, transparent);
-  --aura-red: color-mix(in srgb, var(--accent-red) 20%, transparent);
-  --aura-slate: color-mix(in srgb, var(--glow) 90%, transparent);
-  --glass: color-mix(in srgb, var(--card) 62%, transparent);
-  --sheen: rgba(255, 255, 255, 0.55);
-  --grain: 0.05;
+  --panel: #eae8de;
+  --raised: #faf6f1;
+  --glow: transparent;
+  --action-pressed: #3d4c38;
+  --accent-red: #7a1f35;
+
+  --soft-green: #eaece1;
+  --gold: #aa8956;
+  --gold-text: #7a5f33;
+  --urgent: #7a1f35;
+  --track: #dfded7;
 }
 
 .dark {
-  --bg: #14171a;
-  --sidebar: #1c2029;
-  --selected: #5c5f62;
-  --pill: var(--raised);
-  --view-tab: var(--panel);
-  --card: #22262f;
-  --line: rgba(255, 255, 255, 0.10);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --text: #ffffff;
-  --text-2: #b4bac4;
-  --text-3: #a0a7b3;
-  --link: #9aa5ff;
+  --bg: #171a13;
+  --sidebar: #1b1f17;
+  --selected: #353d2b;
+  --pill: #2b3024;
+  --view-tab: #272c21;
+  --card: #1e2219;
+  --line: #31362a;
+  --line-strong: #4a5040;
+  --text: #f2ecdd;
+  --text-2: #bdb9a9;
+  --text-3: #a5a292;
+  --link: #aabd98;
   --overlay: rgba(0, 0, 0, 0.55);
 
   --tag-grey: #605f5d;   --tag-grey-fg: #f7f6f4;
@@ -159,24 +156,28 @@
 
   --success: #93c4a2;
   --warning: #dcb37f;
-  --danger: #f0828a /* accent red, lightened for text */;
+  --danger: #e08f9f;
   --info: #9dbcf0;
 
   --lift: 0 0 0 1px var(--line);
   --shadow-xs: none;
   --shadow-sm: 0 0 0 1px var(--line);
-  --shadow-lg: 0 0 0 1px var(--line), 0 16px 40px -12px rgba(0, 0, 0, 0.6);
-  --panel: #252d35;
-  --raised: #2d313e;
-  --input: #101213;
-  --glow: #45515e;
+  --shadow-lg: 0 0 0 1px var(--line), 0 16px 40px -16px rgba(0, 0, 0, 0.5);
+  --panel: #272c21;
+  --raised: #262b20;
+  --input: #14170f;
+  --glow: transparent;
   --ring: var(--link);
-  --aura-blue: color-mix(in srgb, var(--action) 62%, transparent);
-  --aura-red: color-mix(in srgb, var(--accent-red) 26%, transparent);
-  --aura-slate: color-mix(in srgb, var(--glow) 75%, transparent);
-  --glass: color-mix(in srgb, var(--card) 55%, transparent);
-  --sheen: rgba(255, 255, 255, 0.07);
-  --grain: 0.09;
+
+  --soft-green: #282f21;
+  --action: #98ac86;
+  --action-pressed: #889c76;
+  --action-text: #171a13;
+  --gold: #aa8956;
+  --gold-text: #c9aa76;
+  --urgent: #e08f9f;
+  --accent-red: #e08f9f;
+  --track: #343a2c;
 }
 
 /* Accents. Each sets the brand roles for light, then dark. */
@@ -227,6 +228,11 @@ html[data-density="compact"] { --row-h: 2rem; }
   --color-column-blue: var(--column-blue);
   --color-column-orange: var(--column-orange);
   --color-column-green: var(--column-green);
+  --color-soft-green: var(--soft-green);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-urgent: var(--urgent);
+  --color-track: var(--track);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -285,7 +291,7 @@ html[data-density="compact"] { --row-h: 2rem; }
   --font-sans: var(--font);
   --font-heading: var(--font);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font);
+  --font-display: var(--font-newsreader), Georgia, serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius-sm: var(--radius-tag);
@@ -316,53 +322,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.page-title { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.doc-title { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.page-title { font-family: var(--font-newsreader), Georgia, serif; font-size: 36px; line-height: 42px; font-weight: 500; overflow-wrap: anywhere; }
+.doc-title { font-family: var(--font-newsreader), Georgia, serif; font-size: 44px; line-height: 50px; font-weight: 500; overflow-wrap: anywhere; }
 @media (max-width: 767px) { .doc-title { font-size: 32px; line-height: 38px; } }
 
 /* the action blue is too dim for text on a dark page */
 html:not([data-accent]) .text-primary { color: var(--link); }
 ::selection { background: var(--tag-blue); color: var(--tag-blue-fg); }
 
-/* Glass over ambient light. One fixed layer paints the light, so cards stay translucent without their own blur. */
-body { background: var(--bg); isolation: isolate; }
-body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-body::before {
-  background:
-    radial-gradient(55rem 42rem at 8% -8%, var(--aura-blue), transparent 68%),
-    radial-gradient(48rem 40rem at 102% 18%, var(--aura-slate), transparent 70%),
-    radial-gradient(60rem 44rem at 78% 112%, var(--aura-blue), transparent 68%),
-    radial-gradient(40rem 32rem at 12% 108%, var(--aura-red), transparent 70%);
-}
-/* fine grain keeps the large gradients from banding and gives the glass a surface */
-body::after {
-  opacity: var(--grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-[data-shell], [data-shell] > div { background: transparent; }
-.bg-card, .bg-surface {
-  background-color: var(--glass);
-  background-image: linear-gradient(180deg, var(--sheen), transparent 45%);
-}
-.bg-sidebar, [data-shell] > div > header {
-  background: color-mix(in srgb, var(--sidebar) 45%, transparent);
-  backdrop-filter: blur(24px) saturate(1.3);
-}
-[data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dialog-content"],
-[data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-popup"] {
-  background-color: color-mix(in srgb, var(--raised) 82%, transparent);
-  backdrop-filter: blur(20px);
-}
 [data-slot="dialog-content"] [data-slot="command"] { background: transparent; }
 /* bordered fields only, so borderless table cells stay clear */
 :is(input, textarea, select).border { background-color: var(--input); }
 :is(a, button).bg-primary:active { background-color: var(--action-pressed); }
 
-@media (prefers-reduced-transparency: reduce) {
-  body::before, body::after { display: none; }
-  .bg-card, .bg-surface { background: var(--card); }
-  .bg-sidebar, [data-shell] > div > header { background: var(--sidebar); backdrop-filter: none; }
-}
+.section-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-2); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes ring-fill { from { stroke-dashoffset: var(--ring-from); } }
+@keyframes tick { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.2); } }
+.fade { animation: fade 240ms ease-out; }
+.ring-fill { animation: ring-fill 900ms var(--ease-out); }
+.tick { animation: tick 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .fade, .ring-fill, .tick { animation: none; } }
 
 :focus-visible {
   outline: 2px solid var(--ring);
