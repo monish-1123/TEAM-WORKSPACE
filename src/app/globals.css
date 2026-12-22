@@ -8,20 +8,20 @@
    Light is the base; `.dark` on <html> (set by next-themes) swaps the set.
    `data-accent` on <html> swaps the brand accent. `data-density` swaps row heights. */
 :root {
-  --bg: #faf6f1;
-  --sidebar: #f4f1e9;
-  --selected: #e0e2d5;
-  --pill: #eae8de;
-  --view-tab: #eceade;
-  --card: #f8f7f1;
-  --line: #e3e0d6;
-  --line-strong: #cbc7b9;
-  --text: #1b1d28;
-  --text-2: #55565a;
-  --text-3: #63645f;
-  --action: #4b5d45;
-  --action-text: #ffffff;
-  --link: #4b5d45;
+  --bg: #f5f4fc;
+  --sidebar: #e9e8f8;
+  --selected: #d3e2f9;
+  --pill: #e9e8f8;
+  --view-tab: #e6e5f5;
+  --card: #fdfcff;
+  --line: #dbd9ee;
+  --line-strong: #bfbcdc;
+  --text: #1f1d3a;
+  --text-2: #4c4a68;
+  --text-3: #5c5a78;
+  --action: #8db9f0;
+  --action-text: #1f1d3a;
+  --link: #2c5590;
   --on-color: #ffffff; /* text on a workspace's own colour */
   --overlay: rgba(0, 0, 0, 0.2);
 
@@ -66,7 +66,7 @@
   --primary: var(--action);
   --primary-foreground: var(--action-text);
   --primary-soft: var(--tag-blue);
-  --ring: var(--action);
+  --ring: var(--link);
   --secondary: var(--pill);
   --secondary-foreground: var(--text);
   --muted: var(--view-tab);
@@ -77,13 +77,13 @@
   --surface-sunken: var(--view-tab);
   --border: var(--line);
   --border-strong: var(--line-strong);
-  --input: #faf6f1;
+  --input: #fdfcff;
 
   --success: #3f6b4d;
   --success-soft: var(--tag-green);
   --warning: #855c2b;
   --warning-soft: var(--tag-orange);
-  --danger: #7a1f35;
+  --danger: #9b2244;
   --danger-soft: var(--tag-red);
   --destructive: var(--danger);
   --info: #3d659f;
@@ -111,32 +111,32 @@
   --radius: var(--radius-control);
   --row-h: var(--row-table);
   --ui-scale: 1;
-  --panel: #eae8de;
-  --raised: #faf6f1;
+  --panel: #e9e8f8;
+  --raised: #fdfcff;
   --glow: transparent;
-  --action-pressed: #3d4c38;
-  --accent-red: #7a1f35;
+  --action-pressed: #76a7e6;
+  --accent-red: #9b2244;
 
-  --soft-green: #eaece1;
-  --gold: #aa8956;
-  --gold-text: #7a5f33;
-  --urgent: #7a1f35;
-  --track: #dfded7;
+  --soft-green: #e2ecfb;
+  --gold: #f5b69e;
+  --gold-text: #9a4a2b;
+  --urgent: #9b2244;
+  --track: #dddcf1;
 }
 
 .dark {
-  --bg: #171a13;
-  --sidebar: #1b1f17;
-  --selected: #353d2b;
-  --pill: #2b3024;
-  --view-tab: #272c21;
-  --card: #1e2219;
-  --line: #31362a;
-  --line-strong: #4a5040;
-  --text: #f2ecdd;
-  --text-2: #bdb9a9;
-  --text-3: #a5a292;
-  --link: #aabd98;
+  --bg: #15142a;
+  --sidebar: #1b1a33;
+  --selected: #33426b;
+  --pill: #2b2a49;
+  --view-tab: #292847;
+  --card: #201f3b;
+  --line: #34335a;
+  --line-strong: #4d4c7a;
+  --text: #e9e8f8;
+  --text-2: #bab8d6;
+  --text-3: #a3a1c2;
+  --link: #a9ccf5;
   --overlay: rgba(0, 0, 0, 0.55);
 
   --tag-grey: #605f5d;   --tag-grey-fg: #f7f6f4;
@@ -156,42 +156,42 @@
 
   --success: #93c4a2;
   --warning: #dcb37f;
-  --danger: #e08f9f;
+  --danger: #f095aa;
   --info: #9dbcf0;
 
   --lift: 0 0 0 1px var(--line);
   --shadow-xs: none;
   --shadow-sm: 0 0 0 1px var(--line);
   --shadow-lg: 0 0 0 1px var(--line), 0 16px 40px -16px rgba(0, 0, 0, 0.5);
-  --panel: #272c21;
-  --raised: #262b20;
-  --input: #14170f;
+  --panel: #292847;
+  --raised: #282747;
+  --input: #111022;
   --glow: transparent;
   --ring: var(--link);
 
-  --soft-green: #282f21;
-  --action: #98ac86;
-  --action-pressed: #889c76;
-  --action-text: #171a13;
-  --gold: #aa8956;
-  --gold-text: #c9aa76;
-  --urgent: #e08f9f;
-  --accent-red: #e08f9f;
-  --track: #343a2c;
+  --soft-green: #28325a;
+  --action: #8db9f0;
+  --action-pressed: #76a7e6;
+  --action-text: #15142a;
+  --gold: #f5b69e;
+  --gold-text: #f5b69e;
+  --urgent: #f095aa;
+  --accent-red: #f095aa;
+  --track: #37365c;
 }
 
 /* Accents. Each sets the brand roles for light, then dark. */
-html[data-accent="indigo"] { --primary: oklch(0.5 0.18 277); --primary-soft: oklch(0.95 0.03 277); --ring: oklch(0.5 0.18 277); }
+html[data-accent="indigo"] { --primary: oklch(0.5 0.18 277); --primary-foreground: #ffffff; --primary-soft: oklch(0.95 0.03 277); --ring: oklch(0.5 0.18 277); }
 html[data-accent="indigo"].dark { --primary: oklch(0.76 0.13 277); --primary-foreground: oklch(0.2 0.05 277); --primary-soft: oklch(0.28 0.06 277); --ring: oklch(0.76 0.13 277); }
-html[data-accent="blue"] { --primary: oklch(0.5 0.17 255); --primary-soft: oklch(0.95 0.03 255); --ring: oklch(0.5 0.17 255); }
+html[data-accent="blue"] { --primary: oklch(0.5 0.17 255); --primary-foreground: #ffffff; --primary-soft: oklch(0.95 0.03 255); --ring: oklch(0.5 0.17 255); }
 html[data-accent="blue"].dark { --primary: oklch(0.76 0.12 250); --primary-foreground: oklch(0.2 0.05 255); --primary-soft: oklch(0.28 0.06 255); --ring: oklch(0.76 0.12 250); }
-html[data-accent="violet"] { --primary: oklch(0.5 0.2 295); --primary-soft: oklch(0.95 0.03 295); --ring: oklch(0.5 0.2 295); }
+html[data-accent="violet"] { --primary: oklch(0.5 0.2 295); --primary-foreground: #ffffff; --primary-soft: oklch(0.95 0.03 295); --ring: oklch(0.5 0.2 295); }
 html[data-accent="violet"].dark { --primary: oklch(0.76 0.14 295); --primary-foreground: oklch(0.2 0.05 295); --primary-soft: oklch(0.28 0.07 295); --ring: oklch(0.76 0.14 295); }
-html[data-accent="rose"] { --primary: oklch(0.52 0.2 12); --primary-soft: oklch(0.96 0.03 12); --ring: oklch(0.52 0.2 12); }
+html[data-accent="rose"] { --primary: oklch(0.52 0.2 12); --primary-foreground: #ffffff; --primary-soft: oklch(0.96 0.03 12); --ring: oklch(0.52 0.2 12); }
 html[data-accent="rose"].dark { --primary: oklch(0.77 0.13 10); --primary-foreground: oklch(0.2 0.05 10); --primary-soft: oklch(0.29 0.07 10); --ring: oklch(0.77 0.13 10); }
-html[data-accent="orange"] { --primary: oklch(0.52 0.15 45); --primary-soft: oklch(0.96 0.04 60); --ring: oklch(0.52 0.15 45); }
+html[data-accent="orange"] { --primary: oklch(0.52 0.15 45); --primary-foreground: #ffffff; --primary-soft: oklch(0.96 0.04 60); --ring: oklch(0.52 0.15 45); }
 html[data-accent="orange"].dark { --primary: oklch(0.8 0.14 60); --primary-foreground: oklch(0.2 0.05 60); --primary-soft: oklch(0.29 0.06 55); --ring: oklch(0.8 0.14 60); }
-html[data-accent="graphite"] { --primary: oklch(0.3 0.01 260); --primary-soft: oklch(0.95 0.004 260); --ring: oklch(0.3 0.01 260); }
+html[data-accent="graphite"] { --primary: oklch(0.3 0.01 260); --primary-foreground: #ffffff; --primary-soft: oklch(0.95 0.004 260); --ring: oklch(0.3 0.01 260); }
 html[data-accent="graphite"].dark { --primary: oklch(0.92 0.005 260); --primary-foreground: oklch(0.2 0.005 260); --primary-soft: oklch(0.28 0.005 260); --ring: oklch(0.92 0.005 260); }
 
 html[data-density="compact"] { --row-h: 2rem; }

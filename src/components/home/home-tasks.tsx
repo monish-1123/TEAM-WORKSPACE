@@ -46,7 +46,7 @@ function Row({ t }: { t: HomeTask }) {
       </div>
       <span className={`shrink-0 text-sm ${t.urgent ? "text-urgent" : "text-muted-foreground"}`}>{t.due}</span>
       <Flag role="img" aria-label={`${t.priority} priority`} strokeWidth={1.5}
-        className={`size-4.5 shrink-0 ${t.priority === "urgent" ? "fill-urgent text-urgent" : t.priority === "high" ? "fill-gold text-gold" : "text-muted-foreground"}`} />
+        className={`size-4.5 shrink-0 ${t.priority === "urgent" ? "fill-urgent text-urgent" : t.priority === "high" ? "fill-gold-text text-gold-text" : "text-muted-foreground"}`} />
     </li>
   );
 }
