@@ -23,7 +23,7 @@ export async function createTable(_: ActionResult | null, form: FormData): Promi
     workspace_id: workspace.id, space_id: p.data.space || null, name: p.data.name, created_by: user.id,
   }).select("id").single();
   if (error) return { ok: false, error: error.message };
-  const { error: e } = await supabase.from("db_columns").insert({ table_id: data.id, name: "Name", type: "title", is_builtin: true, position: 0 });
+  const { error: e } = await supabase.from("db_columns").insert({ table_id: data.id, name: "Name", type: "title", position: 0 });
   if (e) return { ok: false, error: e.message };
   revalidatePath("/", "layout");
   redirect(`/w/${p.data.slug}/t/${data.id}`);
@@ -46,7 +46,7 @@ export async function deleteColumn(slug: string, columnId: string): Promise<Acti
   if (!slugField.safeParse(slug).success || !uuid.safeParse(columnId).success) return { ok: false, error: "Bad request" };
   await requireWs(slug);
   const supabase = await createClient();
-  const { data, error } = await supabase.from("db_columns").delete().eq("id", columnId).eq("is_builtin", false).select("id");
+  const { data, error } = await supabase.from("db_columns").delete().eq("id", columnId).eq("is_builtin", false).neq("type", "title").select("id");
   if (error) return { ok: false, error: error.message };
   if (!data?.length) return { ok: false, error: "This column cannot be deleted" };
   revalidatePath("/", "layout");

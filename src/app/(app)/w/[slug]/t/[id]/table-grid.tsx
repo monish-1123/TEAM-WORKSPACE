@@ -87,7 +87,7 @@ export function TableGrid({ slug, tableId, name, canEdit, canDelete, columns, ro
                 return (
                 <th key={c.id} className={`${i ? "min-w-[200px]" : "min-w-[280px]"} border-y border-l border-border/60 border-y-border px-2.5 font-normal`}>
                   <span className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><Icon className="size-3.5 text-subtle-foreground" aria-hidden />{c.name}</span>
-                    {canEdit && !c.is_builtin && <button aria-label={`Delete column ${c.name}`} onClick={() => run(deleteColumn(slug, c.id))} className="rounded p-0.5 hover:bg-accent hover:text-danger"><Trash2 className="size-3" aria-hidden /></button>}
+                    {canEdit && !c.is_builtin && c.type !== "title" && <button aria-label={`Delete column ${c.name}`} onClick={() => run(deleteColumn(slug, c.id))} className="rounded p-0.5 hover:bg-accent hover:text-danger"><Trash2 className="size-3" aria-hidden /></button>}
                   </span>
                 </th>
                 );
