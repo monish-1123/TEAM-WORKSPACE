@@ -9,7 +9,7 @@ import { requireWs } from "@/lib/workspaces";
 
 const slugField = z.string().regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/);
 const uuid = z.uuid();
-export const COLUMN_TYPES = ["text", "number", "select", "date", "checkbox", "url"] as const;
+const COLUMN_TYPES = ["text", "number", "select", "date", "checkbox", "url"] as const;
 
 export async function createTable(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const p = z.object({
