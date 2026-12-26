@@ -20,6 +20,7 @@ import { UserMenu } from "./user-menu";
 import { PersonalTree, WorkspaceTree, type SpaceNode } from "./spaces-tree";
 import type { RailWorkspace } from "./workspace-rail";
 import { isCurrent, mainNav, workspaceNav } from "@/lib/nav";
+import { useLive } from "@/lib/use-live";
 import { useOnline } from "@/lib/use-online";
 import { remember, useRemembered } from "@/lib/use-remembered";
 import { PERSONAL } from "@/lib/workspaces-client";
@@ -41,6 +42,7 @@ export function AppShell({ userId, name, email, avatarUrl, isAdmin, workspaces =
   const [helpOpen, setHelpOpen] = useState(false);
   const lastG = useRef(0);
   const unread = useUnreadCount();
+  useLive();
   const mainRef = useRef<HTMLElement>(null);
   // the content area scrolls on its own, so a new page has to be sent back to the top
   useEffect(() => { mainRef.current?.scrollTo(0, 0); }, [pathname]);

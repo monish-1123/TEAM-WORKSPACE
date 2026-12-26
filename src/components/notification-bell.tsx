@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { unreadCount } from "@/app/(app)/inbox/actions";
 
-/** Unread badge. Polls every 60s, when the tab regains focus and when the inbox marks something read (Realtime is a later upgrade). */
+/** Unread badge. Loads again when a notification arrives (use-live.ts) or is marked read, when the tab regains focus, and every 60s in case the live connection is down. */
 export function useUnreadCount() {
   const [n, setN] = useState(0);
   useEffect(() => {
