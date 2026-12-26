@@ -4,6 +4,7 @@ import { daysUntil, todayIn } from "@/lib/dates";
 import { appUrl, sendEmail, sendPush } from "@/lib/notify";
 import { removeOrphans } from "@/lib/page-files";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { APP_NAME, firstName } from "@/lib/names";
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -64,12 +65,12 @@ export async function GET(request: Request) {
 
     const section = (label: string, rows: AssignRow[]) => (rows.length ? `${label}:\n${rows.map((r) => `- ${r.tasks.title} (${r.tasks.workspaces.kind === "personal" ? "Personal space" : r.tasks.workspaces.name})`).join("\n")}\n\n` : "");
     const link = `${appUrl()}/dashboard`;
-    const text = `Good morning, ${(profile.full_name as string).split(" ")[0] || "there"}.\n\n${section("Overdue", overdue)}${section("Due today", dueToday)}${section("In progress", inProgress)}Plan your day: ${link}\n`;
+    const text = `Good morning, ${firstName(profile.full_name as string)}.\n\n${section("Overdue", overdue)}${section("Due today", dueToday)}${section("In progress", inProgress)}Plan your day: ${link}\n`;
     const body = `${overdue.length} overdue, ${dueToday.length} due today, ${inProgress.length} in progress`;
     let sent = 0, errors = 0;
 
     if (pref.email_enabled && profile.email) {
-      const r = await sendEmail(profile.email as string, "Your day in Team Workspace", text);
+      const r = await sendEmail(profile.email as string, `Your day in ${APP_NAME}`, text);
       if (r.ok) { summary.emails++; sent++; } else { summary.errors.push(`email: ${r.error}`); errors++; }
     }
     if (pref.push_enabled) {

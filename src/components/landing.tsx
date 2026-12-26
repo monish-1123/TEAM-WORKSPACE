@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BellRing, CalendarCheck, Check, CheckSquare, FileText, LayoutDashboard, User } from "lucide-react";
 import { GoogleButton } from "./google-button";
 import { btnPrimary, btnQuiet } from "./ui";
+import { APP_NAME } from "@/lib/names";
 
 const repo = "https://github.com/monish-1123/TEAM-WORKSPACE";
 const h2 = "text-3xl font-bold leading-tight tracking-tight sm:text-4xl";
@@ -33,7 +34,7 @@ export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
       <span className="grid size-6 place-items-center rounded-md bg-foreground text-background"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
-      Team Workspace
+      {APP_NAME}
     </Link>
   );
 }
@@ -158,7 +159,7 @@ export function Footer() {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-ink-3 sm:flex-row">
-        <span>Team Workspace · MIT licensed</span>
+        <span>{APP_NAME} · MIT licensed</span>
         <a href={repo} className="hover:text-ink">GitHub</a>
       </div>
     </footer>

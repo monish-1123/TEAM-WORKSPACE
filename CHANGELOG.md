@@ -5,7 +5,12 @@
 - New design system: OKLCH tokens, light and dark, shadcn (Base UI) components, command palette (Ctrl K), keyboard shortcuts.
 - Workspaces: Discord-style rail, create with permission switches and a template, invite links, roles (owner, admin, member, viewer), transfer ownership, delete, leave.
 - Members create tasks only when the workspace owner allows it (admins and the owner always can).
-- Personal space: your own tasks, pages, overview and My day under `/w/me`, seen by nobody else and kept apart from every team. Home (`/dashboard`) and Upcoming still list both, with the name of the place. Home shows overdue and due-today tasks first, or what is next when nothing is due. Anything made outside a team, such as from Home or the inbox, is personal, and the New menu says where each thing goes.
+- The app is called Teamspace, with its own icons.
+- Tasks can sit in a space (and are then seen by those who can see the space, and by the people on them), repeat daily, on weekdays, weekly or monthly, and be shown as a list, a board or a calendar.
+- Type @ in a task comment to mention someone; it shows under Mentions in their inbox.
+- Page history: the last 30 versions, each can be brought back. A page someone else saved in the meantime is no longer overwritten.
+- Tasks, comments, checklists, pages and the bell update by themselves.
+- Personal space: your own tasks, pages, tables and My day, seen by nobody else and kept apart from every team. Home (`/dashboard`) and My tasks (`/my-tasks`, before: Upcoming) list both, with the name of the place. Home shows overdue and due-today tasks first, or what is next when nothing is due. Anything made outside a team, such as from Home or the inbox, is personal, and the New menu says where each thing goes.
 - A team's members show in a list beside its pages, by role, with a green dot for who has the app open. It replaces the Members page.
 - Removed: Team overview, Conflict radar, and the check-ins on a member's profile.
 - Spaces: nested sub-spaces, Open / Closed / Private / Admins only access, space members. In the sidebar each workspace unfolds to show its spaces, with a + to add spaces and sub-spaces.
@@ -17,6 +22,6 @@
 - The daily digest names the workspace of each task, links to Home, is tried again when sending fails, and leaves out workspaces a person has left.
 - Old URLs (`/tasks`, `/pages`, `/members`) redirect into the home workspace.
 - Flatter layout: sans headings, plain lists instead of boxed cards, simpler landing page.
-- Database: migrations `0005_workspaces.sql` (run after 0001 to 0004), `0006_page_files.sql` (storage for files attached to pages) and `0007_online.sql` (the online dot).
+- Database: migrations `0005_workspaces.sql` (run after 0001 to 0004), `0006_page_files.sql` (storage for files attached to pages), `0007_online.sql` (the online dot) and `0008_teamspace.sql` (spaces for tasks, repeating, mentions, live updates).
 
-Not in v2.0: images and drag-to-move blocks in pages, table board/calendar views, formulas and relations, page versions and backlinks, accent and density settings, drag-to-move for spaces.
+Not in v2.0: images and drag-to-move blocks in pages, table board/calendar views, formulas and relations, page backlinks, accent and density settings, drag-to-move for spaces.

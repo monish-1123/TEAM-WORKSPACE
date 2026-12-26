@@ -102,7 +102,7 @@ export function AppShell({ userId, name, email, avatarUrl, isAdmin, workspaces =
   const sidebar = (mini: boolean, mobile = false) => (
     <div className="flex h-full flex-col gap-px p-2" onClick={mobile ? (e) => { if ((e.target as HTMLElement).closest("a")) setMenuOpen(false); } : undefined}>
       <div className={`mb-1 flex items-center gap-1 ${mini ? "flex-col" : ""} ${mobile ? "pr-9" : ""}`}>
-        <Link href="/dashboard" aria-label={`${wsName} – Team Workspace home`} title={wsName} className={`flex h-8 min-w-0 items-center gap-2 rounded-md text-sm font-medium hover:bg-selected ${mini ? "w-8 justify-center" : "flex-1 px-2"}`}>
+        <Link href="/dashboard" aria-label={`${wsName}, go to Home`} title={wsName} className={`flex h-8 min-w-0 items-center gap-2 rounded-md text-sm font-medium hover:bg-selected ${mini ? "w-8 justify-center" : "flex-1 px-2"}`}>
           <WorkspaceIcon name={wsName} icon={currentWs?.icon} color={currentWs?.color ?? "var(--primary)"} size={20} />
           {!mini && <span className="truncate">{wsName}</span>}
         </Link>

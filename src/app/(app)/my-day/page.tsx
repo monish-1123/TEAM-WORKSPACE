@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyWorkspaces, PERSONAL } from "@/lib/workspaces";
 import type { DailyCheckin, Status } from "@/lib/types";
 import { CheckinForm } from "./checkin-form";
+import { firstName } from "@/lib/names";
 
 export const metadata = { title: "My day" };
 
@@ -61,7 +62,7 @@ export default async function MyDayPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="page-title">{greeting(tz)}, {profile.full_name.split(" ")[0] || "there"}</h1>
+        <h1 className="page-title">{greeting(tz)}, {firstName(profile.full_name)}</h1>
         <p className="font-mono text-xs text-ink-3">{new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "full" }).format(new Date())}</p>
       </header>
 

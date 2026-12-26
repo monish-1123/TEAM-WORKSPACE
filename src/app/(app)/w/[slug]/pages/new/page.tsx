@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { createPage } from "../actions";
+import { APP_NAME } from "@/lib/names";
 
 export default function NewPagePage() {
   const { state, form } = useFormAction(createPage, true);
@@ -12,7 +13,7 @@ export default function NewPagePage() {
   const space = useSearchParams().get("space") ?? "";
   return (
     <div className="max-w-md space-y-6">
-      <title>New page · Team Workspace</title>
+      <title>{`New page · ${APP_NAME}`}</title>
       <h1 className="page-title">New page</h1>
       <form {...form} className="space-y-4">
         <input type="hidden" name="slug" value={slug} />

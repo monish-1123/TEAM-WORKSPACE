@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { cn } from "@/lib/utils";
+import { APP_NAME } from "@/lib/names";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Team Workspace", template: "%s · Team Workspace" },
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Tasks, pages and tables for college societies. Free and open source.",
-  openGraph: { title: "Team Workspace", description: "Tasks, pages and tables for college societies.", type: "website" },
+  openGraph: { title: APP_NAME, description: "Tasks, pages and tables for college societies.", type: "website" },
   manifest: "/manifest.webmanifest",
 };
 

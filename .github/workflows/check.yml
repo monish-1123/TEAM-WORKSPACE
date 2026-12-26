@@ -1,0 +1,23 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx eslint src scripts --max-warnings 0
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run check
+      - run: node scripts/check-contrast.mjs

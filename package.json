@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check": "node --test \"src/lib/*.check.mjs\""
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -1,4 +1,4 @@
-# Team Workspace
+# Teamspace
 
 A free, open-source workspace for a college computer society. Members sign in with Google, get tasks from admins, update their progress, plan their day, share private notes, and everyone sees how the team is doing.
 
@@ -6,12 +6,13 @@ A free, open-source workspace for a college computer society. Members sign in wi
 
 ## Features
 
-- **Tasks**: admins create and assign tasks. Each assignee has their own progress, status and note. A task's overall progress is the average.
-- **Task links**: Google Meet, Docs, Sheets, Slides, Drive, GitHub or any https link, with an icon per kind.
-- **My day**: overdue, due today and in-progress tasks, quick progress updates, and a daily check-in (plan, done, blockers, focus minutes, mood).
-- **Pages**: Markdown notes, private by default. Share with people (view or edit) or the whole team. Admins can see all pages.
-- **Dashboard**: team progress, status breakdown, 14-day activity, per-member stats and a recent activity feed.
-- **Members and admin**: directory with club position and join date; admins manage roles.
+- **Personal space**: your own tasks, pages, tables and daily check-in. Nobody else can open it.
+- **Team workspaces**: spaces with open, closed, private or admins-only access, roles, invite links, and a members list that shows who is online.
+- **Tasks**: several people can share one, each with their own progress. List, board and calendar, repeating tasks, checklists, links, comments and @mentions.
+- **Pages**: a visual editor with tables, colours, charts and attached Word, Excel and PDF files. Private until you share. Older versions can be brought back.
+- **Tables**: typed columns, sort, filter, board and chart views, CSV export.
+- **Home and My tasks**: what is due today from everywhere, or what is next.
+- **Reminders**: a daily summary by email or push.
 
 ## Tech stack
 
@@ -22,7 +23,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
 1. Clone the repo and run `npm install`.
 2. Create a Supabase project and enable the **Google** provider under Authentication.
 3. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
-4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order (0001 to 0005; 0005 adds workspaces, spaces and tables). Then run `supabase/tests/0004_check.sql` to verify.
+4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order (0001 to 0008). Then run the files in `supabase/tests/` to verify; `0008_access.sql` checks that people cannot see what is not theirs.
 5. Run `npm run dev` and sign in once at http://localhost:3000.
 6. Make yourself admin in the SQL Editor:
 

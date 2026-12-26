@@ -1,6 +1,7 @@
 // run: node src/lib/rules.check.mjs
 import assert from "node:assert/strict";
 import { addMonths, monthDays } from "./dates.ts";
+import { firstName } from "./names.ts";
 import { progressFor, statusFor } from "./progress.ts";
 import { arrangeRows } from "./table-rows.ts";
 import { columnOf } from "./task-column.ts";
@@ -46,4 +47,6 @@ for (let m = "2023-11"; m < "2029-01"; m = addMonths(m, 1)) {
 }
 assert.equal(addMonths("2026-12", 1), "2027-01");
 assert.equal(addMonths("2026-01", -1), "2025-12");
+
+assert.deepEqual(["K MEERA 21ABC1234", "Asha Rao", "R. K. Narayan", "DJ", "V", "", null, "தமிழ் செல்வன்", "ann-marie lee", "21ABC1 RAVI"].map(firstName), ["Meera", "Asha", "Narayan", "DJ", "V", "there", "there", "தமிழ்", "ann-marie", "Ravi"]);
 console.log("rules ok");

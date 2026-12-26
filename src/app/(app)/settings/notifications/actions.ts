@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { appUrl, sendEmail, sendPush } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
+import { APP_NAME } from "@/lib/names";
 
 const prefsSchema = z.object({
   email_enabled: z.boolean(),
@@ -50,7 +51,7 @@ export async function sendTest(kind: "email" | "push"): Promise<ActionResult> {
   const { user, profile } = await requireUser();
   if (kind === "email") {
     if (!profile.email) return { ok: false, error: "No email on your profile" };
-    const r = await sendEmail(profile.email, "Test from Team Workspace", `This is a test reminder.\n\n${appUrl()}/dashboard\n`);
+    const r = await sendEmail(profile.email, `Test from ${APP_NAME}`, `This is a test reminder.\n\n${appUrl()}/dashboard\n`);
     return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Email failed" };
   }
   const supabase = await createClient();
@@ -58,7 +59,7 @@ export async function sendTest(kind: "email" | "push"): Promise<ActionResult> {
   if (!data?.length) return { ok: false, error: "Enable push on this device first" };
   let sent = 0, lastError = "";
   for (const s of data) {
-    const r = await sendPush(s, { title: "Team Workspace", body: "Test notification", url: "/dashboard" });
+    const r = await sendPush(s, { title: APP_NAME, body: "Test notification", url: "/dashboard" });
     if (r.ok) sent++;
     else if (r.gone) await supabase.from("push_subscriptions").delete().eq("id", s.id);
     else lastError = r.error ?? "Push failed";

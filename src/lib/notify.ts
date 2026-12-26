@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import * as webpush from "web-push";
+import { APP_NAME } from "@/lib/names";
 
 export type PushSub = { endpoint: string; p256dh: string; auth: string };
 
@@ -21,7 +22,7 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   if (!SMTP_USER || !SMTP_PASS) return { ok: false, error: "Email is not configured on the server" };
   try {
     const transport = nodemailer.createTransport({ service: "gmail", auth: { user: SMTP_USER, pass: SMTP_PASS } });
-    await transport.sendMail({ from: `Team Workspace <${SMTP_USER}>`, to, subject, text });
+    await transport.sendMail({ from: `${APP_NAME} <${SMTP_USER}>`, to, subject, text });
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Email failed" };
