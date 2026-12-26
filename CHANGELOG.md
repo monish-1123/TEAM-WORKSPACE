@@ -19,6 +19,7 @@
 - Tasks: checklist and comments on the task page, and an Archived tab.
 - Forms keep what you typed when saving fails, and dropdowns keep the value you picked.
 - Inbox with unread bell, getting-started checklist, Open Graph image, page title template.
+- Reminders are sent on time by a schedule on Vercel (`vercel.json`), not hours late by GitHub.
 - The daily digest names the workspace of each task, links to Home, is tried again when sending fails, and leaves out workspaces a person has left.
 - Old URLs (`/tasks`, `/pages`, `/members`) redirect into the home workspace.
 - Flatter layout: sans headings, plain lists instead of boxed cards, simpler landing page.

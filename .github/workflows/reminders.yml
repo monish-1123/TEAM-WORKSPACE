@@ -1,3 +1,5 @@
+# A backup. GitHub starts this only every few hours; the schedule in vercel.json is the one that runs on time.
+# Both may run: the job marks a person as sent before it sends, so nobody gets two.
 name: reminders
 
 on:
