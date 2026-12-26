@@ -12,7 +12,8 @@ export function MentionBox({ people, onPick, className = "", ...props }: { peopl
   const [closed, setClosed] = useState(-1); // the @ where Escape was pressed
   const found = at && at.from !== closed ? people.filter((p) => p.name.toLowerCase().includes(at.query)).slice(0, 6) : [];
   const look = () => {
-    const t = box.current!;
+    const t = box.current;
+    if (!t) return; // the page was just left
     const now = t.selectionStart === t.selectionEnd ? typing(t.value, t.selectionStart) : null;
     if (now?.from !== at?.from || now?.query !== at?.query) { setAt(now); setActive(0); }
     if (now?.from !== closed) setClosed(-1);
