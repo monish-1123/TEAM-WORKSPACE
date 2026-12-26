@@ -8,6 +8,7 @@ import { todayIn } from "@/lib/dates";
 import { detectKind } from "@/lib/links";
 import { REPEATS, type Repeat } from "@/lib/repeat";
 import { createClient } from "@/lib/supabase/server";
+import { assigneeChanges } from "@/lib/task-list";
 import type { ActionResult } from "@/lib/types";
 import { canCreateTasks, hasRole, requireWs } from "@/lib/workspaces";
 
@@ -66,6 +67,7 @@ export async function createTask(_: ActionResult | null, form: FormData): Promis
   redirect(`/w/${workspace.slug}/tasks/${data.id}`);
 }
 
+/** `version` is the task's updated_at when the form was opened, `had` the people on it then. A task someone else changed since is only replaced with `force`. */
 export async function updateTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const slug = slugField.safeParse(form.get("slug"));
   if (!slug.success) return { ok: false, error: "Bad workspace" };
@@ -74,25 +76,28 @@ export async function updateTask(_: ActionResult | null, form: FormData): Promis
   if (!id.success) return { ok: false, error: "Bad task id" };
   const p = parseTask(form, profile.timezone);
   if (p.error !== undefined) return { ok: false, error: p.error };
+  const opened = z.object({ version: z.string().min(1).max(40), had: z.array(z.uuid()) }).safeParse({ version: form.get("version"), had: form.getAll("had") });
+  if (!opened.success) return { ok: false, error: "Reload the page and try again" };
 
   const supabase = await createClient();
-  const { data: upd, error } = await supabase.from("tasks").update(p.task).eq("id", id.data).select("id");
+  const change = supabase.from("tasks").update(p.task).eq("id", id.data);
+  const { data: upd, error } = await (form.has("force") ? change : change.eq("updated_at", opened.data.version)).select("updated_at");
   if (error) return { ok: false, error: error.message };
-  if (!upd?.length) return { ok: false, error: "Only the creator or an admin can edit this task" };
+  if (!upd.length) {
+    const { data: now } = await supabase.from("tasks").select("updated_at").eq("id", id.data).maybeSingle();
+    if (now && !form.has("force") && now.updated_at !== opened.data.version) return { ok: false, conflict: true, error: "Not saved: someone else changed this task while you were editing it." };
+    return { ok: false, error: "Only the creator or an admin can edit this task" };
+  }
+  const version = upd[0].updated_at as string; // the task itself is saved now, so another try starts from here
 
-  // diff assignees so unchanged rows keep their progress
-  const { data: existing } = await supabase.from("task_assignees").select("user_id").eq("task_id", id.data);
-  const have = new Set((existing ?? []).map((r) => r.user_id as string));
-  const want = new Set(p.assignees);
-  const add = p.assignees.filter((u) => !have.has(u));
-  const drop = [...have].filter((u) => !want.has(u));
+  const { add, drop } = assigneeChanges(opened.data.had, p.assignees);
   if (add.length) {
-    const { error: e } = await supabase.from("task_assignees").insert(add.map((user_id) => ({ task_id: id.data, user_id })));
-    if (e) return { ok: false, error: e.message };
+    const { error: e } = await supabase.from("task_assignees").upsert(add.map((user_id) => ({ task_id: id.data, user_id })), { onConflict: "task_id,user_id", ignoreDuplicates: true });
+    if (e) return { ok: false, error: e.message, version };
   }
   if (drop.length) {
     const { error: e } = await supabase.from("task_assignees").delete().eq("task_id", id.data).in("user_id", drop);
-    if (e) return { ok: false, error: e.message };
+    if (e) return { ok: false, error: e.message, version };
   }
   revalidatePath("/", "layout");
   redirect(`/w/${slug.data}/tasks/${id.data}`, RedirectType.replace); // so Back does not reopen the old form

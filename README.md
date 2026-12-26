@@ -21,9 +21,9 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
 ## Local setup
 
 1. Clone the repo and run `npm install`.
-2. Create a Supabase project and enable the **Google** provider under Authentication.
+2. Create a Supabase project and enable the **Google** provider under Authentication. Turn the **Email** provider off: the app does not use it, and with it on anyone can make accounts under any name.
 3. Copy `.env.example` to `.env.local` and fill in your project URL and publishable key.
-4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order (0001 to 0008). Then run the files in `supabase/tests/` to verify; `0008_access.sql` checks that people cannot see what is not theirs.
+4. In the Supabase **SQL Editor**, run every file in `supabase/migrations/` in order (0001 to 0010). Then run the files in `supabase/tests/` to verify; `0008_access.sql`, `0009_private.sql` and `0010_fair_share.sql` check that people cannot see what is not theirs or use up what everyone shares.
 5. Run `npm run dev` and sign in once at http://localhost:3000.
 6. Make yourself admin in the SQL Editor:
 
@@ -31,7 +31,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgre
    update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
 
-New sign-ups are always members.
+Anyone can sign up. A new person gets a personal space that only they can open, and joins a team only with an invite link.
 
 ## Deploy
 

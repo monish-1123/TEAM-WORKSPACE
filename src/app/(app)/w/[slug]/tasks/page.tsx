@@ -4,14 +4,13 @@ import { CalendarDays, Columns3, List, Plus } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { TaskBoard, type BoardTask } from "@/components/task-board";
 import { TaskCalendar } from "@/components/task-calendar";
-import { TaskRows, type Face } from "@/components/task-rows";
-import { btnPrimary } from "@/components/ui";
+import { TaskRows } from "@/components/task-rows";
+import { btnPrimary, btnQuiet } from "@/components/ui";
 import { ViewTabLink } from "@/components/view-tabs";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
-import { daysUntil, dueTone, isOverdue, todayIn } from "@/lib/dates";
+import { daysUntil, dueTone, monthDays, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { finished, openFirst } from "@/lib/task-column";
-import type { Profile, Status, TaskOverview } from "@/lib/types";
+import { currentTasks, facesOf, LISTED, soonestFirst, type ListedTask } from "@/lib/task-list";
 
 export const metadata = { title: "Tasks" };
 
@@ -22,6 +21,8 @@ const tabs = [
   { key: "done", label: "Done" },
   { key: "archived", label: "Archived" },
 ];
+
+const PART = 100; // tasks on one page of Done or Archived
 
 const views = [["list", "List", List], ["board", "Board", Columns3], ["calendar", "Calendar", CalendarDays]] as const;
 
@@ -41,29 +42,27 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
     return `/w/${slug}/tasks${p.size ? `?${p}` : ""}`;
   };
   const supabase = await createClient();
-  const [t, a, p, s] = await Promise.all([
-    supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", tab === "archived").order("due_date", { ascending: true, nullsFirst: false }),
-    supabase.from("task_assignees").select("task_id, user_id, status, progress, note, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id).order("user_id"),
-    supabase.from("profiles").select("id, full_name, avatar_url"),
-    supabase.from("spaces").select("id, name, color").eq("workspace_id", workspace.id),
-  ]);
+  const paged = view !== "calendar" && (tab === "done" || tab === "archived");
+  const part = paged ? Math.max(1, Math.trunc(Number(sp.page)) || 1) : 1;
+  let query = supabase.from("task_overview").select(LISTED).eq("workspace_id", workspace.id).eq("archived", tab === "archived").order("user_id", { referencedTable: "task_assignees" });
+  if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, "\\$&")}%`);
+  if (tab === "done") query = query.eq("finished", true);
+  if (tab === "overdue") query = query.eq("finished", false).lt("due_date", today);
+  if (view === "calendar") {
+    const days = monthDays(month);
+    query = query.or(`and(due_date.gte.${days[0]},due_date.lte.${days.at(-1)}),and(due_date.is.null,finished.is.false)`);
+  } else if (!paged && !q) query = query.or(currentTasks());
+  query = paged
+    ? query.order("worked_at", { ascending: false, nullsFirst: false }).order("id").range((part - 1) * PART, part * PART) // one more than fits, to know if there are older ones
+    : query.order("created_at", { ascending: false });
+  const [t, s] = await Promise.all([query, supabase.from("spaces").select("id, name, color").eq("workspace_id", workspace.id)]);
   if (t.error) return <EmptyState title="Couldn't load tasks" hint={t.error.message} />;
 
   const personal = workspace.kind === "personal"; // every task in there is your own, so who it is for says nothing
-  const people = new Map(((p.data ?? []) as Pick<Profile, "id" | "full_name" | "avatar_url">[]).map((x) => [x.id, x]));
   const spaces = new Map((s.data ?? []).map((x) => [x.id as string, { name: x.name as string, color: x.color as string }]));
-  const faces = new Map<string, Face[]>();
-  if (!personal) for (const r of a.data ?? []) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: r.user_id, name: people.get(r.user_id)?.full_name ?? "?", url: people.get(r.user_id)?.avatar_url ?? null, progress: r.progress }]);
-  const parts = new Map<string, { user_id: string; status: Status; progress: number; note: string }[]>();
-  for (const r of a.data ?? []) parts.set(r.task_id, [...(parts.get(r.task_id) ?? []), r]);
-
-  const tasks = (t.data as TaskOverview[]).filter((x) => {
-    if (q && !x.title.toLowerCase().includes(q)) return false;
-    if (tab === "mine") return faces.get(x.id)?.some((f) => f.id === user.id);
-    if (tab === "overdue") return !finished(x) && isOverdue(x.due_date, tz);
-    if (tab === "done") return finished(x);
-    return true;
-  }).sort(openFirst);
+  const found = t.data as unknown as ListedTask[];
+  const tasks = paged ? found.slice(0, PART) : found.filter((x) => tab !== "mine" || x.task_assignees.some((r) => r.user_id === user.id)).sort(soonestFirst);
+  const faces = personal ? undefined : facesOf(tasks);
 
   return (
     <div className="space-y-6">
@@ -90,15 +89,15 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
       </div>
 
       {view === "calendar" ? (
-        <TaskCalendar month={month} today={today} link={(m) => link({ month: m })} tasks={tasks.map((x) => ({ id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, due: x.due_date, done: finished(x) }))} />
+        <TaskCalendar month={month} today={today} link={(m) => link({ month: m })} tasks={tasks.map((x) => ({ id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, due: x.due_date, done: x.finished }))} />
       ) : tasks.length === 0 ? (
         <EmptyState title="No tasks here" hint={tab === "all" && !q ? (canCreateTasks(workspace, role) ? "Create the first one." : "Admins can create one.") : "Nothing matches this filter."} />
       ) : view === "board" ? (
         <TaskBoard me={user.id} tasks={tasks.map((x): BoardTask => {
-          const all = parts.get(x.id) ?? [], own = all.find((r) => r.user_id === user.id);
+          const all = x.task_assignees, own = all.find((r) => r.user_id === user.id);
           return {
-            id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, priority: x.priority, due: x.due_date && format(new Date(x.due_date + "T00:00:00"), "d MMM"), tone: x.due_date && !finished(x) ? dueTone(daysUntil(x.due_date, tz)) : "neutral",
-            place: x.space_id ? spaces.get(x.space_id) : undefined, mine: own ?? null, others: all.filter((r) => r !== own).map((r) => r.status), faces: faces.get(x.id) ?? [],
+            id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, priority: x.priority, due: x.due_date && format(new Date(x.due_date + "T00:00:00"), "d MMM"), tone: x.due_date && !x.finished ? dueTone(daysUntil(x.due_date, tz)) : "neutral",
+            place: x.space_id ? spaces.get(x.space_id) : undefined, mine: own ?? null, others: all.filter((r) => r !== own).map((r) => r.status), faces: faces?.get(x.id) ?? [],
           };
         })} />
       ) : (
@@ -107,6 +106,13 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
           {canCreateTasks(workspace, role) && <li><Link href={`/w/${slug}/tasks/new`} className="flex h-[var(--row-h)] items-center gap-1.5 px-2.5 text-sm text-subtle-foreground hover:bg-sunken"><Plus className="size-4" aria-hidden /> New</Link></li>}
         </ul>
       )}
+      {(part > 1 || found.length > PART) && paged && (
+        <nav className="flex gap-2" aria-label="More tasks">
+          {part > 1 && <Link href={link({ page: String(part - 1) })} className={btnQuiet}>Newer</Link>}
+          {found.length > PART && <Link href={link({ page: String(part + 1) })} className={btnQuiet}>Older</Link>}
+        </nav>
+      )}
+      {!paged && found.length === 1000 && <p className="text-sm text-ink-2">Only the newest 1,000 tasks are shown. Archive what is no longer needed, or search for a task.</p>}
     </div>
   );
 }

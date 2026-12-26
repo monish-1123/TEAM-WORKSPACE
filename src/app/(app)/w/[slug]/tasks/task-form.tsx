@@ -5,6 +5,7 @@ import { FieldTick } from "@/components/field-tick";
 import { flyToSidebar } from "@/components/fly";
 import { StickyBar } from "@/components/sticky-bar";
 import { SubmitButton } from "@/components/submit-button";
+import { btnQuiet } from "@/components/ui";
 import { REPEATS } from "@/lib/repeat";
 import type { ActionResult, Task } from "@/lib/types";
 import { useFormAction } from "@/lib/use-form-action";
@@ -18,13 +19,17 @@ export function TaskForm({ action, slug, task, people, assigned = [], onlyMe, sp
   action: Action; slug: string; task?: Task; people: Person[]; assigned?: string[]; onlyMe?: string; // your id, in your personal space
   spaces?: { id: string; name: string }[]; space?: string; // the ones to pick from, and the one picked at the start
 }) {
-  const { state, form } = useFormAction(action, !task);
+  const { state, pending, form } = useFormAction(action, !task);
+  const failed = state?.ok === false ? state : null;
   const picked = task?.space_id ?? space ?? "";
   return (
     <form action={form.action} className="max-w-2xl space-y-5"
       onSubmit={(e) => { if (!task) { const f = e.currentTarget; flyToSidebar(f.querySelector("button[type=submit]") ?? f, String(new FormData(f).get("title") ?? ""), [`/w/${slug}/tasks`, `/w/${slug}`]); } form.onSubmit(e); }}>
       <input type="hidden" name="slug" value={slug} />
+      {task && failed?.conflict && <button type="submit" disabled hidden />}{/* the first button is the one Enter presses, and Enter must not replace someone's work */}
       {task && <input type="hidden" name="id" value={task.id} />}
+      {task && <input type="hidden" name="version" value={failed?.version ?? task.updated_at} />}
+      {task && assigned.map((id) => <input key={id} type="hidden" name="had" value={id} />)}
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">Title</span>
         <div className="relative"><input name="title" defaultValue={task?.title} required maxLength={200} className={`${field} h-8 pr-9`} /><FieldTick /></div>
@@ -81,8 +86,13 @@ export function TaskForm({ action, slug, task, people, assigned = [], onlyMe, sp
         </label>
       )}
       <StickyBar>
-        <SubmitButton>{task ? "Save changes" : "Create task"}</SubmitButton>
-        <FormMessage state={state?.ok ? null : state} />
+        {task && failed?.conflict ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <p><span className="font-medium">Someone else changed this task while you were editing it.</span> <span className="text-ink-2">Your changes are still here, but they are not saved.</span></p>
+            <a href={`/w/${slug}/tasks/${task.id}`} target="_blank" className={btnQuiet}>Look at theirs in a new tab</a>
+            <button type="submit" name="force" value="1" disabled={pending} className={btnQuiet}>Save mine over theirs</button>
+          </div>
+        ) : <><SubmitButton>{task ? "Save changes" : "Create task"}</SubmitButton><FormMessage state={failed} /></>}
       </StickyBar>
     </form>
   );

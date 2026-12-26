@@ -6,6 +6,7 @@ import { firstName } from "./names.ts";
 import { progressFor, statusFor } from "./progress.ts";
 import { arrangeRows } from "./table-rows.ts";
 import { columnOf } from "./task-column.ts";
+import { assigneeChanges, currentTasks, facesOf, soonestFirst } from "./task-list.ts";
 import { workOrder } from "./work-order.ts";
 
 // colours: a picked one is kept, an unpicked one comes from the name, and white text is readable on each
@@ -45,6 +46,16 @@ assert.deepEqual(sorted, ["late", "todayUrgent", "today", "tomorrow", "highNextW
 
 // the board: one blocked person blocks a task, and it is done only when everyone is
 assert.deepEqual([[], ["todo", "todo"], ["todo", "done"], ["done", "blocked"], ["in_progress"], ["done", "done"]].map(columnOf), ["todo", "todo", "in_progress", "blocked", "in_progress", "done"]);
+
+// lists: open before finished, then the soonest, and no date last
+const listed = [["done", true, "2026-01-01"], ["later", false, "2026-03-01"], ["no date", false, null], ["soon", false, "2026-02-01"]].map(([id, finished, due_date]) => ({ id, finished, due_date }));
+assert.deepEqual([...listed].sort(soonestFirst).map((t) => t.id), ["soon", "later", "no date", "done"]);
+assert.match(currentTasks(), /^finished\.is\.false,worked_at\.gte\.\d{4}-\d\d-\d\d$/);
+assert.deepEqual(facesOf([{ id: "t", task_assignees: [{ user_id: "u", progress: 40, profiles: null }] }]).get("t"), [{ id: "u", name: "?", url: null, progress: 40 }]); // someone who left
+
+// editing a task: Ben was added by a teammate after the form was opened, so he is in neither list and stays
+assert.deepEqual(assigneeChanges(["ann", "cat"], ["ann", "dev"]), { add: ["dev"], drop: ["cat"] });
+assert.deepEqual(assigneeChanges(["ann"], ["ann"]), { add: [], drop: [] });
 
 // the calendar: whole weeks from Monday, every day of the month once
 for (let m = "2023-11"; m < "2029-01"; m = addMonths(m, 1)) {

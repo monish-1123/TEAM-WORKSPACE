@@ -3,7 +3,6 @@ import { format } from "date-fns";
 import { Repeat } from "lucide-react";
 import { daysUntil, dueTone } from "@/lib/dates";
 import { REPEATS } from "@/lib/repeat";
-import { finished } from "@/lib/task-column";
 import type { TaskOverview } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { LabelChip } from "./label-chip";
@@ -16,7 +15,7 @@ export type Face = { id: string; name: string; url: string | null; progress: num
 /** Tasks as rows of a list; `faces` are the people on each task, `spaces` the names and colours of their spaces. */
 export function TaskRows({ slug, tasks, tz, faces, spaces }: { slug: string; tasks: TaskOverview[]; tz: string; faces?: Map<string, Face[]>; spaces?: Map<string, { name: string; color: string }> }) {
   return tasks.map((x) => {
-    const days = x.due_date && !finished(x) ? daysUntil(x.due_date, tz) : null;
+    const days = x.due_date && !x.finished ? daysUntil(x.due_date, tz) : null;
     const space = x.space_id && spaces?.get(x.space_id);
     return (
       <li key={x.id}>

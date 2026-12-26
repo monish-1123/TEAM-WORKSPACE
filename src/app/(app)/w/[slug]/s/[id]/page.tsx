@@ -4,11 +4,11 @@ import { formatDistanceToNow } from "date-fns";
 import { CheckSquare, FileText, Lock, Plus, Settings, ShieldCheck, Table2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { TaskRows, type Face } from "@/components/task-rows";
+import { TaskRows } from "@/components/task-rows";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { createClient } from "@/lib/supabase/server";
-import { openFirst } from "@/lib/task-column";
-import type { Space, TaskOverview } from "@/lib/types";
+import { currentTasks, facesOf, LISTED, soonestFirst, type ListedTask } from "@/lib/task-list";
+import type { Space } from "@/lib/types";
 import { canCreateSpaces, canCreateTasks, requireWs } from "@/lib/workspaces";
 
 export const metadata = { title: "Space" };
@@ -20,26 +20,22 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   // all queries only need the id, so they run together; RLS hides what you cannot see
-  const [spaceRes, kids, pages, tables, mem, role, work, who] = await Promise.all([
+  const [spaceRes, kids, pages, tables, mem, role, work] = await Promise.all([
     supabase.from("spaces").select("*").eq("id", id).maybeSingle(),
     supabase.from("spaces").select("id, name, icon, color, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
     supabase.from("pages").select("id, title, icon, updated_at").eq("space_id", id).is("parent_page_id", null).is("deleted_at", null).order("updated_at", { ascending: false }),
     supabase.from("db_tables").select("id, name, icon, updated_at").eq("space_id", id).is("deleted_at", null).order("created_at"),
     supabase.from("space_members").select("user_id, role").eq("space_id", id),
     supabase.rpc("space_role", { sp: id }),
-    supabase.from("task_overview").select("*").eq("space_id", id).eq("archived", false).order("due_date", { ascending: true, nullsFirst: false }),
-    supabase.from("task_assignees").select("task_id, progress, profiles(id, full_name, avatar_url), tasks!inner(space_id)").eq("tasks.space_id", id).order("user_id"),
+    supabase.from("task_overview").select(LISTED).eq("space_id", id).eq("archived", false).or(currentTasks())
+      .order("created_at", { ascending: false }).order("user_id", { referencedTable: "task_assignees" }),
   ]);
   const sp = spaceRes.data as Space | null;
   if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
   const mine = (role.data as string | null) ?? "viewer";
   const canEdit = mine === "owner" || mine === "editor";
-  const tasks = ((work.data ?? []) as TaskOverview[]).sort(openFirst);
-  const faces = new Map<string, Face[]>();
-  if (workspace.kind !== "personal") for (const r of who.data ?? []) {
-    const p = r.profiles as unknown as { id: string; full_name: string; avatar_url: string | null } | null;
-    if (p) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: p.id, name: p.full_name, url: p.avatar_url, progress: r.progress }]);
-  }
+  const tasks = ((work.data ?? []) as unknown as ListedTask[]).sort(soonestFirst);
+  const faces = workspace.kind === "personal" ? undefined : facesOf(tasks);
   const isOwner = mine === "owner" || (mem.data ?? []).some((m) => m.user_id === user.id && m.role === "owner");
 
   return (
@@ -76,7 +72,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
 
       <section>
         <h2 className="mb-2 text-sm font-medium">Tasks</h2>
-        {tasks.length === 0 ? <p className="text-sm text-muted-foreground">No tasks yet.</p> : <ul className="divide-y divide-line border-y border-line"><TaskRows slug={slug} tasks={tasks} tz={profile.timezone} faces={faces} /></ul>}
+        {tasks.length === 0 ? <p className="text-sm text-muted-foreground">No open tasks.</p> : <ul className="divide-y divide-line border-y border-line"><TaskRows slug={slug} tasks={tasks} tz={profile.timezone} faces={faces} /></ul>}
       </section>
 
       <section>

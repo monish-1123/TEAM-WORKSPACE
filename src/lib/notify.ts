@@ -29,11 +29,15 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   }
 }
 
+// The services browsers use. Anyone can save an address, and the server must not be made to call any other.
+const PUSH_HOST = /^https:\/\/([\w-]+\.)*(googleapis\.com|google\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)\//;
+
 // gone = the browser unsubscribed, so the caller should delete the row
 export async function sendPush(sub: PushSub, payload: { title: string; body: string; url: string }): Promise<{ ok: boolean; gone?: boolean; error?: string }> {
   if (!initVapid()) return { ok: false, error: "Push is not configured on the server" };
+  if (!PUSH_HOST.test(sub.endpoint)) return { ok: false, error: "Unknown push service" };
   try {
-    await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(payload));
+    await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(payload), { timeout: 10_000 });
     return { ok: true };
   } catch (e) {
     const code = (e as { statusCode?: number }).statusCode;

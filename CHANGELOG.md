@@ -15,6 +15,12 @@
 - Home and My day open with the date and your numbers in one line instead of a greeting and boxes; a team's page has no banner.
 - Page history: the last 30 versions, each can be brought back. A page someone else saved in the meantime is no longer overwritten.
 - Tasks, comments, checklists, pages and the bell update by themselves.
+- Open to everyone: signing up gives a personal space that nobody else can open, and no longer puts people in the home team. People see only those they share a team with; a team is joined with an invite and in no other way.
+- The site admin sees only the teams they are in, and no longer reads other people's daily check-ins.
+- Each person can store up to 100 MB of text and 100 MB of files. A file taken off its page is deleted after a week, unless an older version still has it.
+- Editing a task no longer overwrites what a teammate changed meanwhile, or removes people they added.
+- Busy teams: task lists show everything open and what was finished in the last 30 days; Done and Archived come in pages of 100. Reminders reach everyone, however many tasks there are.
+- Removed: the test email. It came out of the 500 emails a day that all reminders share; the test push stays.
 - Personal space: your own tasks, pages, tables and My day, seen by nobody else and kept apart from every team. Home (`/dashboard`) and My tasks (`/my-tasks`, before: Upcoming) list both, with the name of the place. Home shows overdue and due-today tasks first, or what is next when nothing is due. Anything made outside a team, such as from Home or the inbox, is personal, and the New menu says where each thing goes.
 - A team's members show in a list beside its pages, by role, with a green dot for who has the app open. It replaces the Members page.
 - Removed: Team overview, Conflict radar, and the check-ins on a member's profile.
@@ -28,6 +34,6 @@
 - The daily digest names the workspace of each task, links to Home, is tried again when sending fails, and leaves out workspaces a person has left.
 - Old URLs (`/tasks`, `/pages`, `/members`) redirect into the home workspace.
 - Flatter layout: sans headings, plain lists instead of boxed cards, simpler landing page.
-- Database: migrations `0005_workspaces.sql` (run after 0001 to 0004), `0006_page_files.sql` (storage for files attached to pages), `0007_online.sql` (the online dot) and `0008_teamspace.sql` (spaces for tasks, repeating, mentions, live updates).
+- Database: migrations `0005_workspaces.sql` (run after 0001 to 0004), `0006_page_files.sql` (storage for files attached to pages), `0007_online.sql` (the online dot) `0008_teamspace.sql` (spaces for tasks, repeating, mentions, live updates) `0009_private_by_default.sql` (sign-up without a team, who sees whom, leaving a team) and `0010_fair_share.sql` (limits per person, the site admin, finished tasks).
 
 Not in v2.0: images and drag-to-move blocks in pages, table board/calendar views, formulas and relations, page backlinks, accent and density settings, drag-to-move for spaces.

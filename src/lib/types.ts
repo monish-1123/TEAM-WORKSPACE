@@ -43,6 +43,8 @@ export type TaskOverview = Task & {
   assignee_count: number;
   done_count: number;
   blocked_count: number;
+  finished: boolean; // everyone on it is done
+  worked_at: string | null; // the last change to anyone's part
 };
 
 export type TaskAssignee = {
@@ -110,7 +112,8 @@ export type PageShare = {
   created_at: string;
 };
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/** `conflict`: someone else saved it meanwhile. `version`: what the next try should be based on. */
+export type ActionResult = { ok: true } | { ok: false; error: string; conflict?: boolean; version?: string };
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 export type WorkspaceKind = "team" | "personal";

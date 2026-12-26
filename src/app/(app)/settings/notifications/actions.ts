@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { appUrl, sendEmail, sendPush } from "@/lib/notify";
+import { sendPush } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { APP_NAME } from "@/lib/names";
@@ -47,13 +47,9 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
   return { ok: true };
 }
 
-export async function sendTest(kind: "email" | "push"): Promise<ActionResult> {
-  const { user, profile } = await requireUser();
-  if (kind === "email") {
-    if (!profile.email) return { ok: false, error: "No email on your profile" };
-    const r = await sendEmail(profile.email, `Test from ${APP_NAME}`, `This is a test reminder.\n\n${appUrl()}/dashboard\n`);
-    return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Email failed" };
-  }
+// Only push: test emails would come out of the 500 a day that all reminders share.
+export async function sendTest(): Promise<ActionResult> {
+  const { user } = await requireUser();
   const supabase = await createClient();
   const { data } = await supabase.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", user.id);
   if (!data?.length) return { ok: false, error: "Enable push on this device first" };

@@ -22,8 +22,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   const supabase = await createClient();
   const [members, open, spaces, tablesRes, anyTask, anyPage] = await Promise.all([
     supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", w.id),
-    // shortcut: counts at most 1000 tasks (one Supabase response), count in SQL once a workspace gets that big
-    supabase.from("task_overview").select("assignee_count, done_count").eq("workspace_id", w.id).eq("archived", false),
+    supabase.from("task_overview").select("id", { count: "exact", head: true }).eq("workspace_id", w.id).eq("archived", false).eq("finished", false),
     supabase.from("spaces").select("*").eq("workspace_id", w.id).is("parent_space_id", null).is("deleted_at", null).order("position"),
     supabase.from("db_tables").select("id, name, icon").eq("workspace_id", w.id).eq("kind", "custom").is("deleted_at", null).order("created_at"),
     supabase.from("tasks").select("id", { count: "exact", head: true }).eq("workspace_id", w.id),
@@ -31,7 +30,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   ]);
   const tables = tablesRes.data ?? [];
   const memberCount = members.count ?? 0;
-  const openTasks = (open.data ?? []).filter((t) => !(t.assignee_count > 0 && t.done_count === t.assignee_count)).length;
+  const openTasks = open.count ?? 0;
   const list = (spaces.data ?? []) as Space[];
   const canManage = hasRole(role, "admin");
   const steps = [

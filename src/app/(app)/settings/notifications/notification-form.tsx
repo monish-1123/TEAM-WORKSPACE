@@ -49,8 +49,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
       <div className="flex flex-wrap gap-2">
         <button disabled={pending} onClick={() => run(() => savePrefs({ email_enabled: email, push_enabled: push, remind_at: time }))} className={btnPrimary}>Save</button>
         <button disabled={pending} onClick={enablePush} className={btnQuiet}>Enable push on this device</button>
-        <button disabled={pending} onClick={() => run(() => sendTest("email"))} className={btnQuiet}>Send me a test email</button>
-        <button disabled={pending} onClick={() => run(() => sendTest("push"))} className={btnQuiet}>Send me a test push</button>
+        <button disabled={pending} onClick={() => run(sendTest)} className={btnQuiet}>Send me a test push</button>
       </div>
       {msg && (msg.ok ? <p role="status" className="text-sm text-link">Done</p> : <p role="alert" className="text-sm text-bad">{msg.error}</p>)}
     </div>

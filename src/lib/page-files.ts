@@ -33,3 +33,17 @@ export async function removeOrphans(db: SupabaseClient): Promise<{ removed: numb
   }
   return { removed };
 }
+
+/** Removes files that were taken off their page over a week ago and that no page, older version, task or table mentions any more. Never throws. */
+export async function removeUnused(db: SupabaseClient): Promise<{ removed: number; error?: string }> {
+  try {
+    const { data, error } = await db.rpc("unused_page_files");
+    if (error) throw error;
+    if (!data.length) return { removed: 0 };
+    const r = await db.storage.from("page-files").remove(data);
+    if (r.error) throw r.error;
+    return { removed: r.data.length };
+  } catch (e) {
+    return { removed: 0, error: `unused files: ${(e as Error).message}` };
+  }
+}

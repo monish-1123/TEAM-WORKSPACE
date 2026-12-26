@@ -14,8 +14,11 @@ type Row = {
 export async function getHome(userId: string, tz: string) {
   const supabase = await createClient();
   const zone = tz || "UTC";
+  const today = todayIn(zone);
+  const monday = addDays(today, -((new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7));
   const [mine, spaces, workspaces] = await Promise.all([
-    supabase.from("task_assignees").select("status, progress, note, updated_at, tasks!inner(id, title, priority, due_date, workspace_id, space_id)").eq("user_id", userId).eq("tasks.archived", false),
+    supabase.from("task_assignees").select("status, progress, note, updated_at, tasks!inner(id, title, priority, due_date, workspace_id, space_id)").eq("user_id", userId).eq("tasks.archived", false)
+      .or(`status.neq.done,updated_at.gte.${monday}`), // not every task ever done: one response holds 1,000 rows at most
     supabase.from("spaces").select("id, name").is("deleted_at", null),
     getMyWorkspaces(userId),
   ]);
@@ -24,8 +27,6 @@ export async function getHome(userId: string, tz: string) {
   const spaceName = new Map((spaces.data ?? []).map((s) => [s.id as string, s.name as string]));
 
   const now = new Date();
-  const today = todayIn(zone);
-  const monday = addDays(today, -((new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7));
   const format = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
 
   const open = rows.filter((r) => r.status !== "done" && ws.has(r.tasks.workspace_id))

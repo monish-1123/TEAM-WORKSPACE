@@ -12,7 +12,7 @@ export async function uploadFile(page: string, file: File): Promise<PageFile> {
   const id = crypto.randomUUID();
   // slice() sets the type: Supabase checks the one inside the file object, not an upload option
   const { error } = await createClient().storage.from("page-files").upload(`${page}/${id}`, file.slice(0, size, type));
-  if (error) throw new Error(/row-level security/i.test(error.message) ? "You can't add files to this page." : `Couldn't add ${name}. Check your connection and try again.`);
+  if (error) throw new Error(/row-level security/i.test(error.message) ? "You can't add this file: you may not edit the page, or your 100 MB for files are used up." : `Couldn't add ${name}. Check your connection and try again.`);
   return { page, id, name, size };
 }
 

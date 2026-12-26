@@ -11,8 +11,6 @@ export function daysUntil(due: string, tz: string): number {
 /** The LabelChip tone of a due date: red when late, orange when close, blue this week. */
 export const dueTone = (days: number) => (days < 0 ? "danger" : days <= 2 ? "warning" : days <= 7 ? "primary" : "neutral");
 
-export const isOverdue = (due: string | null, tz: string) => !!due && daysUntil(due, tz) < 0;
-
 export function addDays(day: string, n: number): string {
   return new Date(Date.parse(day + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
 }

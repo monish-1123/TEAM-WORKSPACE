@@ -1,6 +1,6 @@
 // run: node src/lib/page-files.check.mjs
 import assert from "node:assert/strict";
-import { removeOrphans } from "./page-files.ts";
+import { removeOrphans, removeUnused } from "./page-files.ts";
 
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 // a stand-in for Supabase: `files` is { folder: [names] }, `pages` the ids that still exist
@@ -30,5 +30,14 @@ for (const fail of [{ pages: true }, { list: true }]) {
   assert.deepEqual(broken.files, { [id(1)]: ["a"] });
 }
 assert.deepEqual(await removeOrphans(fake({}, [])), { removed: 0 });
+
+// files taken off their page: exactly the ones the database names, and none when it cannot say
+const kept = fake({ [id(1)]: ["old", "used"] }, [id(1)]);
+kept.rpc = async () => ({ data: [`${id(1)}/old`], error: null });
+assert.deepEqual(await removeUnused(kept), { removed: 1 });
+assert.deepEqual(kept.files, { [id(1)]: ["used"] });
+kept.rpc = async () => ({ data: null, error: new Error("timeout") });
+assert.equal((await removeUnused(kept)).removed, 0);
+assert.deepEqual(kept.files, { [id(1)]: ["used"] });
 
 console.log("page-files ok");
