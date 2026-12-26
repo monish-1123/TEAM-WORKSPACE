@@ -27,7 +27,7 @@ export default function DevShell() {
         { id: "c", slug: "demo", parentId: "a", name: "History", icon: "📖", access: "open" },
       ]}
       members={["Ana", "Ben", "Cam", "Dee", "Eli", "Fay"].map((n, i) => ({ slug: "demo", id: n, name: n, url: null, role: i ? "member" : "owner" }))}>
-      <HomeView date="Tuesday, Apr 23, 2024" greeting="Good morning" name="Sample" dayIndex={0} tasks={tasks} week={{ done: 3, active: 2, upcoming: 4 }} />
+      <HomeView date="Tuesday 23 April" tasks={tasks} week={{ done: 3, active: 2, upcoming: 4 }} />
     </AppShell>
   );
 }

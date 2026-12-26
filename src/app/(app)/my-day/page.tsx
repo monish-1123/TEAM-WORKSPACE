@@ -9,16 +9,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyWorkspaces, PERSONAL } from "@/lib/workspaces";
 import type { DailyCheckin, Status } from "@/lib/types";
 import { CheckinForm } from "./checkin-form";
-import { firstName } from "@/lib/names";
 
 export const metadata = { title: "My day" };
 
 type Row = { progress: number; status: Status; note: string; tasks: { id: string; title: string; due_date: string | null } };
-
-function greeting(tz: string) {
-  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(new Date()));
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 export default async function MyDayPage() {
   const { user, profile } = await requireUser();
@@ -51,8 +45,9 @@ export default async function MyDayPage() {
 
   const weekStart = addDays(today, -6);
   const focus = checkins.filter((k) => k.day >= weekStart).reduce((s, k) => s + k.focus_minutes, 0);
+  const streak = checkinStreak(checkins.map((k) => k.day), today);
   const stats = [
-    ["Check-in streak", `${checkinStreak(checkins.map((k) => k.day), today)} d`],
+    ["Check-in streak", `${streak} ${streak === 1 ? "day" : "days"}`],
     ["Focus this week", `${focus} min`],
     ["Updates this week", String(updates.length)],
     ["Completed this week", String(updates.filter((x) => x.status === "done").length)],
@@ -62,17 +57,12 @@ export default async function MyDayPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="page-title">{greeting(tz)}, {firstName(profile.full_name)}</h1>
-        <p className="font-mono text-xs text-ink-3">{new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "full" }).format(new Date())}</p>
+        <h1 className="page-title">My day</h1>
+        <p className="mt-1 text-sm text-ink-2">{new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "full" }).format(new Date())}</p>
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {stats.map(([k, v]) => (
-          <div key={k} className={`${card} p-4`}>
-            <dt className="text-xs text-ink-2">{k}</dt>
-            <dd className="mt-1 font-mono text-2xl tabular-nums">{v}</dd>
-          </div>
-        ))}
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3 text-sm">
+        {stats.map(([k, v]) => <div key={k} className="flex gap-2"><dt className="text-ink-2">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>)}
       </dl>
 
       {yesterday?.blockers && (

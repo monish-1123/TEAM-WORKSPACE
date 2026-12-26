@@ -5,27 +5,17 @@ import { TaskList, type HomeTask } from "./home-tasks";
 
 export type Week = { done: number; active: number; upcoming: number };
 
-const LINES = [
-  "Small, steady progress adds up.", "One thing at a time is still progress.", "Start where you are.",
-  "Clear the small things, then the big one.", "A calm plan beats a busy day.", "Finish something before lunch.", "Rest is part of the work.",
-];
-const h2 = "text-sm font-semibold";
+const h2 = "text-sm font-medium";
 const head = "flex items-center justify-between gap-3 border-b border-border pb-1.5";
 
-export function HomeView({ date, greeting, name, dayIndex, tasks, week }: {
-  date: string; greeting: string; name: string; dayIndex: number; tasks: HomeTask[]; week: Week;
-}) {
+export function HomeView({ date, tasks, week }: { date: string; tasks: HomeTask[]; week: Week }) {
   const total = week.done + week.active + week.upcoming;
   const late = tasks.filter((t) => t.days !== null && t.days < 0).length, today = tasks.filter((t) => t.days === 0).length;
   const due = [late && `${late} overdue`, today && `${today} due today`].filter(Boolean).join(", ");
   const pct = total ? Math.round((week.done / total) * 100) : 0;
   return (
     <div className="fade max-w-(--doc-width) space-y-8">
-      <header>
-        <p className="section-label">{date}</p>
-        <h1 className="page-title mt-1">{greeting}, {name}</h1>
-        <p className="mt-1 text-muted-foreground">{LINES[dayIndex % LINES.length]}</p>
-      </header>
+      <h1 className="page-title">{date}</h1>
 
       <section aria-labelledby="tasks">
         <div className="mb-2 flex items-end justify-between gap-3">

@@ -43,7 +43,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   const supabase = await createClient();
   const [t, a, p, s] = await Promise.all([
     supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", tab === "archived").order("due_date", { ascending: true, nullsFirst: false }),
-    supabase.from("task_assignees").select("task_id, user_id, status, progress, note, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id),
+    supabase.from("task_assignees").select("task_id, user_id, status, progress, note, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id).order("user_id"),
     supabase.from("profiles").select("id, full_name, avatar_url"),
     supabase.from("spaces").select("id, name").eq("workspace_id", workspace.id),
   ]);
@@ -53,7 +53,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   const people = new Map(((p.data ?? []) as Pick<Profile, "id" | "full_name" | "avatar_url">[]).map((x) => [x.id, x]));
   const spaces = new Map((s.data ?? []).map((x) => [x.id as string, x.name as string]));
   const faces = new Map<string, Face[]>();
-  if (!personal) for (const r of a.data ?? []) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: r.user_id, name: people.get(r.user_id)?.full_name ?? "?", url: people.get(r.user_id)?.avatar_url ?? null }]);
+  if (!personal) for (const r of a.data ?? []) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: r.user_id, name: people.get(r.user_id)?.full_name ?? "?", url: people.get(r.user_id)?.avatar_url ?? null, progress: r.progress }]);
   const parts = new Map<string, { user_id: string; status: Status; progress: number; note: string }[]>();
   for (const r of a.data ?? []) parts.set(r.task_id, [...(parts.get(r.task_id) ?? []), r]);
 

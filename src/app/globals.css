@@ -342,8 +342,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.page-title { font-family: var(--font); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.doc-title { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.page-title { font-family: var(--font); font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.doc-title { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; }
 @media (max-width: 767px) { .doc-title { font-size: 32px; line-height: 38px; } }
 
 /* the action blue is too dim for text on a dark page */
@@ -384,7 +384,7 @@ ul[data-type="taskList"] > li > div { flex: 1; min-width: 0; }
 :is(input, textarea, select).border { background-color: var(--input); }
 :is(a, button).bg-primary:active { background-color: var(--action-pressed); }
 
-.section-label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.section-label { font-size: 12px; font-weight: 500; color: var(--text-2); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes ring-fill { from { stroke-dashoffset: var(--ring-from); } }
 @keyframes tick { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.2); } }

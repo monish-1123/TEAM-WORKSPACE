@@ -9,7 +9,7 @@ import { Avatar } from "./avatar";
 import { PriorityBadge } from "./priority-badge";
 import { ProgressBar } from "./progress-bar";
 
-export type Face = { id: string; name: string; url: string | null };
+export type Face = { id: string; name: string; url: string | null; progress: number };
 
 /** Tasks as rows of a list; `faces` are the people on each task, `spaces` the names of their spaces. */
 export function TaskRows({ slug, tasks, tz, faces, spaces }: { slug: string; tasks: TaskOverview[]; tz: string; faces?: Map<string, Face[]>; spaces?: Map<string, string> }) {
@@ -32,7 +32,7 @@ export function TaskRows({ slug, tasks, tz, faces, spaces }: { slug: string; tas
           <div className="flex -space-x-1.5 sm:justify-end">
             {(faces?.get(x.id) ?? []).slice(0, 5).map((p) => <span key={p.id} className="rounded-full ring-2 ring-surface"><Avatar name={p.name} url={p.url} size={24} /></span>)}
           </div>
-          <div className="sm:col-span-2"><ProgressBar value={x.overall_progress} /></div>
+          <div className="sm:col-span-2"><ProgressBar value={x.overall_progress} parts={faces?.get(x.id)} /></div>
         </Link>
       </li>
     );

@@ -14,7 +14,6 @@ import { PriorityBadge } from "@/components/priority-badge";
 import { ProgressBar } from "@/components/progress-bar";
 import { ProgressRing } from "@/components/progress-ring";
 import { RelativeTime } from "@/components/relative-time";
-import { StatCard } from "@/components/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -81,17 +80,8 @@ export function Bench() {
 
       <Block title="Progress">
         <div className="grid items-center gap-6 sm:grid-cols-[1fr_auto_auto_auto]">
-          <div className="space-y-3"><ProgressBar value={80} /><ProgressBar value={30} /><ProgressBar value={100} /></div>
+          <div className="space-y-3"><ProgressBar value={80} /><ProgressBar value={30} /><ProgressBar value={100} /><ProgressBar value={45} parts={[{ name: "Ana", progress: 100 }, { name: "Ben", progress: 35 }, { name: "Cam", progress: 0 }]} /></div>
           <ProgressRing value={72} size={96} /><ProgressRing value={18} size={96} /><ProgressRing value={100} size={96} />
-        </div>
-      </Block>
-
-      <Block title="Stat cards">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <StatCard label="Open tasks" value={24} delta={3} goodWhenUp={false} spark={[3, 5, 4, 8, 6, 9, 7]} />
-          <StatCard label="Done this week" value={12} delta={4} spark={[1, 2, 2, 5, 3, 6, 8]} />
-          <StatCard label="Overdue" value={2} delta={-1} goodWhenUp={false} />
-          <StatCard label="Team progress" value={64} suffix="%" />
         </div>
       </Block>
 

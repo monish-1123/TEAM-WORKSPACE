@@ -41,12 +41,9 @@ export async function getHome(userId: string, tz: string) {
     };
   };
   const all = open.map(toTask);
-  const hour = Number(now.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: zone }));
 
   return {
-    date: now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric", timeZone: zone }),
-    greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
-    dayIndex: Math.floor(Date.parse(today) / 86_400_000),
+    date: now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: zone }),
     open: all, // soonest first
     tasks: [...all].sort(workOrder), // what to do first
     week: {

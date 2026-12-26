@@ -41,7 +41,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
       {items.length === 0 ? <EmptyState title={tab === "unread" ? "All caught up" : "Nothing here yet"} hint="When someone assigns you a task or replies to you, it shows up here." /> : (
         [...groups].map(([day, list]) => (
           <section key={day} className="mb-6">
-            <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-subtle-foreground">{day}</h2>
+            <h2 className="section-label mb-2">{day}</h2>
             <ul className="stagger divide-y divide-border border-y border-border">
               {list.map((n) => (
                 <li key={n.id}>

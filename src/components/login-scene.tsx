@@ -200,7 +200,7 @@ function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
           </motion.span>
           <span className={`truncate text-xs font-medium transition-colors ${done ? "text-ink-3 line-through" : ""}`}>{t}</span>
         </div>
-        {tag && <span className="mt-2 inline-block rounded bg-sunken px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-ink-2">{tag}</span>}
+        {tag && <span className="mt-2 inline-block rounded bg-sunken px-1.5 py-0.5 text-[11px] text-ink-2">{tag}</span>}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
             <motion.div className="h-full rounded-full bg-primary" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />

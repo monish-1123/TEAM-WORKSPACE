@@ -30,7 +30,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
   const supabase = await createClient();
   const [t, a, l, u, p, star, list, talk, place, mem] = await Promise.all([
     supabase.from("task_overview").select("*").eq("id", id).maybeSingle(),
-    supabase.from("task_assignees").select("*").eq("task_id", id),
+    supabase.from("task_assignees").select("*").eq("task_id", id).order("user_id"),
     supabase.from("task_links").select("*").eq("task_id", id).order("created_at"),
     supabase.from("task_updates").select("*").eq("task_id", id).order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id, full_name, avatar_url"),
@@ -80,7 +80,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
           {space && <Link href={`/w/${slug}/s/${space.id}`} className="inline-flex items-center gap-1 text-xs text-ink-2 hover:underline"><Folder className="size-3.5" strokeWidth={1.5} aria-hidden />{space.name}</Link>}
           {task.archived && <span className="text-xs text-ink-3">archived</span>}
         </div>
-        <ProgressBar value={task.overall_progress} />
+        <ProgressBar value={task.overall_progress} parts={assignees.map((r) => ({ name: name(r.user_id), progress: r.progress }))} />
       </header>
 
       {task.description && <section className={`${card} p-5`}><Markdown>{task.description}</Markdown></section>}

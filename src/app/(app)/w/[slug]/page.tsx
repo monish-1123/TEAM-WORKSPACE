@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { StatCard } from "@/components/stat-card";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +30,8 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
     supabase.from("pages").select("id", { count: "exact", head: true }).eq("workspace_id", w.id),
   ]);
   const tables = tablesRes.data ?? [];
+  const memberCount = members.count ?? 0;
+  const openTasks = (open.data ?? []).filter((t) => !(t.assignee_count > 0 && t.done_count === t.assignee_count)).length;
   const list = (spaces.data ?? []) as Space[];
   const canManage = hasRole(role, "admin");
   const steps = [
@@ -43,29 +44,20 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
   return (
     <div className="space-y-8">
       <section>
-        <div className="h-28 rounded-md md:h-36" style={{ background: w.color }} />
-        <div className="flex flex-wrap items-end gap-3 px-2">
-          <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={88} className="-mt-11 ring-4 ring-card" />
-          <div className="min-w-0 flex-1 pt-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={56} />
+          <div className="min-w-0 flex-1">
             <h1 className="page-title">{w.name}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">{w.description || "No description yet."}</p>
+            {w.description && <p className="mt-1 text-sm text-muted-foreground">{w.description}</p>}
+            <p className="mt-1 text-sm text-muted-foreground">{memberCount} {memberCount === 1 ? "member" : "members"} · {openTasks} open {openTasks === 1 ? "task" : "tasks"} · {w.members_can_create_tasks ? "Every member" : "Only an admin"} can create tasks</p>
           </div>
-          <span className="rounded-sm bg-tag-grey px-1.5 py-0.5 text-xs font-medium capitalize text-tag-grey-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
+          <span className="rounded-sm bg-tag-grey px-1.5 py-0.5 text-xs font-medium text-tag-grey-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
           {canManage && <Link href={`/w/${w.slug}/settings`} className="rounded-md border border-border px-2.5 py-1 text-sm transition-colors hover:bg-accent">Settings</Link>}
           {role !== "owner" && <LeaveButton slug={w.slug} name={w.name} />}
         </div>
       </section>
 
       <GettingStarted slug={w.slug} steps={steps} />
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Members" value={members.count ?? 0} />
-        <StatCard label="Open tasks" value={(open.data ?? []).filter((t) => !(t.assignee_count > 0 && t.done_count === t.assignee_count)).length} />
-        <div className="rounded-md border border-border p-3">
-          <p className="text-xs text-muted-foreground">Members can create tasks</p>
-          <p className="mt-1 text-2xl font-semibold">{w.members_can_create_tasks ? "On" : "Off"}</p>
-        </div>
-      </section>
 
       <section>
         <h2 className="mb-3 text-sm font-medium">Spaces</h2>
