@@ -1,7 +1,7 @@
 import type { Priority } from "@/lib/types";
 
 const bars: Record<Priority, number> = { low: 1, medium: 2, high: 3, urgent: 3 };
-const tone: Record<Priority, string> = { low: "text-subtle-foreground", medium: "text-muted-foreground", high: "text-warning", urgent: "text-danger" };
+const tone: Record<Priority, string> = { low: "text-subtle-foreground", medium: "text-info", high: "text-warning", urgent: "text-danger" };
 
 // Three-bar signal like Linear: filled bars show priority, the word stays for screen readers.
 export function PriorityBadge({ priority }: { priority: Priority }) {

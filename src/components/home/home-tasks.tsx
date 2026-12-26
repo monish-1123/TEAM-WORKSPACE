@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { BookOpen, FileText, Flag, Play, Users } from "lucide-react";
+import { Flag, Play } from "lucide-react";
 import { toast } from "sonner";
 import { CheckMark } from "@/components/check-mark";
+import { LabelChip } from "@/components/label-chip";
 import { btnPrimary } from "@/components/ui";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { updateProgress } from "@/app/(app)/w/[slug]/tasks/actions";
+import { dueTone } from "@/lib/dates";
 import { bounce, duration, ease, softSpring } from "@/lib/motion";
 import type { Priority, Status } from "@/lib/types";
 
 export type HomeTask = {
-  id: string; userId: string; title: string; slug: string; workspace: string; space: string | null;
+  id: string; userId: string; title: string; slug: string; workspace: string; icon: string; color: string; space: string | null;
   priority: Priority; status: Status; progress: number; note: string;
   due: string; urgent: boolean; // label and whether to draw it in the urgent colour
   date: string | null; days: number | null; // when it is due, and how many days until then; below 0 is overdue
@@ -39,7 +42,6 @@ function Row({ t, start: canStart, onTick }: { t: HomeTask; start: boolean; onTi
   const actionOpacity = useTransform(x, [0, -24], [0, 1]);
   const [ticked, setTicked] = useState(false);
   const [pending, start] = useTransition();
-  const Icon = /meet|sync|call|team/i.test(t.title) ? Users : t.space ? BookOpen : FileText;
   const tick = () => {
     setTicked(true);
     onTick(t.id, true);
@@ -51,7 +53,7 @@ function Row({ t, start: canStart, onTick }: { t: HomeTask; start: boolean; onTi
       {/* swipe left (touch only) to reveal "Done"; dragging past the edge stretches with resistance */}
       {touch && !ticked && (
         <motion.button type="button" aria-hidden tabIndex={-1} onClick={tick} style={{ opacity: actionOpacity, width: OPEN }}
-          className="absolute inset-y-0 right-0 flex items-center justify-center gap-1.5 bg-success text-sm font-medium text-white">
+          className="absolute inset-y-0 right-0 flex items-center justify-center gap-1.5 bg-success text-sm font-medium text-background">
           <CheckMark className="size-4" />Done
         </motion.button>
       )}
@@ -62,14 +64,14 @@ function Row({ t, start: canStart, onTick }: { t: HomeTask; start: boolean; onTi
         className={`relative grid size-4 shrink-0 place-items-center rounded-sm border after:absolute after:-inset-3 after:content-['']  ${ticked ? "check-pop border-primary bg-primary text-primary-foreground" : "border-border-strong hover:border-primary"}`}>
         {ticked && <CheckMark />}
       </button>
-      <Icon className="size-4 shrink-0 text-muted-foreground max-sm:hidden" strokeWidth={1.5} aria-hidden />
+      <WorkspaceIcon name={t.workspace} icon={t.icon} color={t.color} size={24} className="max-sm:hidden" />
       <div className="min-w-0 flex-1">
         <Link href={`/w/${t.slug}/tasks/${t.id}`} className={`block font-medium hover:underline sm:truncate ${ticked ? "text-muted-foreground line-through" : ""}`}>{t.title}</Link>
         <Place t={t} />
       </div>
-      <span className={`shrink-0 text-sm ${t.urgent ? "text-urgent" : "text-muted-foreground"}`}>{t.due}</span>
+      <span className="shrink-0 text-sm text-muted-foreground">{t.days === null && !t.urgent ? t.due : <LabelChip tone={t.days === null ? "danger" : dueTone(t.days)}>{t.due}</LabelChip>}</span>
       <Flag role="img" aria-label={`${t.priority} priority`} strokeWidth={1.5}
-        className={`size-4 shrink-0 ${t.priority === "urgent" ? "fill-urgent text-urgent" : t.priority === "high" ? "fill-gold-text text-gold-text" : "text-muted-foreground"}`} />
+        className={`size-4 shrink-0 ${t.priority === "urgent" ? "fill-urgent text-urgent" : t.priority === "high" ? "fill-gold-text text-gold-text" : t.priority === "medium" ? "text-info" : "text-muted-foreground"}`} />
       {canStart && !ticked && <StartButton t={t} />}
       </motion.div>
     </li>
@@ -112,7 +114,7 @@ function AllDone() {
   return (
     <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.panel, ease }}
       className="mt-3 flex items-center gap-3 rounded-md border border-border p-3">
-      <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-success text-white">
+      <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-success text-background">
         <motion.span className="absolute inset-0 rounded-full border-2 border-success" initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 1.8, opacity: 0 }} transition={{ duration: 0.9, ease }} />
         <motion.span initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={bounce}><CheckMark className="size-5" /></motion.span>
       </span>

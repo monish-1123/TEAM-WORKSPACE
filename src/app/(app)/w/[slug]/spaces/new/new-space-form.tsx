@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { ColorPicker } from "@/components/color-picker";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { colorOf } from "@/lib/colors";
 import { useFormAction } from "@/lib/use-form-action";
 import { createSpace } from "../actions";
 
@@ -17,12 +19,13 @@ export const SPACE_ACCESS = [
   ["admins", "Admins only", "Only the owner and admins can see it. Nobody else, anywhere."],
 ] as const;
 const EMOJI = ["📁", "📅", "👥", "🚀", "💰", "📣", "🧪", "🎨", "📚", "🛠️", "🏆", "🌍"];
-const COLORS = ["#0f766e", "#4f46e5", "#2563eb", "#7c3aed", "#be123c", "#c2410c", "#475569", "#15803d"];
 
 export function NewSpaceForm({ slug, parent, parentAccess, isAdmin }: { slug: string; parent: string; parentAccess: string; isAdmin: boolean }) {
   const { state, pending, form } = useFormAction(createSpace, true);
   const [icon, setIcon] = useState("📁");
-  const [color, setColor] = useState(COLORS[0]);
+  const [name, setName] = useState("");
+  const [picked, setColor] = useState("");
+  const color = picked || colorOf(name); // follows the name until someone picks one
   return (
     <form {...form} className="space-y-6">
       <input type="hidden" name="slug" value={slug} />
@@ -31,16 +34,14 @@ export function NewSpaceForm({ slug, parent, parentAccess, isAdmin }: { slug: st
       <input type="hidden" name="color" value={color} />
       <div className="space-y-1.5">
         <Label htmlFor="sp-name">Name</Label>
-        <Input id="sp-name" name="name" required maxLength={80} autoFocus placeholder="Events" />
+        <Input id="sp-name" name="name" required maxLength={80} autoFocus placeholder="Events" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div className="space-y-2">
         <Label>Icon and colour</Label>
         <div className="flex flex-wrap gap-1.5">
           {EMOJI.map((e) => <button key={e} type="button" aria-pressed={icon === e} aria-label={`Icon ${e}`} onClick={() => setIcon(e)} className={`grid size-9 place-items-center rounded-md border text-lg ${icon === e ? "border-primary bg-primary-soft" : "border-border hover:bg-accent"}`}>{e}</button>)}
         </div>
-        <div className="flex gap-2">
-          {COLORS.map((c) => <button key={c} type="button" aria-pressed={color === c} aria-label={`Colour ${c}`} onClick={() => setColor(c)} style={{ background: c }} className={`size-6 rounded-full ring-offset-2 ring-offset-card ${color === c ? "ring-2 ring-foreground" : ""}`} />)}
-        </div>
+        <ColorPicker value={color} onChange={setColor} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="sp-desc">Description <span className="text-muted-foreground">(optional)</span></Label>

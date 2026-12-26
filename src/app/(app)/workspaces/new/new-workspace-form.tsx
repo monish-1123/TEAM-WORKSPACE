@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
+import { ColorPicker } from "@/components/color-picker";
 import { FormMessage } from "@/components/form-message";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { TEMPLATES } from "@/lib/templates";
@@ -11,11 +12,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { colorOf } from "@/lib/colors";
 import { useFormAction } from "@/lib/use-form-action";
 import { checkSlug, createWorkspace } from "../actions";
 
 const EMOJI = ["🎓", "💻", "🚀", "🎨", "🎵", "📚", "🧪", "🏆", "🎮", "🌱", "⚡", "🔧", "📣", "🎯", "🧠", "🛠️", "🌍", "🎉", "📷", "☕", "🏀", "🤖", "📈", "🧩"];
-const COLORS = ["#0f766e", "#4f46e5", "#2563eb", "#7c3aed", "#be123c", "#c2410c", "#475569", "#15803d"];
 const CATEGORIES = [
   ["society", "Club or society"], ["engineering", "Engineering team"], ["startup", "Startup"],
   ["class", "Class or study group"], ["event", "Event"], ["personal", "Personal"], ["other", "Other"],
@@ -43,7 +44,8 @@ export function NewWorkspaceForm() {
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [icon, setIcon] = useState("🎓");
-  const [color, setColor] = useState(COLORS[0]);
+  const [picked, setColor] = useState("");
+  const color = picked || colorOf(name); // follows the name until someone picks one
   const [desc, setDesc] = useState("");
   const [category, setCategory] = useState("society");
   const [template, setTemplate] = useState("blank");
@@ -107,12 +109,7 @@ export function NewWorkspaceForm() {
           ))}
         </div>
         <Label>Colour</Label>
-        <div className="flex flex-wrap gap-2">
-          {COLORS.map((c) => (
-            <button key={c} type="button" onClick={() => setColor(c)} aria-label={`Colour ${c}`} aria-pressed={color === c}
-              style={{ background: c }} className={`size-7 rounded-full ring-offset-2 ring-offset-card transition ${color === c ? "ring-2 ring-foreground" : ""}`} />
-          ))}
-        </div>
+        <ColorPicker value={color} onChange={setColor} />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">

@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 graphify-out/
+
+# launch video: the finished site cut is in public/
+brag-output/

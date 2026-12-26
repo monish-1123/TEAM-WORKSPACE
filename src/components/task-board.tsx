@@ -8,14 +8,19 @@ import { COLUMNS, columnOf } from "@/lib/task-column";
 import type { Priority, Status } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { saveProgress } from "./home/home-tasks";
+import { LabelChip } from "./label-chip";
 import { PriorityBadge } from "./priority-badge";
+import { StatusBadge } from "./status-badge";
 import type { Face } from "./task-rows";
+import { SpaceTag } from "./workspace-icon";
 
 export type BoardTask = {
-  id: string; title: string; href: string; priority: Priority; due: string | null; late: boolean; place?: string;
+  id: string; title: string; href: string; priority: Priority; due: string | null; tone: React.ComponentProps<typeof LabelChip>["tone"]; place?: { name: string; color: string };
   mine: { status: Status; progress: number; note: string } | null; // your part, if you are on it
   others: Status[]; faces: Face[];
 };
+
+const TINT: Record<Status, string> = { todo: "bg-column-grey", in_progress: "bg-column-blue", blocked: "bg-column-red", done: "bg-column-green" };
 
 /** Tasks in columns. A card is moved by dragging or with its drop-down, and only your own part changes: nobody can finish it for someone else. */
 export function TaskBoard({ tasks, me }: { tasks: BoardTask[]; me: string }) {
@@ -41,8 +46,8 @@ export function TaskBoard({ tasks, me }: { tasks: BoardTask[]; me: string }) {
         return (
           <section key={key} aria-label={label} onDragOver={(e) => { e.preventDefault(); setOver(key); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
             onDrop={(e) => { e.preventDefault(); setOver(null); const t = tasks.find((x) => x.id === e.dataTransfer.getData("text/plain")); if (t) put(t, key); }}
-            className={`min-w-44 flex-1 rounded-lg p-2 transition-colors max-sm:min-w-64 ${over === key ? "bg-selected" : "bg-sunken"}`}>
-            <h2 className="mb-2 flex justify-between px-1 text-sm font-medium">{label}<span className="text-muted-foreground tabular-nums">{cards.length}</span></h2>
+            className={`min-w-44 flex-1 rounded-lg p-2 transition-colors max-sm:min-w-64 ${over === key ? "bg-selected" : TINT[key]}`}>
+            <h2 className="mb-2 flex items-center justify-between px-1 text-sm font-medium"><StatusBadge status={key} /><span className="text-muted-foreground tabular-nums">{cards.length}</span></h2>
             <ul className="min-h-16 space-y-2">
               {cards.map((t) => (
                 <li key={t.id} draggable={!!t.mine} onDragStart={(e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; }}
@@ -50,8 +55,8 @@ export function TaskBoard({ tasks, me }: { tasks: BoardTask[]; me: string }) {
                   <Link href={t.href} draggable={false} className="block font-medium break-words hover:underline">{t.title}</Link>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <PriorityBadge priority={t.priority} />
-                    {t.due && <span className={`font-mono text-xs ${t.late ? "text-bad" : "text-ink-2"}`}>{t.due}</span>}
-                    {t.place && <span className="truncate text-xs text-ink-2">{t.place}</span>}
+                    {t.due && <LabelChip tone={t.tone}>{t.tone === "danger" && "Overdue "}{t.due}</LabelChip>}
+                    {t.place && <SpaceTag {...t.place} />}
                     {t.faces.length > 0 && <span className="ml-auto flex -space-x-1.5">{t.faces.slice(0, 4).map((p) => <span key={p.id} className="rounded-full ring-2 ring-surface"><Avatar name={p.name} url={p.url} size={20} /></span>)}</span>}
                   </div>
                   {t.mine && (

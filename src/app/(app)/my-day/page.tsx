@@ -101,7 +101,7 @@ export default async function MyDayPage() {
         <div className="flex items-center justify-between"><h2 className="text-sm font-medium">Latest pages</h2><Link href={`/w/${PERSONAL}/pages`} className="text-sm text-muted-foreground hover:text-foreground">All pages</Link></div>
         {!pages.data?.length ? <p className="text-sm text-ink-2">No pages yet. Notes you write here stay yours.</p> : (
           <ul className="divide-y divide-line border-y border-line">
-            {pages.data.map((p) => <li key={p.id as string}><Link href={`/w/${PERSONAL}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-sunken"><FileText className="size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden /><span className="truncate font-medium">{p.title as string}</span></Link></li>)}
+            {pages.data.map((p) => <li key={p.id as string}><Link href={`/w/${PERSONAL}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-sunken"><FileText className="size-4 shrink-0 text-dot-blue" strokeWidth={1.5} aria-hidden /><span className="truncate font-medium">{p.title as string}</span></Link></li>)}
           </ul>
         )}
       </section>

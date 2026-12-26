@@ -32,7 +32,7 @@ export function UserMenu({ name, email, avatarUrl, isAdmin, collapsed, onShortcu
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>Theme</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
+          <DropdownMenuRadioGroup value={theme ?? "light"} onValueChange={setTheme}>
             <DropdownMenuRadioItem value="light"><Sun /> Light</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dark"><Moon /> Dark</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="system"><Monitor /> System</DropdownMenuRadioItem>

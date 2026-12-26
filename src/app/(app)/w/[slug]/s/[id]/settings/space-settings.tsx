@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { ColorPicker } from "@/components/color-picker";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { colorOf } from "@/lib/colors";
 import type { Space } from "@/lib/types";
 import { useFormAction } from "@/lib/use-form-action";
 import { addSpaceMember, deleteSpace, removeSpaceMember, updateSpace } from "../../../spaces/actions";
@@ -18,6 +20,7 @@ type Member = { userId: string; role: string; name: string };
 
 export function SpaceSettings({ slug, space, members, people, isAdmin }: { slug: string; space: Space; members: Member[]; people: Person[]; isAdmin: boolean }) {
   const { state, pending, form } = useFormAction(updateSpace);
+  const [color, setColor] = useState(colorOf(space.name, space.color));
   const [pick, setPick] = useState("");
   const [pickRole, setPickRole] = useState("editor");
   const [del, setDel] = useState(false);
@@ -29,9 +32,10 @@ export function SpaceSettings({ slug, space, members, people, isAdmin }: { slug:
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="id" value={space.id} />
         <input type="hidden" name="icon" value={space.icon} />
-        <input type="hidden" name="color" value={space.color} />
+        <input type="hidden" name="color" value={color} />
         <div className="space-y-1.5"><Label htmlFor="s-name">Name</Label><Input id="s-name" name="name" defaultValue={space.name} required maxLength={80} /></div>
         <div className="space-y-1.5"><Label htmlFor="s-desc">Description</Label><Textarea id="s-desc" name="description" defaultValue={space.description} rows={2} maxLength={500} /></div>
+        <div className="space-y-2"><Label>Colour</Label><ColorPicker value={color} onChange={setColor} /></div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Who can see it</legend>
           {SPACE_ACCESS.filter(([k]) => k !== "admins" || isAdmin || space.access === "admins").map(([k, label, hint]) => (

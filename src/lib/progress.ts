@@ -2,6 +2,9 @@ import type { Status } from "@/lib/types";
 
 // Status and progress move together, following the database trigger guard_assignee_update, so the form shows what will be saved.
 
+/** The colour of a progress bar: orange when barely started, green when done. */
+export const barColor = (progress: number) => (progress >= 100 ? "bg-success" : progress < 25 ? "bg-dot-orange" : "bg-primary");
+
 /** The status after the slider moved to `progress`. */
 export function statusFor(progress: number, status: Status): Status {
   if (progress === 100) return status === "blocked" ? status : "done";

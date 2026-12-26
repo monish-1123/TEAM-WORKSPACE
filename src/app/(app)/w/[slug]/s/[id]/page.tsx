@@ -5,6 +5,7 @@ import { CheckSquare, FileText, Lock, Plus, Settings, ShieldCheck, Table2 } from
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { TaskRows, type Face } from "@/components/task-rows";
+import { WorkspaceIcon } from "@/components/workspace-icon";
 import { createClient } from "@/lib/supabase/server";
 import { openFirst } from "@/lib/task-column";
 import type { Space, TaskOverview } from "@/lib/types";
@@ -21,7 +22,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
   // all queries only need the id, so they run together; RLS hides what you cannot see
   const [spaceRes, kids, pages, tables, mem, role, work, who] = await Promise.all([
     supabase.from("spaces").select("*").eq("id", id).maybeSingle(),
-    supabase.from("spaces").select("id, name, icon, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
+    supabase.from("spaces").select("id, name, icon, color, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
     supabase.from("pages").select("id, title, icon, updated_at").eq("space_id", id).is("parent_page_id", null).is("deleted_at", null).order("updated_at", { ascending: false }),
     supabase.from("db_tables").select("id, name, icon, updated_at").eq("space_id", id).is("deleted_at", null).order("created_at"),
     supabase.from("space_members").select("user_id, role").eq("space_id", id),
@@ -45,7 +46,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
     <div className="space-y-8">
       <PageHeader
         crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Spaces" }]}
-        title={`${sp.icon || "#"} ${sp.name}`}
+        title={<span className="flex items-center gap-3"><WorkspaceIcon name={sp.name} icon={sp.icon} color={sp.color} size={36} />{sp.name}</span>}
         description={sp.description || undefined}
         actions={<>
           <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
@@ -68,7 +69,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
         <section>
           <h2 className="mb-2 text-sm font-medium">Sub-spaces</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {(kids.data ?? []).map((k) => <li key={k.id as string}><Link href={`/w/${slug}/s/${k.id}`} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-accent"><span aria-hidden>{(k.icon as string) || "#"}</span><span className="truncate">{k.name as string}</span></Link></li>)}
+            {(kids.data ?? []).map((k) => <li key={k.id as string}><Link href={`/w/${slug}/s/${k.id}`} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-accent"><WorkspaceIcon name={k.name as string} icon={k.icon as string} color={k.color as string} size={24} /><span className="truncate">{k.name as string}</span></Link></li>)}
           </ul>
         </section>
       )}
@@ -82,7 +83,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
         <h2 className="mb-2 text-sm font-medium">Tables</h2>
         {(tables.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No tables yet.</p> : (
           <ul className="divide-y divide-border border-y border-border">
-            {(tables.data ?? []).map((t) => <li key={t.id as string}><Link href={`/w/${slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><Table2 className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{t.name as string}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+            {(tables.data ?? []).map((t) => <li key={t.id as string}><Link href={`/w/${slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><Table2 className="size-4 text-dot-green" aria-hidden /><span className="flex-1 truncate font-medium">{t.name as string}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.updated_at as string), { addSuffix: true })}</span></Link></li>)}
           </ul>
         )}
       </section>
@@ -91,7 +92,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
         <h2 className="mb-2 text-sm font-medium">Pages</h2>
         {(pages.data ?? []).length === 0 ? <EmptyState title="No pages yet" hint={canEdit ? "Create the first page in this space." : undefined} /> : (
           <ul className="divide-y divide-border border-y border-border">
-            {(pages.data ?? []).map((p) => <li key={p.id as string}><Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><FileText className="size-4 text-muted-foreground" aria-hidden /><span className="flex-1 truncate font-medium">{(p.title as string) || "Untitled"}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.updated_at as string), { addSuffix: true })}</span></Link></li>)}
+            {(pages.data ?? []).map((p) => <li key={p.id as string}><Link href={`/w/${slug}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><FileText className="size-4 text-dot-blue" aria-hidden /><span className="flex-1 truncate font-medium">{(p.title as string) || "Untitled"}</span><span className="font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.updated_at as string), { addSuffix: true })}</span></Link></li>)}
           </ul>
         )}
       </section>

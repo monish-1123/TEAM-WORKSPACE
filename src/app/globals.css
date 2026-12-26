@@ -8,32 +8,37 @@
    Light is the base; `.dark` on <html> (set by next-themes) swaps the set.
    `data-accent` on <html> swaps the brand accent. `data-density` swaps row heights. */
 :root {
-  --bg: #f5f4fc;
-  --sidebar: #e9e8f8;
-  --selected: #d3e2f9;
-  --pill: #e9e8f8;
-  --view-tab: #e6e5f5;
-  --card: #fdfcff;
-  --line: #dbd9ee;
-  --line-strong: #bfbcdc;
-  --text: #1f1d3a;
-  --text-2: #4c4a68;
-  --text-3: #5c5a78;
-  --action: #8db9f0;
-  --action-text: #1f1d3a;
-  --link: #2c5590;
+  --bg: #ffffff;
+  --sidebar: #f7f6f8;
+  --selected: #e6e2f6;
+  --pill: #efedf2;
+  --view-tab: #f1f0f4;
+  --card: #ffffff;
+  --line: #e6e4ea;
+  --line-strong: #c3c0cb;
+  --text: #1c1a22;
+  --text-2: #55525f;
+  --text-3: #666371;
+  --action: #3b2f7a;
+  --action-text: #ffffff;
+  --link: #2b5fc7;
   --on-color: #ffffff; /* text on a workspace's own colour */
+
+  /* the landing page bands: the same in both themes, like the photo above them */
+  --dusk-indigo: #3b2f7a;
+  --dusk-amber: #f2994a;
+  --dusk-ink: #1c1730;
   --overlay: rgba(0, 0, 0, 0.2);
 
   /* tags (categories) and status pills: background + text */
-  --tag-grey: #e6e5e3;   --tag-grey-fg: #494846;
-  --tag-blue: #d8e2f6;   --tag-blue-fg: #27446f;
-  --tag-brown: #e8e0da;  --tag-brown-fg: #5a4334;
-  --tag-yellow: #ede4c8; --tag-yellow-fg: #5c4a13;
-  --tag-red: #f5e0db;    --tag-red-fg: #7a342a;
-  --tag-purple: #e3daed; --tag-purple-fg: #4c376b;
-  --tag-green: #d5e1d8;  --tag-green-fg: #2b4f38;
-  --tag-orange: #e9d8cc; --tag-orange-fg: #6b4420;
+  --tag-grey: #e9e8ec;   --tag-grey-fg: #4a4852;
+  --tag-blue: #dbe8fd;   --tag-blue-fg: #1d478f;
+  --tag-brown: #efe3d9;  --tag-brown-fg: #6a4227;
+  --tag-yellow: #fcefc0; --tag-yellow-fg: #624a00;
+  --tag-red: #fde0da;    --tag-red-fg: #8f2a17;
+  --tag-purple: #ebe2fb; --tag-purple-fg: #55309a;
+  --tag-green: #d7f1e1;  --tag-green-fg: #17593a;
+  --tag-orange: #fee3cb; --tag-orange-fg: #823c05;
 
   /* font colours and highlights on pages: every pair of them is readable (check-contrast.mjs) */
   --doc-grey: #5f5e5b; --doc-grey-bg: #e6e5e3;
@@ -45,15 +50,15 @@
   --doc-green: #1d6139; --doc-green-bg: #d3e8d8;
   --doc-orange: #8f3f08; --doc-orange-bg: #f7dcc4;
 
-  --dot-grey: #91918e;
-  --dot-blue: #5c85c3;
-  --dot-orange: #b38957;
-  --dot-green: #71967d;
+  --dot-grey: #8d8a96;
+  --dot-blue: #4a7fe0;
+  --dot-orange: #d97706;
+  --dot-green: #2f9e64;
   --dot-red: var(--urgent);
-  --column-grey: #f7f8fa;
-  --column-blue: #f6f9fe;
-  --column-orange: #fbf7f4;
-  --column-green: #f7f9f6;
+  --column-grey: #f6f5f8;
+  --column-blue: #eff5ff;
+  --column-red: #fff2ef;
+  --column-green: #eefaf2;
 
   --font: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
@@ -76,7 +81,7 @@
   --popover-foreground: var(--text);
   --primary: var(--action);
   --primary-foreground: var(--action-text);
-  --primary-soft: var(--tag-blue);
+  --primary-soft: var(--selected);
   --ring: var(--link);
   --secondary: var(--pill);
   --secondary-foreground: var(--text);
@@ -88,23 +93,23 @@
   --surface-sunken: var(--view-tab);
   --border: var(--line);
   --border-strong: var(--line-strong);
-  --input: #fdfcff;
+  --input: #ffffff;
 
-  --success: #3f6b4d;
+  --success: #1f7a4c;
   --success-soft: var(--tag-green);
-  --warning: #855c2b;
+  --warning: #96510a;
   --warning-soft: var(--tag-orange);
-  --danger: #9b2244;
+  --danger: #b3261e;
   --danger-soft: var(--tag-red);
   --destructive: var(--danger);
-  --info: #3d659f;
+  --info: #2b5fc7;
   --info-soft: var(--tag-blue);
 
   --chart-1: var(--primary);
-  --chart-2: var(--dot-green);
+  --chart-2: var(--dot-blue);
   --chart-3: var(--dot-orange);
-  --chart-4: var(--dot-red);
-  --chart-5: var(--dot-grey);
+  --chart-4: var(--dot-green);
+  --chart-5: var(--dot-red);
   --sidebar-foreground: var(--text-2);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -122,42 +127,39 @@
   --radius: var(--radius-control);
   --row-h: var(--row-table);
   --ui-scale: 1;
-  --panel: #e9e8f8;
-  --raised: #fdfcff;
-  --glow: transparent;
-  --action-pressed: #76a7e6;
-  --accent-red: #9b2244;
+  --panel: #f1f0f4;
+  --raised: #ffffff;
+  --action-pressed: #2c2260;
 
-  --soft-green: #e2ecfb;
-  --gold: #f5b69e;
-  --gold-text: #9a4a2b;
-  --urgent: #9b2244;
-  --track: #dddcf1;
+  --gold: #f2994a;
+  --gold-text: #9a4d0a;
+  --urgent: #c0341d;
+  --track: #e4e2ea;
 }
 
 .dark {
-  --bg: #15142a;
-  --sidebar: #1b1a33;
-  --selected: #33426b;
-  --pill: #2b2a49;
-  --view-tab: #292847;
-  --card: #201f3b;
-  --line: #34335a;
-  --line-strong: #4d4c7a;
-  --text: #e9e8f8;
-  --text-2: #bab8d6;
-  --text-3: #a3a1c2;
-  --link: #a9ccf5;
+  --bg: #17161a;
+  --sidebar: #1d1c21;
+  --selected: #38325a;
+  --pill: #2b2a31;
+  --view-tab: #27262c;
+  --card: #1f1e23;
+  --line: #34323a;
+  --line-strong: #5b5865;
+  --text: #f1f0f4;
+  --text-2: #bcb9c4;
+  --text-3: #a19eab;
+  --link: #93b8ff;
   --overlay: rgba(0, 0, 0, 0.55);
 
-  --tag-grey: #605f5d;   --tag-grey-fg: #f7f6f4;
-  --tag-blue: #4c5d83;   --tag-blue-fg: #f7f6f4;
-  --tag-brown: #655549;  --tag-brown-fg: #f7f6f4;
-  --tag-yellow: #786436; --tag-yellow-fg: #fbfaf8;
-  --tag-red: #7d4e44;    --tag-red-fg: #f7f6f4;
-  --tag-purple: #5d4e6f; --tag-purple-fg: #f7f6f4;
-  --tag-green: #47624f;  --tag-green-fg: #f7f6f4;
-  --tag-orange: #735339; --tag-orange-fg: #f7f6f4;
+  --tag-grey: #3b3941;   --tag-grey-fg: #e6e4ea;
+  --tag-blue: #1f3a6e;   --tag-blue-fg: #cfe0ff;
+  --tag-brown: #523a2a;  --tag-brown-fg: #f0d9c7;
+  --tag-yellow: #5a4708; --tag-yellow-fg: #fbe9a6;
+  --tag-red: #6b2a1d;    --tag-red-fg: #ffd5cb;
+  --tag-purple: #45307c; --tag-purple-fg: #e3d7ff;
+  --tag-green: #1b4a33;  --tag-green-fg: #c3efd5;
+  --tag-orange: #6a3a10; --tag-orange-fg: #ffdfc2;
 
   /* font colours and highlights on pages: every pair of them is readable (check-contrast.mjs) */
   --doc-grey: #c3c1be; --doc-grey-bg: #45444f;
@@ -171,34 +173,31 @@
 
   /* dark board colours are not in the reference: faint tints of the same hues */
   --column-grey: var(--sidebar);
-  --column-blue: #1c2027;
-  --column-orange: #231f1b;
-  --column-green: #1c211e;
+  --column-blue: #1a2233;
+  --column-red: #2c1d1b;
+  --column-green: #18261e;
 
-  --success: #93c4a2;
-  --warning: #dcb37f;
-  --danger: #f095aa;
-  --info: #9dbcf0;
+  --success: #6fd09a;
+  --warning: #f5b06a;
+  --danger: #ff9d8a;
+  --info: #93b8ff;
 
   --lift: 0 0 0 1px var(--line);
   --shadow-xs: none;
   --shadow-sm: 0 0 0 1px var(--line);
   --shadow-lg: 0 0 0 1px var(--line), 0 16px 40px -16px rgba(0, 0, 0, 0.5);
-  --panel: #292847;
-  --raised: #282747;
-  --input: #111022;
-  --glow: transparent;
+  --panel: #27262c;
+  --raised: #26252b;
+  --input: #131216;
   --ring: var(--link);
 
-  --soft-green: #28325a;
-  --action: #8db9f0;
-  --action-pressed: #76a7e6;
-  --action-text: #15142a;
-  --gold: #f5b69e;
-  --gold-text: #f5b69e;
-  --urgent: #f095aa;
-  --accent-red: #f095aa;
-  --track: #37365c;
+  --action: #6f5ee6;
+  --action-pressed: #5b4bcf;
+  --action-text: #ffffff;
+  --gold: #f2a65a;
+  --gold-text: #f5b06a;
+  --urgent: #ff9d8a;
+  --track: #3a3842;
 }
 
 /* Accents. Each sets the brand roles for light, then dark. */
@@ -247,9 +246,11 @@ html[data-density="compact"] { --row-h: 2rem; }
   --color-dot-red: var(--dot-red);
   --color-column-grey: var(--column-grey);
   --color-column-blue: var(--column-blue);
-  --color-column-orange: var(--column-orange);
+  --color-column-red: var(--column-red);
   --color-column-green: var(--column-green);
-  --color-soft-green: var(--soft-green);
+  --color-dusk-indigo: var(--dusk-indigo);
+  --color-dusk-amber: var(--dusk-amber);
+  --color-dusk-ink: var(--dusk-ink);
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
   --color-urgent: var(--urgent);
@@ -346,7 +347,7 @@ body {
 .doc-title { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; }
 @media (max-width: 767px) { .doc-title { font-size: 32px; line-height: 38px; } }
 
-/* the action blue is too dim for text on a dark page */
+/* the button indigo is too dim for text on a dark page */
 html:not([data-accent]) .text-primary { color: var(--link); }
 ::selection { background: var(--tag-blue); color: var(--tag-blue-fg); }
 

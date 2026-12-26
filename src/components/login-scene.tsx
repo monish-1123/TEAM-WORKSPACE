@@ -4,22 +4,24 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react
 import { useEffect, useRef, useState } from "react";
 import { Check, SendHorizontal } from "lucide-react";
 import { ease } from "@/lib/motion";
+import { barColor } from "@/lib/progress";
+import { LabelChip } from "./label-chip";
 
-type ChipData = { t: string; p: number; pos: string; d: number; tag?: string };
+type ChipData = { t: string; p: number; pos: string; d: number; tag?: string; tone?: React.ComponentProps<typeof LabelChip>["tone"] };
 const chips: ChipData[] = [
   { t: "Fix the bug", p: 70, pos: "left-[2%] top-[10%]", d: 5.2 },
-  { t: "Reply to sponsor", p: 35, pos: "left-[2%] top-[40%]", d: 6.4, tag: "Blocked" },
+  { t: "Reply to sponsor", p: 35, pos: "left-[2%] top-[40%]", d: 6.4, tag: "Blocked", tone: "danger" },
   { t: "Sleep (optional)", p: 0, pos: "left-[2%] top-[70%]", d: 7.3 },
   { t: "Update the README", p: 55, pos: "left-[16%] top-[24%] max-xl:hidden", d: 6.1 },
-  { t: "Learn Kubernetes", p: 3, pos: "left-[16%] top-[56%] max-xl:hidden", d: 6.8, tag: "Someday" },
+  { t: "Learn Kubernetes", p: 3, pos: "left-[16%] top-[56%] max-xl:hidden", d: 6.8, tag: "Someday", tone: "primary" },
   { t: "Rename final_v2_REAL", p: 90, pos: "left-[16%] top-[82%] max-xl:hidden", d: 5.5 },
-  { t: "Demo in 5 minutes", p: 90, pos: "right-[2%] top-[14%]", d: 5.8, tag: "Panic" },
+  { t: "Demo in 5 minutes", p: 90, pos: "right-[2%] top-[14%]", d: 5.8, tag: "Panic", tone: "warning" },
   { t: "Who broke main?", p: 10, pos: "right-[2%] top-[44%]", d: 6.9 },
   { t: "Buy snacks for meeting", p: 60, pos: "right-[2%] top-[72%]", d: 6.2 },
   { t: "Reply all (regret)", p: 20, pos: "right-[16%] top-[28%] max-xl:hidden", d: 7.1 },
-  { t: "Make it pop", p: 40, pos: "right-[16%] top-[60%] max-xl:hidden", d: 5.9, tag: "Vague" },
+  { t: "Make it pop", p: 40, pos: "right-[16%] top-[60%] max-xl:hidden", d: 5.9, tag: "Vague", tone: "info" },
   { t: "Fix typo in typo fix", p: 75, pos: "right-[16%] top-[84%] max-xl:hidden", d: 6.6 },
-  { t: "Touch grass", p: 0, pos: "left-[41%] top-[2%] max-xl:hidden", d: 6.3, tag: "Overdue" },
+  { t: "Touch grass", p: 0, pos: "left-[41%] top-[2%] max-xl:hidden", d: 6.3, tag: "Overdue", tone: "danger" },
   { t: "Meeting that could be an email", p: 50, pos: "left-[36%] bottom-[9%] max-xl:hidden", d: 7.4 },
 ];
 
@@ -49,7 +51,7 @@ function Eye({ mx, my }: { mx: ReturnType<typeof useSpring>; my: ReturnType<type
 }
 
 function Confetti() {
-  const colors = ["bg-primary", "bg-warn", "bg-ink", "bg-bad"];
+  const colors = ["bg-primary", "bg-gold", "bg-dot-blue", "bg-dot-green"];
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2" aria-hidden>
       {Array.from({ length: 36 }, (_, i) => {
@@ -160,7 +162,7 @@ function Tick({ watching }: { watching: boolean }) {
   );
 }
 
-function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
+function Chip({ t, p, pos, d, tag, tone, i }: ChipData & { i: number }) {
   const [done, setDone] = useState(false);
   // Every chip randomly finishes itself, gloats for a moment, then un-finishes.
   useEffect(() => {
@@ -189,21 +191,21 @@ function Chip({ t, p, pos, d, tag, i }: ChipData & { i: number }) {
       >
         <div className="flex items-center gap-2">
           <motion.span
-            animate={{ backgroundColor: done ? "var(--primary)" : "transparent" }}
-            className={`grid size-4 shrink-0 place-items-center rounded border ${done ? "border-primary" : "border-line"}`}
+            animate={{ backgroundColor: done ? "var(--success)" : "transparent" }}
+            className={`grid size-4 shrink-0 place-items-center rounded border ${done ? "border-success" : "border-border-strong"}`}
           >
             {done && (
               <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 600, damping: 18 }}>
-                <Check className="size-3 text-primary-foreground" strokeWidth={3} />
+                <Check className="size-3 text-background" strokeWidth={3} />
               </motion.span>
             )}
           </motion.span>
           <span className={`truncate text-xs font-medium transition-colors ${done ? "text-ink-3 line-through" : ""}`}>{t}</span>
         </div>
-        {tag && <span className="mt-2 inline-block rounded bg-sunken px-1.5 py-0.5 text-[11px] text-ink-2">{tag}</span>}
+        {tag && <div className="mt-2"><LabelChip tone={tone}>{tag}</LabelChip></div>}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
-            <motion.div className="h-full rounded-full bg-primary" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />
+            <motion.div className={`h-full rounded-full ${barColor(pct)}`} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: done ? 0.5 : 1.4, ease }} />
           </div>
           <span className="font-mono text-[10px] tabular-nums text-ink-3">{pct}%</span>
         </div>
@@ -241,7 +243,7 @@ function Marquee() {
 export function LoginScene({ children }: { children: React.ReactNode }) {
   const [watching, setWatching] = useState(false);
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-12">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-column-blue px-6 py-12">
       <div
         aria-hidden
         className="absolute inset-0 [background-image:radial-gradient(var(--subtle-foreground)_1px,transparent_1.2px)] opacity-25 [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"

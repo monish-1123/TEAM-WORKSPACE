@@ -31,11 +31,11 @@ export async function getHome(userId: string, tz: string) {
   const open = rows.filter((r) => r.status !== "done" && ws.has(r.tasks.workspace_id))
     .sort((a, b) => (a.tasks.due_date ?? "9999").localeCompare(b.tasks.due_date ?? "9999") || RANK[a.tasks.priority] - RANK[b.tasks.priority]);
   const toTask = (r: Row): HomeTask => {
-    const x = r.tasks, days = x.due_date ? daysUntil(x.due_date, zone) : null;
+    const x = r.tasks, w = ws.get(x.workspace_id)!, days = x.due_date ? daysUntil(x.due_date, zone) : null;
     const due = days === null ? (x.priority === "urgent" || x.priority === "high" ? `${x.priority === "urgent" ? "Urgent" : "High"} priority` : "No date")
       : days < 0 ? "Overdue" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : format(x.due_date!, { day: "numeric", month: "short" });
     return {
-      id: x.id, userId, title: x.title, slug: ws.get(x.workspace_id)!.slug, workspace: ws.get(x.workspace_id)!.name,
+      id: x.id, userId, title: x.title, slug: w.slug, workspace: w.name, icon: w.icon, color: w.kind === "personal" ? "var(--primary)" : w.color,
       space: x.space_id ? spaceName.get(x.space_id) ?? null : null, priority: x.priority, status: r.status, progress: r.progress, note: r.note,
       due, date: x.due_date, days, urgent: (days !== null && days <= 0) || x.priority === "urgent",
     };

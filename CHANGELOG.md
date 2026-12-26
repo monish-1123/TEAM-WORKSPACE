@@ -9,7 +9,8 @@
 - Tasks can sit in a space (and are then seen by those who can see the space, and by the people on them), repeat daily, on weekdays, weekly or monthly, and be shown as a list, a board or a calendar.
 - Type @ in a task comment to mention someone; it shows under Mentions in their inbox.
 - A shared task's progress bar has one piece per person, so you see who is done and not only the average.
-- Landing page: the preview shows the app as it is now, a shared task instead of six feature cards, and only claims that are true (no "nudge when something is due soon").
+- Landing page: a 16-second video shows the app in use (it plays without sound, and only while it is on screen), a shared task instead of six feature cards, and only claims that are true (no "nudge when something is due soon").
+- New colours: white (or neutral charcoal) instead of lavender and navy, indigo buttons, and amber, blue, terracotta and green that mean something: due dates, status, people, teams and spaces. A space shows the colour picked for it, which its settings can change. The site opens in light mode until someone picks another theme.
 - Home and My day open with the date and your numbers in one line instead of a greeting and boxes; a team's page has no banner.
 - Page history: the last 30 versions, each can be brought back. A page someone else saved in the meantime is no longer overwritten.
 - Tasks, comments, checklists, pages and the bell update by themselves.

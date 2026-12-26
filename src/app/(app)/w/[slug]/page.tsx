@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Lock, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck, Table2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { WorkspaceIcon } from "@/components/workspace-icon";
 import { requireUser } from "@/lib/auth";
@@ -51,7 +51,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
             {w.description && <p className="mt-1 text-sm text-muted-foreground">{w.description}</p>}
             <p className="mt-1 text-sm text-muted-foreground">{memberCount} {memberCount === 1 ? "member" : "members"} · {openTasks} open {openTasks === 1 ? "task" : "tasks"} · {w.members_can_create_tasks ? "Every member" : "Only an admin"} can create tasks</p>
           </div>
-          <span className="rounded-sm bg-tag-grey px-1.5 py-0.5 text-xs font-medium text-tag-grey-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
+          <span className="rounded-sm bg-tag-purple px-1.5 py-0.5 text-xs font-medium text-tag-purple-fg">You are {role === "admin" ? "an admin" : `a${role === "owner" ? "n" : ""} ${role}`}</span>
           {canManage && <Link href={`/w/${w.slug}/settings`} className="rounded-md border border-border px-2.5 py-1 text-sm transition-colors hover:bg-accent">Settings</Link>}
           {role !== "owner" && <LeaveButton slug={w.slug} name={w.name} />}
         </div>
@@ -67,7 +67,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
           <ul className="divide-y divide-border border-y border-border">
             {list.map((s) => (
               <li key={s.id}><Link href={`/w/${w.slug}/s/${s.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent">
-                <span className="text-base" aria-hidden>{s.icon || "#"}</span>
+                <WorkspaceIcon name={s.name} icon={s.icon} color={s.color} size={24} />
                 <span className="flex-1 truncate font-medium">{s.name}</span>
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   {s.access === "admins" ? <ShieldCheck className="size-3.5" aria-hidden /> : s.access === "private" ? <Lock className="size-3.5" aria-hidden /> : null}
@@ -83,7 +83,7 @@ export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]
         <section>
           <h2 className="mb-3 text-sm font-medium">Tables</h2>
           <ul className="divide-y divide-border border-y border-border">
-            {tables.map((t) => <li key={t.id as string}><Link href={`/w/${w.slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent"><span aria-hidden>{(t.icon as string) || "▦"}</span><span className="truncate font-medium">{t.name as string}</span></Link></li>)}
+            {tables.map((t) => <li key={t.id as string}><Link href={`/w/${w.slug}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-accent">{t.icon ? <span aria-hidden>{t.icon as string}</span> : <Table2 className="size-4 text-dot-green" aria-hidden />}<span className="truncate font-medium">{t.name as string}</span></Link></li>)}
           </ul>
         </section>
       )}

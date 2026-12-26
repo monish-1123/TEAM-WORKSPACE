@@ -7,7 +7,7 @@ import type { DailyCheckin } from "@/lib/types";
 import { useFormAction } from "@/lib/use-form-action";
 import { saveCheckin } from "./actions";
 
-const moods = [Frown, Meh, Smile, SmilePlus, Laugh];
+const moods = [[Frown, "text-danger"], [Meh, "text-dot-orange"], [Smile, "text-dot-grey"], [SmilePlus, "text-dot-blue"], [Laugh, "text-dot-green"]] as const;
 const area = "w-full rounded-lg border border-line bg-surface p-3 text-sm";
 
 export function CheckinForm({ checkin }: { checkin: DailyCheckin | null }) {
@@ -29,10 +29,10 @@ export function CheckinForm({ checkin }: { checkin: DailyCheckin | null }) {
           <legend className="text-sm font-medium">Mood</legend>
           <div className="flex gap-1">
             <input type="radio" name="mood" value="" defaultChecked={!checkin?.mood} className="sr-only" aria-label="No mood" />
-            {moods.map((Icon, i) => (
+            {moods.map(([Icon, tint], i) => (
               <label key={i} className="cursor-pointer">
                 <input type="radio" name="mood" value={i + 1} defaultChecked={checkin?.mood === i + 1} className="peer sr-only" aria-label={`Mood ${i + 1} of 5`} />
-                <span className="grid size-9 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-sunken peer-checked:bg-primary-soft peer-checked:text-tag-blue-fg peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                <span className={`grid size-9 place-items-center rounded-lg transition-colors hover:bg-sunken peer-checked:bg-primary-soft peer-focus-visible:outline-2 peer-focus-visible:outline-primary ${tint}`}>
                   <Icon className="size-5" strokeWidth={1.5} />
                 </span>
               </label>

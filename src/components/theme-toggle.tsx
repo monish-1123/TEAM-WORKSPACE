@@ -28,7 +28,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <ToggleGroup value={[mounted ? (theme ?? "system") : "system"]} aria-label="Theme" variant="outline" size="sm">
+    <ToggleGroup value={[mounted ? (theme ?? "light") : "light"]} aria-label="Theme" variant="outline" size="sm">
       {([["light", "Light", Sun], ["system", "System", Monitor], ["dark", "Dark", Moon]] as const).map(([value, label, Icon]) => (
         <ToggleGroupItem key={value} value={value} aria-label={label} onClick={(e) => change(value, e)}><Icon className="size-4" strokeWidth={1.75} /></ToggleGroupItem>
       ))}

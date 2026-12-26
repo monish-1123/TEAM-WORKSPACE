@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronRight, Folder, Leaf, Lock, Plus, ShieldCheck, User } from "lucide-react";
+import { colorOf } from "@/lib/colors";
 import { isCurrent, workspaceNav, type NavItem } from "@/lib/nav";
 import { remember, useRemembered } from "@/lib/use-remembered";
 import { hasRole, PERSONAL } from "@/lib/workspaces-client";
@@ -11,12 +12,12 @@ import type { RailWorkspace } from "./workspace-rail";
 
 const ICONS: Record<string, typeof Folder> = { "📖": BookOpen, "📚": BookOpen, "🌿": Leaf, "🍃": Leaf, "🧬": Leaf, "👤": User };
 
-function SpaceIcon({ icon, access }: { icon: string; access: string }) {
+function SpaceIcon({ name, color, icon, access }: SpaceNode) {
   const Icon = ICONS[icon] ?? (access === "private" ? Lock : Folder);
-  return <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />;
+  return <span style={{ background: colorOf(name, color) }} className="grid size-[18px] shrink-0 place-items-center rounded-[5px] text-on-color" aria-hidden><Icon className="size-3" strokeWidth={2} /></span>;
 }
 
-export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; access: string; canAdd?: boolean };
+export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; color: string; access: string; canAdd?: boolean };
 
 /** One row: an arrow that folds what is inside, the link itself, and a + to add a space in it. */
 function Branch({ id, startOpen, active, strong = active, href, icon, name, badge, addHref, children }: {
@@ -44,7 +45,7 @@ function Branch({ id, startOpen, active, strong = active, href, icon, name, badg
 function Space({ node, all, activeId }: { node: SpaceNode; all: SpaceNode[]; activeId?: string }) {
   const kids = all.filter((s) => s.parentId === node.id);
   return (
-    <Branch id={node.id} startOpen active={activeId === node.id} href={`/w/${node.slug}/s/${node.id}`} name={node.name} icon={<SpaceIcon icon={node.icon} access={node.access} />}
+    <Branch id={node.id} startOpen active={activeId === node.id} href={`/w/${node.slug}/s/${node.id}`} name={node.name} icon={<SpaceIcon {...node} />}
       badge={node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && ICONS[node.icon] ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
       addHref={node.canAdd ? `/w/${node.slug}/spaces/new?parent=${node.id}` : undefined}>
       {kids.length > 0 && kids.map((k) => <Space key={k.id} node={k} all={all} activeId={activeId} />)}

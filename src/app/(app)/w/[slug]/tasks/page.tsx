@@ -8,7 +8,7 @@ import { TaskRows, type Face } from "@/components/task-rows";
 import { btnPrimary } from "@/components/ui";
 import { ViewTabLink } from "@/components/view-tabs";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
-import { isOverdue, todayIn } from "@/lib/dates";
+import { daysUntil, dueTone, isOverdue, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { finished, openFirst } from "@/lib/task-column";
 import type { Profile, Status, TaskOverview } from "@/lib/types";
@@ -45,13 +45,13 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
     supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", tab === "archived").order("due_date", { ascending: true, nullsFirst: false }),
     supabase.from("task_assignees").select("task_id, user_id, status, progress, note, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id).order("user_id"),
     supabase.from("profiles").select("id, full_name, avatar_url"),
-    supabase.from("spaces").select("id, name").eq("workspace_id", workspace.id),
+    supabase.from("spaces").select("id, name, color").eq("workspace_id", workspace.id),
   ]);
   if (t.error) return <EmptyState title="Couldn't load tasks" hint={t.error.message} />;
 
   const personal = workspace.kind === "personal"; // every task in there is your own, so who it is for says nothing
   const people = new Map(((p.data ?? []) as Pick<Profile, "id" | "full_name" | "avatar_url">[]).map((x) => [x.id, x]));
-  const spaces = new Map((s.data ?? []).map((x) => [x.id as string, x.name as string]));
+  const spaces = new Map((s.data ?? []).map((x) => [x.id as string, { name: x.name as string, color: x.color as string }]));
   const faces = new Map<string, Face[]>();
   if (!personal) for (const r of a.data ?? []) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: r.user_id, name: people.get(r.user_id)?.full_name ?? "?", url: people.get(r.user_id)?.avatar_url ?? null, progress: r.progress }]);
   const parts = new Map<string, { user_id: string; status: Status; progress: number; note: string }[]>();
@@ -97,7 +97,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
         <TaskBoard me={user.id} tasks={tasks.map((x): BoardTask => {
           const all = parts.get(x.id) ?? [], own = all.find((r) => r.user_id === user.id);
           return {
-            id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, priority: x.priority, due: x.due_date && format(new Date(x.due_date + "T00:00:00"), "d MMM"), late: !finished(x) && isOverdue(x.due_date, tz),
+            id: x.id, title: x.title, href: `/w/${slug}/tasks/${x.id}`, priority: x.priority, due: x.due_date && format(new Date(x.due_date + "T00:00:00"), "d MMM"), tone: x.due_date && !finished(x) ? dueTone(daysUntil(x.due_date, tz)) : "neutral",
             place: x.space_id ? spaces.get(x.space_id) : undefined, mine: own ?? null, others: all.filter((r) => r !== own).map((r) => r.status), faces: faces.get(x.id) ?? [],
           };
         })} />

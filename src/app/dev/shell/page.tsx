@@ -7,7 +7,7 @@ import type { HomeTask } from "@/components/home/home-tasks";
 export default function DevShell() {
   if (process.env.NODE_ENV === "production") notFound();
   const task = (id: number, title: string, workspace: string, space: string | null, priority: HomeTask["priority"], due: string, urgent = false): HomeTask =>
-    ({ id: String(id), userId: "u", title, slug: "demo", workspace, space, priority, status: "todo", progress: 0, note: "", due, urgent, date: null, days: due === "Today" ? 0 : due === "Tomorrow" ? 1 : null });
+    ({ id: String(id), userId: "u", title, slug: workspace === "Sample Team" ? "team" : "demo", workspace, icon: "", color: "#0f766e", space, priority, status: "todo", progress: 0, note: "", due, urgent, date: null, days: due === "Today" ? 0 : due === "Tomorrow" ? 1 : null });
   const tasks = [
     task(1, "Write the field notes", "Sample School", "Science", "urgent", "Today", true),
     task(2, "Read the second section", "Sample School", "History", "high", "Today", true),
@@ -18,13 +18,13 @@ export default function DevShell() {
   return (
     <AppShell userId="" name="Sample Person" email="sample@example.com" avatarUrl={null} isAdmin
       workspaces={[
-        { id: "1", slug: "demo", name: "Sample School", icon: "", color: "#4b5d45", role: "owner", canCreateTasks: true },
-        { id: "2", slug: "team", name: "Sample Team", icon: "", color: "#7a5f33", role: "member" },
+        { id: "1", slug: "demo", name: "Sample School", icon: "", color: "#0f766e", role: "owner", canCreateTasks: true },
+        { id: "2", slug: "team", name: "Sample Team", icon: "", color: "#0f766e", role: "member" },
       ]}
       spaces={[
-        { id: "a", slug: "demo", parentId: null, name: "Subjects", icon: "📁", access: "private" },
-        { id: "b", slug: "demo", parentId: "a", name: "Science", icon: "🌿", access: "open" },
-        { id: "c", slug: "demo", parentId: "a", name: "History", icon: "📖", access: "open" },
+        { id: "a", slug: "demo", parentId: null, name: "Subjects", icon: "📁", color: "#64748b", access: "private" },
+        { id: "b", slug: "demo", parentId: "a", name: "Science", icon: "🌿", color: "#64748b", access: "open" },
+        { id: "c", slug: "demo", parentId: "a", name: "History", icon: "📖", color: "#64748b", access: "open" },
       ]}
       members={["Ana", "Ben", "Cam", "Dee", "Eli", "Fay"].map((n, i) => ({ slug: "demo", id: n, name: n, url: null, role: i ? "member" : "owner" }))}>
       <HomeView date="Tuesday 23 April" tasks={tasks} week={{ done: 3, active: 2, upcoming: 4 }} />

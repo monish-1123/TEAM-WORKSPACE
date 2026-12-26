@@ -40,12 +40,12 @@ export function HomeView({ date, tasks, week }: { date: string; tasks: HomeTask[
           <span className="text-xs text-muted-foreground">{week.done} of {total} tasks</span>
         </div>
         <dl className="divide-y divide-border border-b border-border text-sm">
-          {([[week.done, "Completed"], [week.active, "In progress"], [week.upcoming, "Upcoming"]] as const).map(([n, label]) => (
-            <div key={label} className="flex justify-between px-2 py-1.5"><dt className="text-muted-foreground">{label}</dt><dd className="tabular-nums">{n}</dd></div>
+          {([[week.done, "Completed", "bg-dot-green"], [week.active, "In progress", "bg-dot-blue"], [week.upcoming, "Upcoming", "bg-dot-grey"]] as const).map(([n, label, dot]) => (
+            <div key={label} className="flex justify-between px-2 py-1.5"><dt className="flex items-center gap-2 text-muted-foreground"><span className={`size-2 rounded-full ${dot}`} aria-hidden />{label}</dt><dd className="tabular-nums">{n}</dd></div>
           ))}
         </dl>
-        <div className="mt-3 flex items-center gap-2" role="img" aria-label={`${pct}% done, ${week.done} of ${total} tasks`}>
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-track"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>
+        <div className="mt-3 flex items-center gap-2" role="img" aria-label={`${pct}% done, ${week.done} of ${total} tasks, ${week.active} in progress`}>
+          <div className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-track"><div className="bg-dot-green" style={{ width: `${pct}%` }} /><div className="bg-dot-blue" style={{ width: `${total ? (week.active / total) * 100 : 0}%` }} /></div>
           <span className="text-xs tabular-nums text-muted-foreground">{pct}%</span>
         </div>
       </section>

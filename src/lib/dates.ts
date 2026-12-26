@@ -8,6 +8,9 @@ export function daysUntil(due: string, tz: string): number {
   return Math.round(ms / 86_400_000);
 }
 
+/** The LabelChip tone of a due date: red when late, orange when close, blue this week. */
+export const dueTone = (days: number) => (days < 0 ? "danger" : days <= 2 ? "warning" : days <= 7 ? "primary" : "neutral");
+
 export const isOverdue = (due: string | null, tz: string) => !!due && daysUntil(due, tz) < 0;
 
 export function addDays(day: string, n: number): string {

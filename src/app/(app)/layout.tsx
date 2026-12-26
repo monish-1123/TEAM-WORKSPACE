@@ -15,7 +15,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const [cur, all, { data: sp }, { data: wm }, { data: sm }] = await Promise.all([
     getCurrentUser(),
     getMyWorkspaces(user.id),
-    supabase.from("spaces").select("id, workspace_id, parent_space_id, name, icon, access, position").is("deleted_at", null).is("archived_at", null).order("position").order("name"),
+    supabase.from("spaces").select("id, workspace_id, parent_space_id, name, icon, color, access, position").is("deleted_at", null).is("archived_at", null).order("position").order("name"),
     supabase.from("workspace_members").select("workspace_id, role, profiles(id, full_name, avatar_url)"),
     supabase.from("space_members").select("space_id, role").eq("user_id", user.id),
   ]);
@@ -29,7 +29,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     const { workspace: w, role } = byId.get(s.workspace_id as string)!;
     return canCreateSpaces(w, role) && canEditSpace(role, s.access as string, spaceRole.get(s.id as string));
   };
-  const spaces = (sp ?? []).filter((s) => byId.has(s.workspace_id as string)).map((s) => ({ id: s.id as string, slug: byId.get(s.workspace_id as string)!.workspace.slug, parentId: s.parent_space_id as string | null, name: s.name as string, icon: s.icon as string, access: s.access as string, canAdd: canAdd(s) }));
+  const spaces = (sp ?? []).filter((s) => byId.has(s.workspace_id as string)).map((s) => ({ id: s.id as string, slug: byId.get(s.workspace_id as string)!.workspace.slug, parentId: s.parent_space_id as string | null, name: s.name as string, icon: s.icon as string, color: s.color as string, access: s.access as string, canAdd: canAdd(s) }));
   const members = (wm ?? []).flatMap((r) => {
     const p = r.profiles as unknown as { id: string; full_name: string; avatar_url: string | null } | null;
     const ws = byId.get(r.workspace_id as string)?.workspace.slug;
