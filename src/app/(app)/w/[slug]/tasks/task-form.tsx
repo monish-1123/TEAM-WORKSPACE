@@ -59,7 +59,7 @@ export function TaskForm({ action, slug, task, people, assigned = [], onlyMe, sp
               {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               {picked && !spaces.some((s) => s.id === picked) && <option value={picked}>Its current space</option>}
             </select>
-            <span className="block text-xs text-ink-3">Seen by everyone who can see the space, and by the people assigned below.</span>
+            <span className="block text-xs text-ink-3">In a space, only people who can see it and those assigned below see the task.</span>
           </label>
         )}
       </div>

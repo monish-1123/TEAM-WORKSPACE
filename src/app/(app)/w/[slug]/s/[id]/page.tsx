@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { TaskRows } from "@/components/task-rows";
 import { createClient } from "@/lib/supabase/server";
+import { openFirst } from "@/lib/task-column";
 import type { Space, TaskOverview } from "@/lib/types";
 import { canCreateSpaces, canCreateTasks, requireWs } from "@/lib/workspaces";
 
@@ -31,7 +32,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
   if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
   const mine = (role.data as string | null) ?? "viewer";
   const canEdit = mine === "owner" || mine === "editor";
-  const tasks = (work.data ?? []) as TaskOverview[];
+  const tasks = ((work.data ?? []) as TaskOverview[]).sort(openFirst);
   const isOwner = mine === "owner" || (mem.data ?? []).some((m) => m.user_id === user.id && m.role === "owner");
 
   return (

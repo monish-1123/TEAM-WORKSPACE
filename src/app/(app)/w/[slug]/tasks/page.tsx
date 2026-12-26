@@ -10,6 +10,7 @@ import { ViewTabLink } from "@/components/view-tabs";
 import { canCreateTasks, requireWs } from "@/lib/workspaces";
 import { isOverdue, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { finished, openFirst } from "@/lib/task-column";
 import type { Profile, Status, TaskOverview } from "@/lib/types";
 
 export const metadata = { title: "Tasks" };
@@ -55,7 +56,6 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   if (!personal) for (const r of a.data ?? []) faces.set(r.task_id, [...(faces.get(r.task_id) ?? []), { id: r.user_id, name: people.get(r.user_id)?.full_name ?? "?", url: people.get(r.user_id)?.avatar_url ?? null }]);
   const parts = new Map<string, { user_id: string; status: Status; progress: number; note: string }[]>();
   for (const r of a.data ?? []) parts.set(r.task_id, [...(parts.get(r.task_id) ?? []), r]);
-  const finished = (x: TaskOverview) => x.assignee_count > 0 && x.done_count === x.assignee_count;
 
   const tasks = (t.data as TaskOverview[]).filter((x) => {
     if (q && !x.title.toLowerCase().includes(q)) return false;
@@ -63,7 +63,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
     if (tab === "overdue") return !finished(x) && isOverdue(x.due_date, tz);
     if (tab === "done") return finished(x);
     return true;
-  });
+  }).sort(openFirst);
 
   return (
     <div className="space-y-6">
