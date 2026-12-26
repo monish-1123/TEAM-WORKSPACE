@@ -1,28 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, Check, Columns3, House, LockKeyhole, SunMedium, User } from "lucide-react";
-import { barColor } from "@/lib/progress";
+import { ArrowDown, ArrowRight, Bell, Check, House, Repeat, SunMedium, User } from "lucide-react";
 import { Avatar } from "./avatar";
 import { DemoVideo } from "./demo-video";
 import { GoogleButton } from "./google-button";
+import { RichText } from "./rich-text";
 import { btn, btnQuiet } from "./ui";
 import { APP_NAME } from "@/lib/names";
+import { fromMarkdown } from "@/lib/page-store";
 
 const repo = "https://github.com/monish-1123/TEAM-WORKSPACE";
-const h2 = "text-3xl font-medium leading-tight tracking-tight sm:text-4xl";
+const h2 = "font-display text-balance text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-[2.75rem]";
 
-const stall = [
-  { name: "Aditi", progress: 100, note: "Stall booked" },
-  { name: "Rohan", progress: 100, note: "Posters printed" },
-  { name: "Meera", progress: 60, note: "Waiting for the shirts" },
-  { name: "Dev", progress: 10, note: "Making the volunteer list" },
-];
+const notes = `Everyone is in for Saturday. Before then:
+
+- [x] Book the hall
+- [x] Confirm the sound system
+- [ ] Send the sponsors their stall numbers
+
+| Time | What | Who |
+| --- | --- | --- |
+| 9:30 | Set up the stalls | Dev, Sana |
+| 11:00 | Opening | Aditi |
+| 16:00 | Prizes | Rohan |`;
 
 const features = [
-  [Columns3, "bg-tag-blue text-tag-blue-fg", "List, board or calendar", "See the same tasks by date, by status or on a month. A task can come back every day, week or month."],
   [House, "bg-tag-orange text-tag-orange-fg", "What to do next", "Home lists your own tasks and the ones your teams gave you, with what is due at the top."],
   [Bell, "bg-tag-red text-tag-red-fg", "A summary at the time you pick", "By email or push: what is overdue, due today and in progress."],
-  [LockKeyhole, "bg-tag-purple text-tag-purple-fg", "Pages stay private until you share", "Write notes for yourself, then let a teammate view or edit them. You can bring back any of the last 30 versions."],
+  [Repeat, "bg-tag-blue text-tag-blue-fg", "Tasks that come back", "Every day, on weekdays, every week or every month. The next one appears when everyone on it is done."],
   [SunMedium, "bg-tag-yellow text-tag-yellow-fg", "A one-minute check-in", "Write what you plan to do, then what got done."],
   [User, "bg-tag-green text-tag-green-fg", "A space of your own", "Personal tasks and pages live apart from your teams. Only you can open them."],
 ] as const;
@@ -52,30 +57,22 @@ export function Nav() {
           <a href="#how" className="hover:text-ink">How it works</a>
           <a href={repo} className="hover:text-ink">Open source</a>
         </nav>
-        <Link href="/login" className={`${btnQuiet} h-8 px-3.5`}>Sign in</Link>
+        <Link href="/login" className={`${btnQuiet} h-8 px-3.5 transition-[color,background-color,border-color,transform]! duration-200! hover:border-dusk-indigo hover:bg-dusk-indigo! hover:text-white!`}>Sign in</Link>
       </div>
     </header>
   );
 }
 
-/** One shared task, with each person under their own piece of the bar: what this app does that a plain list does not. */
-function SharedTask() {
+/** A page as the app shows it, with made-up notes. */
+function SamplePage() {
   return (
-    <figure className="rounded-xl border border-line bg-surface p-5 sm:p-6">
-      <figcaption className="flex items-baseline justify-between gap-3">
-        <span className="font-medium">Set up the fest stall</span>
-        <span className="text-xs text-ink-2">2 of 4 done</span>
+    <figure className="rounded-xl border border-line bg-surface p-5 sm:p-7">
+      <figcaption>
+        <span className="block text-2xl font-semibold tracking-tight">Fest meeting notes</span>
+        <span className="mt-1 block font-mono text-xs text-ink-3">Last edited 2 hours ago</span>
       </figcaption>
-      <ul className="mt-6 grid grid-cols-2 gap-x-1 gap-y-6 sm:grid-cols-4">
-        {stall.map((p) => (
-          <li key={p.name}>
-            <div className="h-2 overflow-hidden rounded-full bg-track"><div className={`h-full rounded-full ${barColor(p.progress)}`} style={{ width: `${p.progress}%` }} /></div>
-            <div className="mt-3 flex items-center gap-2 text-sm font-medium"><Avatar name={p.name} url={null} size={24} /> {p.name}</div>
-            <p className="mt-1 pr-3 text-xs text-ink-2">{p.note}</p>
-            <p className="mt-1 font-mono text-xs tabular-nums text-ink-3">{p.progress}%</p>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-4 border-t border-line pt-4 [&>div]:text-sm"><RichText doc={fromMarkdown(notes)} /></div>
+      <p className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-sm"><Avatar name="Meera" url={null} size={24} /> Shared with Meera <span className="ml-auto font-mono text-xs text-ink-3">can edit</span></p>
     </figure>
   );
 }
@@ -83,17 +80,29 @@ function SharedTask() {
 // The photo does not change with the theme, so the text colours over it are fixed.
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-linear-to-r from-[#8190a8] to-[#99a8be] text-dusk-ink">
+    <section className="relative overflow-hidden bg-linear-to-r from-[#8190a8] to-[#99a8be] text-white">
       <Image src="/octopus.jpg" alt="A frazzled cartoon octopus juggling two phones, two laptops and coffee" width={2400} height={1600} preload sizes="(max-width: 640px) 160vw, 100vw" className="absolute bottom-0 left-[-30%] h-auto w-[160%] max-w-none [mask-image:linear-gradient(transparent,black_22%)] sm:left-0 sm:w-full" />
+      <div className="absolute inset-0 bg-[linear-gradient(var(--dusk-night)_240px,transparent_620px)]" aria-hidden />
       <div className="relative mx-auto max-w-4xl px-6 pt-14 pb-[82vw] text-center sm:pb-[50vw]">
-        <p className="rise text-sm font-medium">Free and open source, for college societies</p>
-        <h1 className="rise mt-3 text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl" style={{ animationDelay: "120ms" }}>
-          Your society is not an octopus
+        <p className="rise text-[15px] font-medium sm:text-base">Free and open source, for college societies</p>
+        <h1 className="rise mt-3 text-balance font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl" style={{ animationDelay: "120ms" }}>
+          Run your fest without <span className="text-dusk-amber">eight arms</span>
         </h1>
-        <p className="rise mx-auto mt-5 max-w-xl text-base font-medium sm:text-lg" style={{ animationDelay: "240ms" }}>
-          Give every task a name and a date. See who is doing what, without another status meeting.
+        <p className="rise mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-white/90 sm:text-lg" style={{ animationDelay: "240ms" }}>
+          Split the work into tasks, pick who does each one and set a date. Everyone can see what is done and what is stuck.
         </p>
-        <div className="rise mt-7 flex justify-center [&_button]:bg-dusk-indigo! [&_button]:text-white!" style={{ animationDelay: "360ms" }}><GoogleButton /></div>
+        <div className="rise mt-8 flex flex-wrap items-start justify-center gap-3" style={{ animationDelay: "360ms" }}>
+          <GoogleButton />
+          {/* amber spreads from behind the arrow, and a new arrow drops in */}
+          <a href="#video" className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full border border-white/50 bg-dusk-night/40 px-6 text-base font-medium transition-[color,border-color,transform] duration-300 ease-[var(--ease-out)] hover:-translate-y-1 hover:border-dusk-amber hover:text-dusk-ink active:translate-y-0 active:scale-[0.98]">
+            <span className="absolute right-6 size-4 scale-0 rounded-full bg-dusk-amber transition-transform duration-500 ease-in-out group-hover:scale-[20]" aria-hidden />
+            <span className="relative text-white transition-colors duration-150 group-hover:text-dusk-ink group-hover:delay-150">Watch it work</span>
+            <span className="relative size-4 overflow-hidden" aria-hidden>
+              <ArrowDown className="size-4 transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-full" strokeWidth={2} />
+              <ArrowDown className="absolute inset-0 size-4 -translate-y-full transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-0" strokeWidth={2} />
+            </span>
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -102,20 +111,20 @@ export function Hero() {
 export function Features() {
   return (
     <>
-    <section className="bg-dusk-indigo py-16 sm:py-24"><div className="mx-auto max-w-5xl px-6"><DemoVideo /></div></section>
+    <section id="video" className="scroll-mt-14 bg-dusk-indigo py-16 sm:py-24"><div className="mx-auto max-w-5xl px-6"><DemoVideo /></div></section>
     <section id="features" className="mx-auto max-w-5xl scroll-mt-14 px-6 py-20 sm:py-28">
-      <div className="grid items-center gap-10 lg:grid-cols-[2fr_3fr]">
+      <div className="grid items-center gap-10 lg:grid-cols-[2fr_3fr] [&>*]:min-w-0">
         <div>
-          <h2 className={h2}>One task, several people, no guessing</h2>
-          <p className="mt-4 max-w-md text-ink-2">Everyone on a task gets their own piece of its bar. You see who is done and who needs a hand, and not only an average.</p>
+          <h2 className={h2}>Notes that stay yours until you share them</h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-ink-2">Write meeting notes, plans and checklists. Share a page with a teammate to view or edit, and bring back any of the last 30 versions.</p>
         </div>
-        <SharedTask />
+        <SamplePage />
       </div>
       <dl className="mt-16 divide-y divide-line border-y border-line">
         {features.map(([Icon, tint, title, body]) => (
           <div key={title} className="grid items-center gap-x-8 gap-y-2 py-4 sm:grid-cols-[21rem_1fr]">
-            <dt className="flex items-center gap-3 font-medium"><span className={`grid size-9 shrink-0 place-items-center rounded-md ${tint}`}><Icon className="size-[18px]" strokeWidth={1.75} aria-hidden /></span>{title}</dt>
-            <dd className="text-sm leading-6 text-ink-2">{body}</dd>
+            <dt className="flex items-center gap-3 text-base font-medium"><span className={`grid size-9 shrink-0 place-items-center rounded-md ${tint}`}><Icon className="size-[18px]" strokeWidth={1.75} aria-hidden /></span>{title}</dt>
+            <dd className="text-base leading-relaxed text-ink-2">{body}</dd>
           </div>
         ))}
       </dl>
@@ -133,8 +142,8 @@ export function Steps() {
         {steps.map(([n, t, b]) => (
           <li key={n}>
             <span className="grid size-8 place-items-center rounded-md bg-dusk-amber text-sm font-medium text-dusk-ink">{n}</span>
-            <h3 className="mt-4 text-base font-medium">{t}</h3>
-            <p className="mt-1.5 text-sm text-ink-2">{b}</p>
+            <h3 className="mt-4 text-lg font-medium">{t}</h3>
+            <p className="mt-1.5 text-base leading-relaxed text-ink-2">{b}</p>
           </li>
         ))}
       </ol>
@@ -147,8 +156,11 @@ export function Cta() {
   return (
     <section className="bg-dusk-amber px-6 py-20 text-center text-dusk-ink sm:py-24">
       <h2 className={`${h2} mx-auto max-w-xl`}>Put your next event on one list</h2>
-      <p className="mt-4">Sign in with Google and add your first task.</p>
-      <Link href="/login" className={`${btn} mt-8 h-11 bg-dusk-indigo px-6 text-white hover:bg-dusk-indigo/90`}>Sign in</Link>
+      <p className="mt-4 text-base">Sign in with Google and add your first task.</p>
+      <Link href="/login" className={`${btn} group mt-8 h-12 gap-0! rounded-full! bg-dusk-indigo px-7 text-base text-white shadow-[0_0_0_0_transparent] transition-[box-shadow,transform]! duration-300! hover:-translate-y-1 hover:shadow-[0_16px_28px_-10px_rgb(28_23_48/0.7)]`}>
+        Sign in
+        <span className="grid w-0 justify-items-end overflow-hidden transition-[width] duration-300 ease-[var(--ease-out)] group-hover:w-6" aria-hidden><ArrowRight className="size-4" strokeWidth={2} /></span>
+      </Link>
     </section>
   );
 }

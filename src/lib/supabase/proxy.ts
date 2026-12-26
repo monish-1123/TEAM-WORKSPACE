@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const isPublic = (p: string) =>
   p === "/" || p === "/login" || p.startsWith("/auth/") || p.startsWith("/api/cron/") ||
+  p === "/opengraph-image" || // chat apps fetch it signed out, for link previews
   // design test bench, development only (the page itself also 404s in production)
   (process.env.NODE_ENV !== "production" && p.startsWith("/dev/"));
 

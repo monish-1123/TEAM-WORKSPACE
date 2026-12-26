@@ -233,7 +233,7 @@ function Marquee() {
   const row = excuses.map((e) => `${e}`);
   return (
     <div aria-hidden className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-line bg-canvas/70 py-2 backdrop-blur-sm">
-      <div className="marquee flex w-max gap-10 whitespace-nowrap font-mono text-[11px] text-ink-3">
+      <div className="marquee flex w-max gap-10 whitespace-nowrap font-mono text-xs text-ink-3">
         {[...row, ...row].map((e, i) => <span key={i}>{e} /</span>)}
       </div>
     </div>

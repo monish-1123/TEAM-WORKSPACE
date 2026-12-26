@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,12 @@ import { APP_NAME } from "@/lib/names";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+// headings of the landing and sign-in pages
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
@@ -27,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={cn("h-full", "antialiased", inter.variable, geistMono.variable)}
+      className={cn("h-full", "antialiased", inter.variable, bricolage.variable, geistMono.variable)}
     >
       <body className="min-h-full flex flex-col"><Providers>{children}</Providers></body>
     </html>

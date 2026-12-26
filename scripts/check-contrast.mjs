@@ -77,6 +77,7 @@ function suite(name, map) {
   check(`${name} steps band`, map, "text-2", "tag-blue", 4.5);
   check(`${name} closing band`, map, "dusk-ink", "dusk-amber", 4.5);
   check(`${name} app band`, map, "on-color", "dusk-indigo", 4.5);
+  check(`${name} hero headline`, map, "dusk-amber", "dusk-night", 4.5);
   const hues = ["grey", "blue", "brown", "yellow", "red", "purple", "green", "orange"];
   for (const c of hues) check(`${name} ${c} tag`, map, `tag-${c}-fg`, `tag-${c}`, 4.5);
   for (const bg of ["background", "card", ...hues.map((c) => `doc-${c}-bg`)]) for (const fg of ["text", ...hues.map((c) => `doc-${c}`)]) check(`${name} page text`, map, fg, bg, 4.5);

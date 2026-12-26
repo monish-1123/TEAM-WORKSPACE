@@ -14,7 +14,7 @@ export default function Image() {
           <div style={{ fontSize: 34, fontWeight: 600 }}>{APP_NAME}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Your society is not an octopus.</div>
+          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, whiteSpace: "pre" }}>{"Run your fest\nwithout eight arms."}</div>
           <div style={{ fontSize: 32, color: "#ddd8f5" }}>Tasks, pages and tables. Free for college teams.</div>
         </div>
       </div>

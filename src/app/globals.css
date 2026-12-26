@@ -28,6 +28,7 @@
   --dusk-indigo: #3b2f7a;
   --dusk-amber: #f2994a;
   --dusk-ink: #1c1730;
+  --dusk-night: #2a2163; /* the sky above the photo */
   --overlay: rgba(0, 0, 0, 0.2);
 
   /* tags (categories) and status pills: background + text */
@@ -251,6 +252,7 @@ html[data-density="compact"] { --row-h: 2rem; }
   --color-dusk-indigo: var(--dusk-indigo);
   --color-dusk-amber: var(--dusk-amber);
   --color-dusk-ink: var(--dusk-ink);
+  --color-dusk-night: var(--dusk-night);
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
   --color-urgent: var(--urgent);
@@ -312,6 +314,7 @@ html[data-density="compact"] { --row-h: 2rem; }
 
   --font-sans: var(--font);
   --font-heading: var(--font);
+  --font-display: var(--font-bricolage), var(--font);
   --font-mono: var(--font-geist-mono);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -342,6 +345,13 @@ body {
   line-height: calc(20 / 14);
   -webkit-font-smoothing: antialiased;
 }
+
+/* phones: small text one step bigger, and 16px in fields, or an iPhone zooms in when one is tapped */
+@media (max-width: 639px) {
+  :root { --text-xs: 0.8125rem; --text-sm: 0.9375rem; }
+  body { font-size: 15px; }
+}
+@media (pointer: coarse) { input, textarea, select { font-size: 16px; } }
 
 .page-title { font-family: var(--font); font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .doc-title { font-family: var(--font); font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.015em; overflow-wrap: anywhere; }

@@ -10,8 +10,8 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/login">["
   const failed = typeof sp.error === "string";
   return (
     <div className="w-full rounded-2xl border border-line bg-surface p-8 shadow-lg">
-      <h1 className="page-title">Sign in</h1>
-      <p className="mt-1 text-sm text-ink-2">Use your Google account. Your first sign-in creates your profile.</p>
+      <h1 className="page-title font-display!">Sign in</h1>
+      <p className="mt-1 text-base text-ink-2">Use your Google account. Your first sign-in creates your profile.</p>
       {failed && <p role="alert" className="mt-4 text-sm text-bad">Sign-in failed. Try again.</p>}
       <div className="mt-6"><GoogleButton next={next} /></div>
     </div>
