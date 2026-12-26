@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileText } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { ProgressEditor } from "@/components/progress-editor";
 import { card } from "@/components/ui";
@@ -25,10 +26,12 @@ export default async function MyDayPage() {
   const supabase = await createClient();
   const own = (await getMyWorkspaces(user.id)).find((m) => m.workspace.slug === PERSONAL)?.workspace.id ?? user.id; // someone without a personal space has no tasks here
   const weekAgo = `${addDays(today, -7)}T00:00:00Z`;
-  const [a, c, u] = await Promise.all([
+  const [a, c, u, pages, tables] = await Promise.all([
     supabase.from("task_assignees").select("progress, status, note, tasks!inner(id, title, due_date, archived, workspace_id)").eq("user_id", user.id).eq("tasks.workspace_id", own).eq("tasks.archived", false).neq("status", "done"),
     supabase.from("daily_checkins").select("*").eq("user_id", user.id).gte("day", addDays(today, -60)).order("day", { ascending: false }),
     supabase.from("task_updates").select("status, created_at, tasks!inner(workspace_id)").eq("user_id", user.id).eq("tasks.workspace_id", own).gte("created_at", weekAgo),
+    supabase.from("pages").select("id, title").eq("workspace_id", own).order("updated_at", { ascending: false }).limit(5),
+    supabase.from("db_tables").select("id, name, icon").eq("workspace_id", own).eq("kind", "custom").is("deleted_at", null).order("created_at"),
   ]);
   const rows = (a.data ?? []) as unknown as Row[];
   const checkins = (c.data ?? []) as DailyCheckin[];
@@ -36,12 +39,13 @@ export default async function MyDayPage() {
   const todays = checkins.find((k) => k.day === today) ?? null;
   const yesterday = checkins.find((k) => k.day === addDays(today, -1));
 
-  const overdue: Row[] = [], dueToday: Row[] = [], upcoming: Row[] = [];
+  const overdue: Row[] = [], dueToday: Row[] = [], upcoming: Row[] = [], later: Row[] = [];
   for (const r of rows) {
     const d = r.tasks.due_date ? daysUntil(r.tasks.due_date, tz) : null;
     if (d !== null && d < 0) overdue.push(r);
     else if (d === 0) dueToday.push(r);
     else if (r.status === "in_progress" || (d !== null && d <= 7)) upcoming.push(r);
+    else later.push(r);
   }
 
   const weekStart = addDays(today, -6);
@@ -52,7 +56,7 @@ export default async function MyDayPage() {
     ["Updates this week", String(updates.length)],
     ["Completed this week", String(updates.filter((x) => x.status === "done").length)],
   ];
-  const groups = [["Overdue", overdue], ["Due today", dueToday], ["In progress and next 7 days", upcoming]] as const;
+  const groups = [["Overdue", overdue], ["Due today", dueToday], ["In progress and next 7 days", upcoming], ["Later, or no date", later]] as const;
 
   return (
     <div className="space-y-8">
@@ -83,7 +87,7 @@ export default async function MyDayPage() {
 
       <section className="space-y-6">
         <h2 className="text-sm font-medium">My tasks</h2>
-        {rows.length === 0 && <EmptyState title="Nothing to do" hint="Tasks from your personal space show up here. Team tasks are on Home and Upcoming." />}
+        {rows.length === 0 && <EmptyState title="Nothing to do" hint="Tasks from your personal space show up here. Team tasks are on Home and My tasks." />}
         {groups.map(([label, list]) => list.length > 0 && (
           <div key={label} className="space-y-2">
             <h3 className="text-xs text-ink-2">{label} <span className="font-mono text-ink-3">{list.length}</span></h3>
@@ -101,6 +105,24 @@ export default async function MyDayPage() {
           </div>
         ))}
       </section>
+
+      <section className="space-y-2">
+        <div className="flex items-center justify-between"><h2 className="text-sm font-medium">Latest pages</h2><Link href={`/w/${PERSONAL}/pages`} className="text-sm text-muted-foreground hover:text-foreground">All pages</Link></div>
+        {!pages.data?.length ? <p className="text-sm text-ink-2">No pages yet. Notes you write here stay yours.</p> : (
+          <ul className="divide-y divide-line border-y border-line">
+            {pages.data.map((p) => <li key={p.id as string}><Link href={`/w/${PERSONAL}/pages/${p.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-sunken"><FileText className="size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden /><span className="truncate font-medium">{p.title as string}</span></Link></li>)}
+          </ul>
+        )}
+      </section>
+
+      {!!tables.data?.length && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-medium">Tables</h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {tables.data.map((t) => <li key={t.id as string}><Link href={`/w/${PERSONAL}/t/${t.id}`} className="flex items-center gap-3 px-2.5 py-2 text-sm hover:bg-sunken"><span aria-hidden>{(t.icon as string) || "▦"}</span><span className="truncate font-medium">{t.name as string}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

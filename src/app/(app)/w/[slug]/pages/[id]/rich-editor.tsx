@@ -11,6 +11,7 @@ import { FileCard } from "@/components/file-card";
 import { docClass } from "@/components/markdown";
 import { StickyBar } from "@/components/sticky-bar";
 import { SubmitButton } from "@/components/submit-button";
+import { btnQuiet } from "@/components/ui";
 import { parseChart } from "@/lib/chart";
 import { extensions, FileBlock, MAX_PAGE_BYTES, TOO_LONG, type JSONContent, type PageFile } from "@/lib/page-doc";
 import { useFormAction } from "@/lib/use-form-action";
@@ -52,7 +53,9 @@ export function RichEditor({ id, title, doc, version, viewHref }: { id: string; 
   const router = useRouter();
   const [name, setName] = useState(title);
   const [savedName, setSavedName] = useState(title);
-  const [seenTitle, setSeenTitle] = useState(title);
+  const [seen, setSeen] = useState(version);
+  const [base, setBase] = useState({ version, title, doc }); // the saved page this text started from
+  const [conflict, setConflict] = useState(false);
   const [draft, setDraft] = useState(doc);
   const [changed, setChanged] = useState(false);
   const dirty = changed || name !== savedName;
@@ -95,18 +98,7 @@ export function RichEditor({ id, title, doc, version, viewHref }: { id: string; 
     return true;
   };
 
-  // a newer version arrived from the server: show it, unless something here is still unsaved
-  if (seenTitle !== title) {
-    setSeenTitle(title);
-    if (!dirty) { setSavedName(title); setName(title); }
-  }
-  const adopt = useEffectEvent(() => {
-    if (!editor || editor.isDestroyed || changed) return;
-    if (!editor.schema.nodeFromJSON(doc).eq(editor.state.doc)) editor.commands.setContent(doc, { emitUpdate: false });
-  });
-  useEffect(() => { adopt(); }, [editor, version]);
-
-  const { state, form } = useFormAction(async (prev, data) => {
+  const { state, pending, form } = useFormAction(async (prev, data) => {
     if (uploads) return { ok: false, error: "A file is still being added. Save again when its card is on the page." };
     if (dirty) { // saving unchanged text could undo a teammate's edit
       if (!editor) return { ok: false, error: "The page is still opening. Try again in a moment." };
@@ -114,14 +106,35 @@ export function RichEditor({ id, title, doc, version, viewHref }: { id: string; 
       const json = JSON.stringify(sent);
       if (new Blob([json]).size > MAX_PAGE_BYTES) return { ok: false, error: TOO_LONG };
       data.set("doc", json);
+      data.set("version", base.version);
       const r = await savePage(prev, data);
+      if (r.conflict) { setConflict(true); router.refresh(); } // fetches theirs, for the choice below
       if (!r.ok) return r;
+      setBase({ ...base, version: r.version! });
+      setConflict(false);
       setSavedName(name);
       setChanged(!editor.state.doc.eq(sent)); // typed while saving
     }
     if (data.has("done")) router.push(viewHref);
     return { ok: true };
   });
+
+  // the saved page changed; while saving, wait: it may be this very text coming back
+  if (seen !== version && !pending) {
+    setSeen(version);
+    const mine = version === base.version; // my own save coming back
+    const same = title === base.title && JSON.stringify(doc) === JSON.stringify(base.doc); // only its sharing changed
+    if (mine || same || !dirty) setBase({ version, title, doc });
+    if (!mine && !same && !dirty) { setSavedName(title); setName(title); }
+    if (!mine && !same && dirty) setConflict(true);
+  }
+  const adopt = useEffectEvent(() => {
+    if (!editor || editor.isDestroyed || dirty || conflict) return;
+    if (!editor.schema.nodeFromJSON(doc).eq(editor.state.doc)) editor.commands.setContent(doc, { emitUpdate: false });
+  });
+  useEffect(() => { adopt(); }, [editor, version, conflict]);
+  const takeTheirs = () => { setBase({ version, title, doc }); setSavedName(title); setName(title); setChanged(false); setConflict(false); };
+
   useEffect(() => {
     if (!dirty && !uploads) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -145,8 +158,13 @@ export function RichEditor({ id, title, doc, version, viewHref }: { id: string; 
       />
       {editor && <SelectionMenu editor={editor} />}
       <StickyBar>
-        <SubmitButton>Save</SubmitButton>
-        <FormMessage state={state} />
+        {conflict ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <p><span className="font-medium">Someone else saved this page while you were writing.</span> <span className="text-ink-2">Your text is still here, but it is not saved.</span></p>
+            <button type="submit" name="force" value="1" disabled={pending} className={btnQuiet}>Save mine, keep theirs in the history</button>
+            <button type="button" onClick={takeTheirs} disabled={pending} className={btnQuiet}>Open theirs and drop mine</button>
+          </div>
+        ) : <><SubmitButton>Save</SubmitButton><FormMessage state={state} /></>}
       </StickyBar>
     </form>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { Pencil } from "lucide-react";
+import { History, Pencil } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { RichText } from "@/components/rich-text";
 import { StarButton } from "@/components/star-button";
@@ -47,6 +47,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
         </div>
         <div className="flex items-center gap-2">
         <StarButton kind="page" id={id} starred={!!star.data} />
+        {canEdit && !editing && <Link href={`/w/${slug}/pages/${id}/history`} aria-label="Page history" title="Page history" className={btnQuiet}><History className="size-4" strokeWidth={1.5} aria-hidden /><span className="max-sm:hidden">History</span></Link>}
         {canEdit && (editing
           ? <button type="submit" form="page-editor" name="done" value="1" className={btnQuiet}>Done</button>
           : <Link href={`/w/${slug}/pages/${id}?edit=1`} className={btnQuiet}><Pencil className="size-4" strokeWidth={1.5} /> Edit</Link>)}

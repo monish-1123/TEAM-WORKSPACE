@@ -31,9 +31,10 @@ export async function createPage(_: ActionResult | null, form: FormData): Promis
   redirect(`/w/${workspace.slug}/pages/${data.id}?edit=1`);
 }
 
-const saveSchema = z.object({ id, title: z.string().trim().min(1, "Title is required").max(200), doc: z.string().max(MAX_PAGE_BYTES, TOO_LONG) });
+const saveSchema = z.object({ id, title: z.string().trim().min(1, "Title is required").max(200), doc: z.string().max(MAX_PAGE_BYTES, TOO_LONG), version: z.string().max(40), force: z.string().optional() });
 
-export async function savePage(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+/** `version` is the page's updated_at when this text was opened; a page someone else saved since then is only replaced with `force`. */
+export async function savePage(_: ActionResult | null, form: FormData): Promise<ActionResult & { version?: string; conflict?: boolean }> {
   await requireUser();
   const p = saveSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { ok: false, error: first(p.error) };
@@ -41,11 +42,31 @@ export async function savePage(_: ActionResult | null, form: FormData): Promise<
   try { page = pack(JSON.parse(p.data.doc)); } catch { return { ok: false, error: "This page holds something that can't be saved. Undo the last thing you pasted and try again." }; }
   if (page.content.length > 200000) return { ok: false, error: TOO_LONG };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("pages").update({ title: p.data.title, ...page }).eq("id", p.data.id).select("id");
+  const update = supabase.from("pages").update({ title: p.data.title, ...page }).eq("id", p.data.id);
+  const { data, error } = await (p.data.force ? update : update.eq("updated_at", p.data.version)).select("updated_at");
+  if (error) return { ok: false, error: error.message };
+  if (!data?.length) {
+    const { data: now } = await supabase.from("pages").select("updated_at").eq("id", p.data.id).maybeSingle();
+    if (now && !p.data.force && now.updated_at !== p.data.version) return { ok: false, conflict: true, error: "Not saved: someone else saved this page while you were writing." };
+    return { ok: false, error: "You can't edit this page" };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, version: data[0].updated_at as string };
+}
+
+/** Puts an older version back. The text it replaces goes into the history, like with every save. */
+export async function restorePage(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireUser();
+  const p = z.object({ slug: slugField, page: id, version: id }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { ok: false, error: "Bad version" };
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("page_versions").select("title, content, content_json").eq("id", p.data.version).eq("page_id", p.data.page).maybeSingle();
+  if (!old) return { ok: false, error: "That version is gone. Only the last 30 are kept." };
+  const { data, error } = await supabase.from("pages").update(old).eq("id", p.data.page).select("id");
   if (error) return { ok: false, error: error.message };
   if (!data?.length) return { ok: false, error: "You can't edit this page" };
   revalidatePath("/", "layout");
-  return { ok: true };
+  redirect(`/w/${p.data.slug}/pages/${p.data.page}`);
 }
 
 export async function setVisibility(_: ActionResult | null, form: FormData): Promise<ActionResult> {

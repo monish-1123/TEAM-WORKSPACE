@@ -33,7 +33,7 @@ export function HomeView({ date, greeting, name, dayIndex, tasks, week }: {
             <h2 id="tasks" className={h2}>Your tasks</h2>
             {tasks.length > 0 && <p className={`text-sm ${due ? "text-urgent" : "text-muted-foreground"}`}>{due || "Nothing is due today. Here is what's next."}</p>}
           </div>
-          <Link href="/upcoming" className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">View all <ArrowRight className="size-3.5" strokeWidth={1.5} aria-hidden /></Link>
+          <Link href="/my-tasks" className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">View all <ArrowRight className="size-3.5" strokeWidth={1.5} aria-hidden /></Link>
         </div>
         {tasks.length ? <TaskList tasks={tasks} limit={Math.max(5, late + today)} start /> : (
           <div className="border-y border-border px-2 py-6">

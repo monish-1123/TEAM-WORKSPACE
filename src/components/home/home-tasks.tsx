@@ -16,7 +16,7 @@ export type HomeTask = {
   id: string; userId: string; title: string; slug: string; workspace: string; space: string | null;
   priority: Priority; status: Status; progress: number; note: string;
   due: string; urgent: boolean; // label and whether to draw it in the urgent colour
-  days: number | null; // until it is due; below 0 is overdue
+  date: string | null; days: number | null; // when it is due, and how many days until then; below 0 is overdue
 };
 
 export function saveProgress(t: Pick<HomeTask, "id" | "userId" | "note">, status: Status, progress: number) {

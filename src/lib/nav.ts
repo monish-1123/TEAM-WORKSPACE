@@ -1,4 +1,4 @@
-import { CalendarDays, CheckSquare, FileText, Home, LayoutGrid, Mail, Settings, Star, Sun } from "lucide-react";
+import { CheckSquare, FileText, Home, ListTodo, Mail, Settings, Star, Sun } from "lucide-react";
 import { PERSONAL } from "@/lib/workspaces-client";
 
 export type NavItem = { href: string; label: string; icon: typeof Home; keys?: string };
@@ -7,7 +7,7 @@ export type NavItem = { href: string; label: string; icon: typeof Home; keys?: s
 export const mainNav: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: Home, keys: "G D" },
   { href: "/inbox", label: "Inbox", icon: Mail },
-  { href: "/upcoming", label: "Upcoming", icon: CalendarDays },
+  { href: "/my-tasks", label: "My tasks", icon: ListTodo },
   { href: "/starred", label: "Starred", icon: Star },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -18,7 +18,7 @@ export const workspaceNav = (slug: string, canManage = false): NavItem[] => {
     { href: `/w/${slug}/tasks`, label: "Tasks", icon: CheckSquare, keys: "G T" },
     { href: `/w/${slug}/pages`, label: "Pages", icon: FileText, keys: "G P" },
   ];
-  if (slug === PERSONAL) return [{ href: "/my-day", label: "My day", icon: Sun }, ...work, { href: `/w/${slug}`, label: "Overview", icon: LayoutGrid }];
+  if (slug === PERSONAL) return [{ href: "/my-day", label: "My day", icon: Sun }, ...work];
   return canManage ? [...work, { href: `/w/${slug}/settings`, label: "Workspace settings", icon: Settings }] : work;
 };
 

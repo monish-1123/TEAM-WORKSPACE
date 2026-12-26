@@ -37,7 +37,7 @@ export async function getHome(userId: string, tz: string) {
     return {
       id: x.id, userId, title: x.title, slug: ws.get(x.workspace_id)!.slug, workspace: ws.get(x.workspace_id)!.name,
       space: x.space_id ? spaceName.get(x.space_id) ?? null : null, priority: x.priority, status: r.status, progress: r.progress, note: r.note,
-      due, days, urgent: (days !== null && days <= 0) || x.priority === "urgent",
+      due, date: x.due_date, days, urgent: (days !== null && days <= 0) || x.priority === "urgent",
     };
   };
   const all = open.map(toTask);

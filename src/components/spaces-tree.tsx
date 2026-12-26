@@ -68,7 +68,7 @@ export function PersonalTree() {
   const items = workspaceNav(PERSONAL);
   return (
     <ul>
-      <Branch id={PERSONAL} startOpen active={false} strong={items.some((i) => isCurrent(i.href, pathname))} href={`/w/${PERSONAL}`} name="Personal space" icon={<User className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />}>
+      <Branch id={PERSONAL} startOpen active={false} strong={items.some((i) => isCurrent(i.href, pathname))} href="/my-day" name="Personal space" icon={<User className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />}>
         {items.map((i) => <NavRow key={i.href} item={i} active={isCurrent(i.href, pathname)} />)}
       </Branch>
     </ul>

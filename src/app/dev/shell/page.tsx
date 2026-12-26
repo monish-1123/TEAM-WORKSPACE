@@ -7,7 +7,7 @@ import type { HomeTask } from "@/components/home/home-tasks";
 export default function DevShell() {
   if (process.env.NODE_ENV === "production") notFound();
   const task = (id: number, title: string, workspace: string, space: string | null, priority: HomeTask["priority"], due: string, urgent = false): HomeTask =>
-    ({ id: String(id), userId: "u", title, slug: "demo", workspace, space, priority, status: "todo", progress: 0, note: "", due, urgent, days: due === "Today" ? 0 : due === "Tomorrow" ? 1 : null });
+    ({ id: String(id), userId: "u", title, slug: "demo", workspace, space, priority, status: "todo", progress: 0, note: "", due, urgent, date: null, days: due === "Today" ? 0 : due === "Tomorrow" ? 1 : null });
   const tasks = [
     task(1, "Write the field notes", "Sample School", "Science", "urgent", "Today", true),
     task(2, "Read the second section", "Sample School", "History", "high", "Today", true),

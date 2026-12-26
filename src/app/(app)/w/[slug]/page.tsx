@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Lock, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StatCard } from "@/components/stat-card";
@@ -9,7 +10,6 @@ import type { Space } from "@/lib/types";
 import { getWorkspace, hasRole } from "@/lib/workspaces";
 import { GettingStarted } from "./getting-started";
 import { LeaveButton } from "./leave-button";
-import { PersonalOverview } from "./personal-overview";
 
 export const metadata = { title: "Workspace" };
 
@@ -17,9 +17,9 @@ const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private
 
 export default async function WorkspaceOverview({ params }: PageProps<"/w/[slug]">) {
   const { slug } = await params;
-  const { user, profile } = await requireUser();
+  const { user } = await requireUser();
   const { workspace: w, role } = await getWorkspace(slug, user.id);
-  if (w.kind === "personal") return <PersonalOverview userId={user.id} tz={profile.timezone} workspaceId={w.id} />;
+  if (w.kind === "personal") redirect("/my-day");
   const supabase = await createClient();
   const [members, open, spaces, tablesRes, anyTask, anyPage] = await Promise.all([
     supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", w.id),
