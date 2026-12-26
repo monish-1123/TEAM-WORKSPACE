@@ -19,7 +19,7 @@ export type HomeTask = {
   days: number | null; // until it is due; below 0 is overdue
 };
 
-function save(t: HomeTask, status: Status, progress: number) {
+export function saveProgress(t: Pick<HomeTask, "id" | "userId" | "note">, status: Status, progress: number) {
   const form = new FormData();
   for (const [k, v] of Object.entries({ task_id: t.id, user_id: t.userId, status, progress: String(progress), note: t.note })) form.set(k, v);
   // a dropped connection rejects the action; report it instead of crashing the page
@@ -44,7 +44,7 @@ function Row({ t, start: canStart, onTick }: { t: HomeTask; start: boolean; onTi
     setTicked(true);
     onTick(t.id, true);
     animate(x, 0, { duration: duration.menu, ease });
-    start(async () => { const r = await save(t, "done", 100); if (!r.ok) { setTicked(false); onTick(t.id, false); toast.error(r.error); } });
+    start(async () => { const r = await saveProgress(t, "done", 100); if (!r.ok) { setTicked(false); onTick(t.id, false); toast.error(r.error); } });
   };
   return (
     <li className="relative overflow-hidden border-t border-border">
@@ -127,7 +127,7 @@ export function StartButton({ t }: { t: HomeTask }) {
   const cls = `${btnPrimary} disabled:opacity-60`;
   if (t.status !== "todo") return <Link href={`/w/${t.slug}/tasks/${t.id}`} className={cls}><Play className="size-3.5 fill-current" aria-hidden />Continue</Link>;
   return (
-    <button type="button" className={cls} disabled={pending} onClick={() => start(async () => { const r = await save(t, "in_progress", t.progress); if (r.ok) router.push(`/w/${t.slug}/tasks/${t.id}`); else toast.error(r.error); })}>
+    <button type="button" className={cls} disabled={pending} onClick={() => start(async () => { const r = await saveProgress(t, "in_progress", t.progress); if (r.ok) router.push(`/w/${t.slug}/tasks/${t.id}`); else toast.error(r.error); })}>
       <Play className="size-3.5 fill-current" aria-hidden />Start
     </button>
   );

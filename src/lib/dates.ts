@@ -22,3 +22,14 @@ export function checkinStreak(days: string[], today: string): number {
   while (set.has(d)) { n++; d = addDays(d, -1); }
   return n;
 }
+
+/** "2026-12" plus or minus some months. */
+export const addMonths = (month: string, n: number) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
+
+/** The days of a month page: whole weeks from Monday to Sunday. */
+export function monthDays(month: string): string[] {
+  const back = (new Date(month + "-01T00:00:00Z").getUTCDay() + 6) % 7;
+  const out: string[] = [];
+  for (let d = addDays(month + "-01", -back); out.length % 7 || d.slice(0, 7) <= month; d = addDays(d, 1)) out.push(d);
+  return out;
+}
