@@ -5,6 +5,7 @@ import { FieldTick } from "@/components/field-tick";
 import { flyToSidebar } from "@/components/fly";
 import { StickyBar } from "@/components/sticky-bar";
 import { SubmitButton } from "@/components/submit-button";
+import { REPEATS } from "@/lib/repeat";
 import type { ActionResult, Task } from "@/lib/types";
 import { useFormAction } from "@/lib/use-form-action";
 
@@ -13,10 +14,12 @@ const field = "w-full rounded-lg border border-line bg-surface px-3 text-sm";
 type Person = { id: string; full_name: string };
 type Action = (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
 
-export function TaskForm({ action, slug, task, people, assigned = [], onlyMe }: {
+export function TaskForm({ action, slug, task, people, assigned = [], onlyMe, spaces = [], space }: {
   action: Action; slug: string; task?: Task; people: Person[]; assigned?: string[]; onlyMe?: string; // your id, in your personal space
+  spaces?: { id: string; name: string }[]; space?: string; // the ones to pick from, and the one picked at the start
 }) {
   const { state, form } = useFormAction(action, !task);
+  const picked = task?.space_id ?? space ?? "";
   return (
     <form action={form.action} className="max-w-2xl space-y-5"
       onSubmit={(e) => { if (!task) { const f = e.currentTarget; flyToSidebar(f.querySelector("button[type=submit]") ?? f, String(new FormData(f).get("title") ?? ""), [`/w/${slug}/tasks`, `/w/${slug}`]); } form.onSubmit(e); }}>
@@ -41,6 +44,24 @@ export function TaskForm({ action, slug, task, people, assigned = [], onlyMe }: 
           <span className="text-sm font-medium">Due date</span>
           <input type="date" name="due_date" defaultValue={task?.due_date ?? ""} className={`${field} h-8`} />
         </label>
+        <label className="block space-y-1.5">
+          <span className="text-sm font-medium">Repeat</span>
+          <select name="repeat" defaultValue={task?.repeat ?? ""} className={`${field} h-8`}>
+            <option value="">Does not repeat</option>
+            {Object.entries(REPEATS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        {(spaces.length > 0 || picked) && (
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium">Space</span>
+            <select name="space_id" defaultValue={picked} className={`${field} h-8`}>
+              <option value="">No space</option>
+              {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              {picked && !spaces.some((s) => s.id === picked) && <option value={picked}>Its current space</option>}
+            </select>
+            <span className="block text-xs text-ink-3">Seen by everyone who can see the space, and by the people assigned below.</span>
+          </label>
+        )}
       </div>
       {onlyMe ? <input type="hidden" name="assignees" value={onlyMe} /> : <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Assignees</legend>

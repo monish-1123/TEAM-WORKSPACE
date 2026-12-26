@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { redirect } from "next/navigation";
 import { getAuthUser, getCurrentUser } from "@/lib/auth";
+import { canEditSpace } from "@/lib/spaces";
 import { createClient } from "@/lib/supabase/server";
-import { canCreateSpaces, canCreateTasks, getMyWorkspaces, hasRole } from "@/lib/workspaces";
+import { canCreateSpaces, canCreateTasks, getMyWorkspaces } from "@/lib/workspaces";
 import Loading from "./loading";
 
 async function Shell({ children }: { children: React.ReactNode }) {
@@ -24,10 +25,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const workspaces = mine.map(({ workspace: w, role }) => ({ id: w.id, slug: w.slug, name: w.name, icon: w.icon, color: w.color, role, canCreateTasks: canCreateTasks(w, role), canCreateSpaces: canCreateSpaces(w, role) }));
   const byId = new Map(mine.map((m) => [m.workspace.id, m]));
   const spaceRole = new Map((sm ?? []).map((m) => [m.space_id as string, m.role as string]));
-  // the same rule as space_role() in the database: admins, else your role in the space, else anyone if it is open
   const canAdd = (s: { id: unknown; workspace_id: unknown; access: unknown }) => {
     const { workspace: w, role } = byId.get(s.workspace_id as string)!;
-    return canCreateSpaces(w, role) && (hasRole(role, "admin") || ["owner", "editor"].includes(spaceRole.get(s.id as string) ?? (s.access === "open" ? "editor" : "viewer")));
+    return canCreateSpaces(w, role) && canEditSpace(role, s.access as string, spaceRole.get(s.id as string));
   };
   const spaces = (sp ?? []).filter((s) => byId.has(s.workspace_id as string)).map((s) => ({ id: s.id as string, slug: byId.get(s.workspace_id as string)!.workspace.slug, parentId: s.parent_space_id as string | null, name: s.name as string, icon: s.icon as string, access: s.access as string, canAdd: canAdd(s) }));
   const members = (wm ?? []).flatMap((r) => {

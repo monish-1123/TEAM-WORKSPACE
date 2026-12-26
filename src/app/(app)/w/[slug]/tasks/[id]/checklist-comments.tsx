@@ -1,14 +1,16 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/avatar";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage } from "@/components/form-message";
+import { MentionBox } from "@/components/mention-box";
 import { RelativeTime } from "@/components/relative-time";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
+import { pieces, toSaved, type Person } from "@/lib/mentions";
 import type { ActionResult } from "@/lib/types";
 import { useFormAction } from "@/lib/use-form-action";
 import { addChecklistItem, addComment, deleteChecklistItem, deleteComment, setChecklistItem } from "../actions";
@@ -64,8 +66,13 @@ export function Checklist({ taskId, items, canWrite }: { taskId: string; items: 
   );
 }
 
-export function Comments({ taskId, comments, me, isAdmin, canComment }: { taskId: string; comments: Comment[]; me: string; isAdmin: boolean; canComment: boolean }) {
-  const { state, form } = useFormAction(addComment, true);
+/** `people` are the ones who can be mentioned; none in a personal space. */
+export function Comments({ taskId, comments, people, me, isAdmin, canComment }: { taskId: string; comments: Comment[]; people: Person[]; me: string; isAdmin: boolean; canComment: boolean }) {
+  const picked = useRef(new Map<string, string>());
+  const { state, form } = useFormAction(async (prev, data) => {
+    data.set("body", toSaved(String(data.get("body")), people, picked.current));
+    return addComment(prev, data);
+  }, true);
   return (
     <section className="space-y-3">
       <h2 className="text-sm font-medium">Comments</h2>
@@ -76,7 +83,7 @@ export function Comments({ taskId, comments, me, isAdmin, canComment }: { taskId
               <Avatar name={c.profiles?.full_name ?? "?"} url={c.profiles?.avatar_url ?? null} size={24} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="flex flex-wrap items-baseline gap-x-2"><span className="font-medium">{c.profiles?.full_name || "Someone"}</span><RelativeTime iso={c.created_at} /></p>
-                <p className="mt-1 whitespace-pre-wrap break-words">{c.body}</p>
+                <p className="mt-1 whitespace-pre-wrap break-words">{pieces(c.body).map((x, i) => typeof x === "string" ? x : <span key={i} className="font-medium text-link">@{x.name}</span>)}</p>
               </div>
               {(isAdmin || c.author_id === me) && <RemoveButton label="Delete comment" title="Delete this comment?" onRemove={() => deleteComment(c.id)} />}
             </li>
@@ -86,7 +93,7 @@ export function Comments({ taskId, comments, me, isAdmin, canComment }: { taskId
       {canComment && (
         <form {...form} className="space-y-2">
           <input type="hidden" name="task_id" value={taskId} />
-          <textarea name="body" required maxLength={5000} rows={2} placeholder="Write a comment" aria-label="Comment" className={`${field} block w-full py-2`} />
+          <MentionBox people={people} onPick={(p) => picked.current.set(p.name, p.id)} name="body" required maxLength={5000} rows={2} placeholder={people.length ? "Write a comment. Type @ to mention someone." : "Write a comment"} aria-label="Comment" className={`${field} block w-full py-2`} />
           <SubmitButton className={btnQuiet}>Comment</SubmitButton>
           <FormMessage state={state?.ok ? null : state} />
         </form>

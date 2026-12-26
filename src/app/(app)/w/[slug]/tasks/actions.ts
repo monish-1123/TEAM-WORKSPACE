@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { todayIn } from "@/lib/dates";
 import { detectKind } from "@/lib/links";
+import { REPEATS, type Repeat } from "@/lib/repeat";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { canCreateTasks, hasRole, requireWs } from "@/lib/workspaces";
@@ -18,22 +20,26 @@ const taskSchema = z.object({
   description: z.string().max(20000),
   priority: z.enum(["low", "medium", "high", "urgent"]),
   due_date: z.union([z.literal(""), z.iso.date()]).transform((v) => v || null),
+  repeat: z.union([z.literal(""), z.enum(Object.keys(REPEATS) as [Repeat, ...Repeat[]])]).default("").transform((v) => v || null),
+  space_id: z.union([z.literal(""), z.uuid()]).default("").transform((v) => v || null),
 });
 
-function parseTask(form: FormData) {
+function parseTask(form: FormData, tz: string) {
   const parsed = taskSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" } as const;
   const assignees = z.array(z.uuid()).safeParse(form.getAll("assignees"));
   if (!assignees.success) return { error: "Bad assignee" } as const;
-  return { error: undefined, task: parsed.data, assignees: [...new Set(assignees.data)] } as const;
+  const task = parsed.data;
+  if (task.repeat) task.due_date ??= todayIn(tz); // the rhythm needs a first day
+  return { error: undefined, task, assignees: [...new Set(assignees.data)] } as const;
 }
 
 export async function createTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const slug = slugField.safeParse(form.get("slug"));
   if (!slug.success) return { ok: false, error: "Bad workspace" };
-  const { user, workspace, role } = await requireWs(slug.data);
+  const { user, profile, workspace, role } = await requireWs(slug.data);
   if (!canCreateTasks(workspace, role)) return { ok: false, error: "The workspace owner has not allowed members to create tasks" };
-  const p = parseTask(form);
+  const p = parseTask(form, profile.timezone);
   if (p.error !== undefined) return { ok: false, error: p.error };
   const urls = String(form.get("links") ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const links = z.array(https).max(10).safeParse(urls);
@@ -42,7 +48,7 @@ export async function createTask(_: ActionResult | null, form: FormData): Promis
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("tasks").insert({ ...p.task, workspace_id: workspace.id }).select("id").single();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: p.task.space_id && /row-level security/.test(error.message) ? "You can't add tasks to that space" : error.message };
   // take back a half-made task, or trying again would create it twice
   const undo = async (message: string): Promise<ActionResult> => {
     await supabase.from("tasks").delete().eq("id", data.id);
@@ -63,10 +69,10 @@ export async function createTask(_: ActionResult | null, form: FormData): Promis
 export async function updateTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const slug = slugField.safeParse(form.get("slug"));
   if (!slug.success) return { ok: false, error: "Bad workspace" };
-  await requireWs(slug.data);
+  const { profile } = await requireWs(slug.data);
   const id = z.uuid().safeParse(form.get("id"));
   if (!id.success) return { ok: false, error: "Bad task id" };
-  const p = parseTask(form);
+  const p = parseTask(form, profile.timezone);
   if (p.error !== undefined) return { ok: false, error: p.error };
 
   const supabase = await createClient();

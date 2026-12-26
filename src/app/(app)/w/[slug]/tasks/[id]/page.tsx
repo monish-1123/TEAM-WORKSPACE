@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, formatDistanceToNow } from "date-fns";
-import { ExternalLink, Pencil, Video } from "lucide-react";
+import { ExternalLink, Folder, Pencil, Repeat, Video } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Markdown } from "@/components/markdown";
 import { PriorityBadge } from "@/components/priority-badge";
@@ -13,6 +13,7 @@ import { btnPrimary, btnQuiet, card } from "@/components/ui";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { daysUntil } from "@/lib/dates";
 import { LINK_ICONS, LINK_LABELS } from "@/lib/links";
+import { REPEATS } from "@/lib/repeat";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, TaskAssignee, TaskLink, TaskOverview, TaskUpdate } from "@/lib/types";
 import { AddLinkForm, RemoveLinkButton } from "../link-forms";
@@ -27,7 +28,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
   const { user, profile, workspace, role } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [t, a, l, u, p, star, list, talk] = await Promise.all([
+  const [t, a, l, u, p, star, list, talk, place, mem] = await Promise.all([
     supabase.from("task_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("task_assignees").select("*").eq("task_id", id),
     supabase.from("task_links").select("*").eq("task_id", id).order("created_at"),
@@ -36,7 +37,10 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
     supabase.from("favorites").select("item_id").eq("user_id", user.id).eq("kind", "task").eq("item_id", id).maybeSingle(),
     supabase.from("task_checklist_items").select("id, text, done").eq("task_id", id).order("created_at"),
     supabase.from("comments").select("id, body, author_id, created_at, profiles(full_name, avatar_url)").eq("task_id", id).order("created_at"),
+    supabase.from("tasks").select("spaces(id, name, effective_access, space_members(user_id))").eq("id", id).maybeSingle(),
+    supabase.from("workspace_members").select("user_id, role").eq("workspace_id", workspace.id),
   ]);
+  const space = place.data?.spaces as unknown as { id: string; name: string; effective_access: string; space_members: { user_id: string }[] } | null | undefined;
   const task = t.data as TaskOverview | null;
   if (!task || task.workspace_id !== workspace.id) notFound();
   const isAdmin = hasRole(role, "admin");
@@ -46,6 +50,11 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
   const links = (l.data ?? []) as TaskLink[];
   const updates = (u.data ?? []) as TaskUpdate[];
   const people = new Map(((p.data ?? []) as Person[]).map((x) => [x.id, x]));
+  // offer only people who can open this task; the database tells nobody else, whatever is typed
+  const inside = new Set([...(space?.space_members ?? []).map((m) => m.user_id), ...assignees.map((r) => r.user_id), task.created_by]);
+  const closed = !!space && ["private", "admins"].includes(space.effective_access);
+  const mentionable = personal ? [] : (mem.data ?? []).filter((m) => m.user_id !== user.id && (!closed || inside.has(m.user_id) || hasRole(m.role as string, "admin")))
+    .map((m) => ({ id: m.user_id as string, name: people.get(m.user_id)?.full_name ?? "" })).filter((m) => m.name).sort((x, y) => x.name.localeCompare(y.name));
   const name = (uid: string | null) => (uid && people.get(uid)?.full_name) || "Someone";
   const isAssignee = assignees.some((r) => r.user_id === user.id);
   const meet = links.find((k) => k.kind === "meet");
@@ -67,6 +76,8 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <PriorityBadge priority={task.priority} />
           {task.due_date && <span className={`font-mono text-xs ${dueTone}`}>due {format(new Date(task.due_date + "T00:00:00"), "d MMM yyyy")}</span>}
+          {task.repeat && <span className="inline-flex items-center gap-1 text-xs text-ink-2"><Repeat className="size-3.5" strokeWidth={1.5} aria-hidden />{REPEATS[task.repeat]}</span>}
+          {space && <Link href={`/w/${slug}/s/${space.id}`} className="inline-flex items-center gap-1 text-xs text-ink-2 hover:underline"><Folder className="size-3.5" strokeWidth={1.5} aria-hidden />{space.name}</Link>}
           {task.archived && <span className="text-xs text-ink-3">archived</span>}
         </div>
         <ProgressBar value={task.overall_progress} />
@@ -124,7 +135,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
         {(isAdmin || isAssignee) && <AddLinkForm taskId={id} />}
       </section>
 
-      <Comments taskId={id} comments={(talk.data ?? []) as unknown as Comment[]} me={user.id} isAdmin={isAdmin} canComment={role !== "viewer" || workspace.viewers_can_comment} />
+      <Comments taskId={id} people={mentionable} comments={(talk.data ?? []) as unknown as Comment[]} me={user.id} isAdmin={isAdmin} canComment={role !== "viewer" || workspace.viewers_can_comment} />
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium">Activity</h2>

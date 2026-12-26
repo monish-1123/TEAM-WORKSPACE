@@ -1,34 +1,37 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { FileText, Lock, Plus, Settings, ShieldCheck, Table2 } from "lucide-react";
+import { CheckSquare, FileText, Lock, Plus, Settings, ShieldCheck, Table2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { TaskRows } from "@/components/task-rows";
 import { createClient } from "@/lib/supabase/server";
-import type { Space } from "@/lib/types";
-import { canCreateSpaces, requireWs } from "@/lib/workspaces";
+import type { Space, TaskOverview } from "@/lib/types";
+import { canCreateSpaces, canCreateTasks, requireWs } from "@/lib/workspaces";
 
 export const metadata = { title: "Space" };
 const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private: "Private", admins: "Admins only" };
 
 export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]">) {
   const { slug, id } = await params;
-  const { user, workspace, role: wsRole } = await requireWs(slug);
+  const { user, profile, workspace, role: wsRole } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   // all queries only need the id, so they run together; RLS hides what you cannot see
-  const [spaceRes, kids, pages, tables, mem, role] = await Promise.all([
+  const [spaceRes, kids, pages, tables, mem, role, work] = await Promise.all([
     supabase.from("spaces").select("*").eq("id", id).maybeSingle(),
     supabase.from("spaces").select("id, name, icon, access").eq("parent_space_id", id).is("deleted_at", null).order("position").order("name"),
     supabase.from("pages").select("id, title, icon, updated_at").eq("space_id", id).is("parent_page_id", null).is("deleted_at", null).order("updated_at", { ascending: false }),
     supabase.from("db_tables").select("id, name, icon, updated_at").eq("space_id", id).is("deleted_at", null).order("created_at"),
     supabase.from("space_members").select("user_id, role").eq("space_id", id),
     supabase.rpc("space_role", { sp: id }),
+    supabase.from("task_overview").select("*").eq("space_id", id).eq("archived", false).order("due_date", { ascending: true, nullsFirst: false }),
   ]);
   const sp = spaceRes.data as Space | null;
   if (!sp || sp.workspace_id !== workspace.id || sp.deleted_at) notFound();
   const mine = (role.data as string | null) ?? "viewer";
   const canEdit = mine === "owner" || mine === "editor";
+  const tasks = (work.data ?? []) as TaskOverview[];
   const isOwner = mine === "owner" || (mem.data ?? []).some((m) => m.user_id === user.id && m.role === "owner");
 
   return (
@@ -47,6 +50,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
       {!canEdit && <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">You can read this space but not change it. Ask a space owner for edit access.</p>}
       {canEdit && (
         <div className="flex flex-wrap gap-2">
+          {canCreateTasks(workspace, wsRole) && <Link href={`/w/${slug}/tasks/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><CheckSquare className="size-4" aria-hidden />New task</Link>}
           <Link href={`/w/${slug}/pages/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New page</Link>
           <Link href={`/w/${slug}/t/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Table2 className="size-4" aria-hidden />New table</Link>
           {canCreateSpaces(workspace, wsRole) && <Link href={`/w/${slug}/spaces/new?parent=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Plus className="size-4" aria-hidden />Sub-space</Link>}
@@ -61,6 +65,11 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
           </ul>
         </section>
       )}
+
+      <section>
+        <h2 className="mb-2 text-sm font-medium">Tasks</h2>
+        {tasks.length === 0 ? <p className="text-sm text-muted-foreground">No tasks yet.</p> : <ul className="divide-y divide-line border-y border-line"><TaskRows slug={slug} tasks={tasks} tz={profile.timezone} /></ul>}
+      </section>
 
       <section>
         <h2 className="mb-2 text-sm font-medium">Tables</h2>

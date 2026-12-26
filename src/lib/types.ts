@@ -1,3 +1,5 @@
+import type { Repeat } from "./repeat.ts";
+
 export type Role = "admin" | "member";
 export type Status = "todo" | "in_progress" | "blocked" | "done";
 export type Priority = "low" | "medium" | "high" | "urgent";
@@ -29,6 +31,7 @@ export type Task = {
   description: string;
   priority: Priority;
   due_date: string | null;
+  repeat: Repeat | null;
   archived: boolean;
   created_by: string | null;
   created_at: string;
