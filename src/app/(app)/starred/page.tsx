@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CheckSquare, FileText } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StarButton } from "@/components/star-button";
-import { card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getMyWorkspaces } from "@/lib/workspaces";
@@ -34,7 +33,7 @@ export default async function StarredPage() {
       <h1 className="page-title">Starred</h1>
       {error ? <EmptyState title="Couldn't load your stars" hint={error.message} />
         : items.length === 0 ? <EmptyState title="Nothing starred yet" hint="Press the star on a task or page to keep it here." /> : (
-          <ul className={`${card} divide-y divide-line`}>
+          <ul className={`divide-y divide-line border-y border-line`}>
             {items.map((x) => {
               const Icon = x.kind === "task" ? CheckSquare : FileText;
               return (

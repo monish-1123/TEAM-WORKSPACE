@@ -6,14 +6,14 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import type { Space } from "@/lib/types";
-import { requireWs } from "@/lib/workspaces";
+import { canCreateSpaces, requireWs } from "@/lib/workspaces";
 
 export const metadata = { title: "Space" };
 const ACCESS: Record<string, string> = { open: "Open", closed: "Closed", private: "Private", admins: "Admins only" };
 
 export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]">) {
   const { slug, id } = await params;
-  const { user, workspace } = await requireWs(slug);
+  const { user, workspace, role: wsRole } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
   // all queries only need the id, so they run together; RLS hides what you cannot see
@@ -49,7 +49,7 @@ export default async function SpacePage({ params }: PageProps<"/w/[slug]/s/[id]"
         <div className="flex flex-wrap gap-2">
           <Link href={`/w/${slug}/pages/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"><Plus className="size-4" aria-hidden />New page</Link>
           <Link href={`/w/${slug}/t/new?space=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Table2 className="size-4" aria-hidden />New table</Link>
-          <Link href={`/w/${slug}/spaces/new?parent=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Plus className="size-4" aria-hidden />Sub-space</Link>
+          {canCreateSpaces(workspace, wsRole) && <Link href={`/w/${slug}/spaces/new?parent=${id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-accent"><Plus className="size-4" aria-hidden />Sub-space</Link>}
         </div>
       )}
 

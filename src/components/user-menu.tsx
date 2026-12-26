@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Keyboard, LogOut, Moon, Settings, Shield, Sun, Monitor } from "lucide-react";
+import { Keyboard, LogOut, Moon, Settings, Shield, Sun, Monitor } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Avatar } from "./avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -12,9 +12,8 @@ export function UserMenu({ name, email, avatarUrl, isAdmin, collapsed, onShortcu
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={`flex w-full items-center gap-2.5 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-selected focus-visible:ring-2 focus-visible:ring-ring ${collapsed ? "w-auto justify-center" : ""}`} aria-label="Account menu">
-        <Avatar name={name} url={avatarUrl} size={36} />
-        {collapsed && <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+      <DropdownMenuTrigger className={`flex w-full items-center gap-2.5 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-selected focus-visible:ring-2 focus-visible:ring-ring ${collapsed ? "w-auto justify-center p-0.5 pointer-coarse:p-2" : ""}`} aria-label="Account menu">
+        <Avatar name={name} url={avatarUrl} size={collapsed ? 24 : 36} />
         {!collapsed && (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13px] font-medium leading-4">{name}</span>

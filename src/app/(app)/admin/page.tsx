@@ -1,5 +1,4 @@
 import { EmptyState } from "@/components/empty-state";
-import { card } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -16,7 +15,7 @@ export default async function AdminPage() {
     <div className="space-y-6">
       <h1 className="page-title">Admin</h1>
       <p className="text-sm text-ink-2">Roles, club positions and join dates. New sign-ups start as members.</p>
-      <div className={`${card} divide-y divide-line`}>
+      <div className={`divide-y divide-line border-y border-line`}>
         {(data as Profile[]).map((p) => <MemberRow key={p.id} p={p} />)}
       </div>
     </div>

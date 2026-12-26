@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { AppNotification } from "@/lib/types";
 import { MarkAllButton } from "./mark-all-button";
+import { OpenLink } from "./open-link";
 
 export const metadata = { title: "Inbox" };
 
@@ -44,11 +45,11 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
             <ul className="stagger divide-y divide-border border-y border-border">
               {list.map((n) => (
                 <li key={n.id}>
-                  <Link href={n.url} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
+                  <OpenLink id={n.id} unread={!n.read_at} href={n.url} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
                     <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-primary"}`} />
                     <span className="min-w-0 flex-1"><span className={`block text-sm ${n.read_at ? "" : "font-medium"}`}>{n.title}</span>{n.body && <span className="block truncate text-[13px] text-muted-foreground">{n.body}</span>}</span>
                     <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</span>
-                  </Link>
+                  </OpenLink>
                 </li>
               ))}
             </ul>

@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
 import { Avatar } from "@/components/avatar";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
 import type { Profile } from "@/lib/types";
+import { useFormAction } from "@/lib/use-form-action";
 import { updateMember } from "./actions";
 
-const field = "h-9 rounded-lg border border-line bg-surface px-3 text-sm";
+const field = "h-8 rounded-lg border border-line bg-surface px-3 text-sm";
 
 export function MemberRow({ p }: { p: Profile }) {
-  const [state, action] = useActionState(updateMember, null);
+  const { state, form } = useFormAction(updateMember);
   return (
-    <form action={action} className="flex flex-wrap items-center gap-3 p-4">
+    <form {...form} className="flex flex-wrap items-center gap-3 p-4">
       <input type="hidden" name="id" value={p.id} />
       <div className="flex min-w-48 flex-1 items-center gap-3">
         <Avatar name={p.full_name} url={p.avatar_url} />

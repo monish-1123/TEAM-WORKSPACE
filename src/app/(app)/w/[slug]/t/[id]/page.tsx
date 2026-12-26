@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { requireWs } from "@/lib/workspaces";
-import { TableGrid, type Col, type Row } from "./table-grid";
+import { TableGrid, TableTitle, type Col, type Row } from "./table-grid";
 
 export const metadata = { title: "Table" };
 
@@ -21,7 +21,12 @@ export default async function TablePage({ params }: PageProps<"/w/[slug]/t/[id]"
   if (!table || table.workspace_id !== workspace.id || table.deleted_at) notFound();
   return (
     <div className="space-y-4">
-      <PageHeader crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Tables" }]} title={`${table.icon || "▦"} ${table.name}`} />
+      <PageHeader crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Tables" }]} title={
+        <span className="flex items-center gap-2">
+          <span aria-hidden>{table.icon || "▦"}</span>
+          {canEdit.data === true && table.kind === "custom" ? <TableTitle slug={slug} tableId={id} name={table.name as string} /> : (table.name as string)}
+        </span>
+      } />
       <TableGrid slug={slug} tableId={id} name={table.name as string} canEdit={canEdit.data === true} canDelete={table.kind === "custom"} columns={(cols.data ?? []) as Col[]} rows={(rows.data ?? []) as Row[]} />
     </div>
   );

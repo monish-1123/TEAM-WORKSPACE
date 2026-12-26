@@ -16,10 +16,10 @@ export function StatCard({ label, value, suffix, delta, goodWhenUp = true, spark
   const up = (delta ?? 0) > 0;
   const good = delta ? (up ? goodWhenUp : !goodWhenUp) : true;
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+    <div className="rounded-md border border-border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-end justify-between gap-3">
-        <p className="font-mono text-2xl font-medium tabular-nums"><Num id={label} value={value} suffix={suffix} /></p>
+        <p className="text-2xl font-semibold tabular-nums"><Num id={label} value={value} suffix={suffix} /></p>
         {spark && <Spark data={spark} />}
       </div>
       {delta != null && delta !== 0 && (

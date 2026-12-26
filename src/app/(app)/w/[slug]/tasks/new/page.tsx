@@ -9,7 +9,7 @@ export const metadata = { title: "New task" };
 
 export default async function NewTaskPage({ params }: PageProps<"/w/[slug]/tasks/new">) {
   const { slug } = await params;
-  const { workspace, role } = await requireWs(slug);
+  const { user, workspace, role } = await requireWs(slug);
   if (!canCreateTasks(workspace, role)) notFound();
   const supabase = await createClient();
   const { data } = await supabase.from("workspace_members").select("user_id, profiles(full_name)").eq("workspace_id", workspace.id);
@@ -17,7 +17,7 @@ export default async function NewTaskPage({ params }: PageProps<"/w/[slug]/tasks
   return (
     <div className="space-y-6">
       <PageHeader crumbs={[{ label: workspace.name, href: `/w/${slug}` }, { label: "Tasks", href: `/w/${slug}/tasks` }]} title="New task" />
-      <TaskForm action={createTask} slug={slug} people={people} />
+      <TaskForm action={createTask} slug={slug} people={people} assigned={[user.id]} onlyMe={workspace.kind === "personal" ? user.id : undefined} />
     </div>
   );
 }

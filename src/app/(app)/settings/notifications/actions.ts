@@ -35,18 +35,22 @@ export async function savePushSubscription(input: unknown): Promise<ActionResult
   const s = subSchema.safeParse(input);
   if (!s.success) return { ok: false, error: "Bad subscription" };
   const supabase = await createClient();
-  const { error } = await supabase.from("push_subscriptions").upsert(
+  const { error } = await supabase.from("push_subscriptions").insert(
     { user_id: user.id, endpoint: s.data.endpoint, p256dh: s.data.keys.p256dh, auth: s.data.keys.auth, user_agent: s.data.userAgent ?? null },
-    { onConflict: "endpoint" },
   );
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) return { ok: false, error: error.message };
+  // enabling a device also turns the daily push on
+  const { error: e } = await supabase.from("notification_prefs").upsert({ user_id: user.id, push_enabled: true }, { onConflict: "user_id" });
+  if (e) return { ok: false, error: e.message };
+  revalidatePath("/settings/notifications");
+  return { ok: true };
 }
 
 export async function sendTest(kind: "email" | "push"): Promise<ActionResult> {
   const { user, profile } = await requireUser();
   if (kind === "email") {
     if (!profile.email) return { ok: false, error: "No email on your profile" };
-    const r = await sendEmail(profile.email, "Test from Team Workspace", `This is a test reminder.\n\n${appUrl()}/my-day\n`);
+    const r = await sendEmail(profile.email, "Test from Team Workspace", `This is a test reminder.\n\n${appUrl()}/dashboard\n`);
     return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Email failed" };
   }
   const supabase = await createClient();
@@ -54,7 +58,7 @@ export async function sendTest(kind: "email" | "push"): Promise<ActionResult> {
   if (!data?.length) return { ok: false, error: "Enable push on this device first" };
   let sent = 0, lastError = "";
   for (const s of data) {
-    const r = await sendPush(s, { title: "Team Workspace", body: "Test notification", url: "/my-day" });
+    const r = await sendPush(s, { title: "Team Workspace", body: "Test notification", url: "/dashboard" });
     if (r.ok) sent++;
     else if (r.gone) await supabase.from("push_subscriptions").delete().eq("id", s.id);
     else lastError = r.error ?? "Push failed";

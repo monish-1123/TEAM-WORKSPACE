@@ -40,7 +40,7 @@ export async function createSpace(_: ActionResult | null, form: FormData): Promi
   const kids = [...new Set(p.data.several.split("\n").map((l) => l.trim().slice(0, 80)).filter(Boolean))].slice(0, 30);
   if (kids.length) {
     const { error: e } = await supabase.from("spaces").insert(kids.map((name, i) => ({ ...row(name, { parent_space_id: data.id, position: i }) })));
-    if (e) return { ok: false, error: e.message };
+    if (e) { await supabase.from("spaces").delete().eq("id", data.id); return { ok: false, error: e.message }; } // or trying again would create it twice
   }
   revalidatePath("/", "layout");
   redirect(`/w/${workspace.slug}/s/${data.id}`);
@@ -68,9 +68,16 @@ export async function deleteSpace(slug: string, id: string): Promise<ActionResul
   if (!slugField.safeParse(slug).success || !z.uuid().safeParse(id).success) return { ok: false, error: "Bad request" };
   await requireWs(slug);
   const supabase = await createClient();
-  const { data, error } = await supabase.from("spaces").update({ deleted_at: new Date().toISOString() }).eq("id", id).select("id");
+  // the space and everything below it: `path` holds a space's ancestors and itself
+  // shortcut: a private sub-space the caller cannot see stays behind for its own members, delete by path in a database function if that matters
+  const { data: tree, error: e } = await supabase.from("spaces").select("id, name").contains("path", [id]).is("deleted_at", null);
+  if (e) return { ok: false, error: e.message };
+  const roles = await Promise.all(tree.map((s) => supabase.rpc("space_role", { sp: s.id })));
+  const kept = tree.filter((_, i) => roles[i].data !== "owner");
+  if (!tree.length || kept.some((s) => s.id === id)) return { ok: false, error: "Only the space owner can delete this" };
+  if (kept.length) return { ok: false, error: `You don't own the sub-space "${kept[0].name}", so it can't be deleted with this one. Ask a workspace admin.` };
+  const { error } = await supabase.from("spaces").update({ deleted_at: new Date().toISOString() }).in("id", tree.map((s) => s.id));
   if (error) return { ok: false, error: error.message };
-  if (!data?.length) return { ok: false, error: "Only the space owner can delete this" };
   revalidatePath("/", "layout");
   redirect(`/w/${slug}`);
 }

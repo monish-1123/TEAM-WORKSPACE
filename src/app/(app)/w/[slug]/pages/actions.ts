@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { MAX_PAGE_BYTES, TOO_LONG } from "@/lib/page-doc";
+import { pack } from "@/lib/page-store";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
 import { requireWs } from "@/lib/workspaces";
@@ -29,14 +31,17 @@ export async function createPage(_: ActionResult | null, form: FormData): Promis
   redirect(`/w/${workspace.slug}/pages/${data.id}?edit=1`);
 }
 
-const saveSchema = z.object({ id, title: z.string().trim().min(1, "Title is required").max(200), content: z.string().max(200000) });
+const saveSchema = z.object({ id, title: z.string().trim().min(1, "Title is required").max(200), doc: z.string().max(MAX_PAGE_BYTES, TOO_LONG) });
 
 export async function savePage(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   await requireUser();
   const p = saveSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { ok: false, error: first(p.error) };
+  let page: ReturnType<typeof pack>;
+  try { page = pack(JSON.parse(p.data.doc)); } catch { return { ok: false, error: "This page holds something that can't be saved. Undo the last thing you pasted and try again." }; }
+  if (page.content.length > 200000) return { ok: false, error: TOO_LONG };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("pages").update({ title: p.data.title, content: p.data.content }).eq("id", p.data.id).select("id");
+  const { data, error } = await supabase.from("pages").update({ title: p.data.title, ...page }).eq("id", p.data.id).select("id");
   if (error) return { ok: false, error: error.message };
   if (!data?.length) return { ok: false, error: "You can't edit this page" };
   revalidatePath("/", "layout");

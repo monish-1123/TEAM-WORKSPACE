@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { unreadCount } from "@/app/(app)/inbox/actions";
 
-/** Unread badge. Polls every 60s and when the tab regains focus (Realtime is a later upgrade). */
+/** Unread badge. Polls every 60s, when the tab regains focus and when the inbox marks something read (Realtime is a later upgrade). */
 export function useUnreadCount() {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -14,7 +14,8 @@ export function useUnreadCount() {
     load();
     const t = setInterval(load, 60000);
     window.addEventListener("focus", load);
-    return () => { live = false; clearInterval(t); window.removeEventListener("focus", load); };
+    window.addEventListener("tw-unread", load);
+    return () => { live = false; clearInterval(t); window.removeEventListener("focus", load); window.removeEventListener("tw-unread", load); };
   }, []);
   return n;
 }
@@ -22,9 +23,9 @@ export function useUnreadCount() {
 // The count is passed in so the sidebar and the mobile top bar share one poll.
 export function NotificationBell({ count: n }: { count: number }) {
   return (
-    <Link href="/inbox" aria-label={n ? `Inbox, ${n} unread` : "Inbox"} className="relative grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
-      <Bell className="size-5" strokeWidth={1.5} aria-hidden />
-      {n > 0 && <span aria-hidden className="absolute right-1.5 top-1 size-2 rounded-full bg-urgent" />}
+    <Link href="/inbox" aria-label={n ? `Inbox, ${n} unread` : "Inbox"} className="relative grid size-7 pointer-coarse:size-10 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
+      <Bell className="size-4" strokeWidth={1.5} aria-hidden />
+      {n > 0 && <span aria-hidden className="absolute right-1 top-1 size-1.5 pointer-coarse:right-2.5 pointer-coarse:top-2.5 rounded-full bg-urgent" />}
     </Link>
   );
 }

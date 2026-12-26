@@ -1,13 +1,11 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { Check, CalendarCheck, CheckSquare, FileText, LayoutDashboard, Radar, BellRing } from "lucide-react";
-import { ease } from "@/lib/motion";
-import { CountUp, Reveal } from "./motion";
-import { Decode, MaskedText } from "./text-fx";
+import { BellRing, CalendarCheck, Check, CheckSquare, FileText, LayoutDashboard, User } from "lucide-react";
 import { GoogleButton } from "./google-button";
-import { btnQuiet } from "./ui";
+import { btnPrimary, btnQuiet } from "./ui";
+
+const repo = "https://github.com/monish-1123/TEAM-WORKSPACE";
+const h2 = "text-3xl font-bold leading-tight tracking-tight sm:text-4xl";
 
 const rows = [
   { t: "Hackathon landing page", who: "Aditi, Rohan", pct: 80, due: "Fri" },
@@ -15,76 +13,73 @@ const rows = [
   { t: "Sponsor deck v2", who: "Meera, Dev", pct: 30, due: "Wed" },
   { t: "Club inventory sheet", who: "Sana", pct: 100, due: "Done" },
 ];
-const side = [
-  [LayoutDashboard, "Dashboard"], [CalendarCheck, "My day"], [CheckSquare, "Tasks"], [FileText, "Pages"], [Radar, "Conflict radar"],
-] as const;
+
+const features = [
+  { icon: CheckSquare, title: "Tasks several people can share", body: "Put more than one person on a task. Each sets their own progress, and the task shows the average." },
+  { icon: CalendarCheck, title: "A one-minute check-in", body: "Write what you plan to do, then what got done. Keep your streak going." },
+  { icon: FileText, title: "Pages stay private until you share", body: "Write notes for yourself. Let a teammate view or edit a page when you want to." },
+  { icon: LayoutDashboard, title: "See what is due", body: "Home lists your own tasks and the ones your teams gave you, soonest first." },
+  { icon: BellRing, title: "Reminders before the deadline", body: "Get a morning summary by email or push, and a nudge when something is due soon." },
+  { icon: User, title: "A space of your own", body: "Personal tasks and pages live apart from your teams. Only you can open them." },
+];
+
+const steps = [
+  ["1", "Sign in with Google", "There is no new password. Your first sign-in creates your profile."],
+  ["2", "Add a task", "Name it, pick who is on it and set a due date. Add the Meet or Docs link."],
+  ["3", "Update your part", "Move your progress as you go. The task shows everyone's average."],
+];
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+      <span className="grid size-6 place-items-center rounded-md bg-foreground text-background"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
+      Team Workspace
+    </Link>
+  );
+}
 
 export function Nav() {
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
-      className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-md"
-    >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="flex items-center gap-2 text-[15px] font-medium tracking-tight">
-          <span className="grid size-6 place-items-center rounded-md bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>
-          Team Workspace
-        </Link>
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+        <Logo />
         <nav className="hidden items-center gap-7 text-sm text-ink-2 sm:flex" aria-label="Sections">
-          <a href="#features" className="transition-colors hover:text-ink">Features</a>
-          <a href="#how" className="transition-colors hover:text-ink">How it works</a>
-          <a href="https://github.com/monish-1123/TEAM-WORKSPACE" className="transition-colors hover:text-ink">Open source</a>
+          <a href="#features" className="hover:text-ink">Features</a>
+          <a href="#how" className="hover:text-ink">How it works</a>
+          <a href={repo} className="hover:text-ink">Open source</a>
         </nav>
         <Link href="/login" className={`${btnQuiet} h-8 px-3.5`}>Sign in</Link>
       </div>
-    </motion.header>
+    </header>
   );
 }
 
 function Mockup() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg" aria-hidden>
-      <div className="flex items-center gap-1.5 border-b border-line bg-sunken/60 px-4 py-2.5">
-        {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-line" />)}
-        <span className="mx-auto font-mono text-[11px] text-ink-3">team-workspace / tasks</span>
-      </div>
-      <div className="grid grid-cols-[170px_1fr] max-sm:grid-cols-1">
-        <div className="hidden flex-col gap-0.5 border-r border-line p-3 sm:flex">
-          {side.map(([Icon, label], i) => (
-            <div key={label} className={`flex h-8 items-center gap-2 rounded-md px-2 text-xs ${i === 2 ? "bg-sunken font-medium text-ink" : "text-ink-3"}`}>
-              <Icon className="size-3.5" strokeWidth={1.5} /> {label}
+    <div className="overflow-hidden rounded-xl border border-line bg-surface text-left shadow-lg" aria-hidden>
+      <div className="grid sm:grid-cols-[180px_1fr]">
+        <div className="hidden flex-col gap-0.5 border-r border-line bg-sidebar p-3 sm:flex">
+          {features.slice(0, 4).map(({ icon: Icon }, i) => (
+            <div key={i} className={`flex h-8 items-center gap-2 rounded-md px-2 text-xs ${i === 0 ? "bg-selected font-medium text-ink" : "text-ink-2"}`}>
+              <Icon className="size-3.5" strokeWidth={1.5} /> {["Tasks", "My day", "Pages", "Dashboard"][i]}
             </div>
           ))}
         </div>
-        <div>
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <span className="text-sm font-medium">Tasks</span>
-            <span className="font-mono text-xs text-ink-3">4 open · 1 done</span>
-          </div>
-          <ul className="divide-y divide-line">
-            {rows.map((r, i) => (
-              <motion.li
-                key={r.t}
-                initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.5 + i * 0.1, ease }}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-5 py-3.5"
-              >
+        <div className="p-5 sm:p-8">
+          <p className="text-2xl font-bold tracking-tight">Tasks</p>
+          <p className="mt-1 text-xs text-ink-3">Sample list · 3 open, 1 done</p>
+          <ul className="mt-5 divide-y divide-line border-y border-line">
+            {rows.map((r) => (
+              <li key={r.t} className="grid grid-cols-[1fr_auto] items-center gap-4 py-3 sm:grid-cols-[1fr_8rem_3rem]">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{r.t}</p>
                   <p className="text-xs text-ink-3">{r.who}</p>
                 </div>
-                <span className="text-right font-mono text-xs tabular-nums text-ink-2">{r.due}</span>
-                <div className="col-span-2 flex items-center gap-3">
-                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-sunken">
-                    <motion.div
-                      className="h-full rounded-full bg-primary"
-                      initial={{ width: 0 }} animate={{ width: `${r.pct}%` }}
-                      transition={{ duration: 1.1, delay: 0.8 + i * 0.12, ease }}
-                    />
-                  </div>
-                  <span className="w-9 text-right font-mono text-xs tabular-nums text-ink-2">{r.pct}%</span>
+                <div className="hidden h-1 overflow-hidden rounded-full bg-track sm:block">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${r.pct}%` }} />
                 </div>
-              </motion.li>
+                <span className="text-right text-xs text-ink-2">{r.due}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -93,141 +88,68 @@ function Mockup() {
   );
 }
 
+// The photo does not change with the theme, so the text colours over it are fixed.
 export function Hero() {
   return (
-    <section className="relative mx-auto max-w-6xl px-6 pb-24 pt-20 md:pt-28">
-      <div className="mx-auto max-w-3xl text-center">
-        <motion.p
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}
-          className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-2"
-        >
-          <span className="size-1.5 rounded-full bg-primary" /> Free and open source, built for college societies
-        </motion.p>
-        <motion.h1
-          initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08, ease }}
-          className="mt-6 font-display font-bold text-5xl leading-[1.04] tracking-normal sm:text-7xl"
-        >
-          <Decode text="One calm place for everything your team is doing" />
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.18, ease }}
-          className="mx-auto mt-6 max-w-xl text-base text-ink-2 sm:text-lg"
-        >
-          Assign tasks, track progress, plan the day and keep notes. Everyone sees how the society is doing, without a single status meeting.
-        </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.28, ease }}
-          className="mt-9 flex justify-center"
-        >
-          <GoogleButton />
-        </motion.div>
+    <section className="relative overflow-hidden bg-linear-to-r from-[#8190a8] to-[#99a8be] text-[#15142a]">
+      <Image src="/octopus.jpg" alt="A frazzled cartoon octopus juggling two phones, two laptops and coffee" width={2400} height={1600} preload sizes="(max-width: 640px) 160vw, 100vw" className="absolute bottom-0 left-[-30%] h-auto w-[160%] max-w-none [mask-image:linear-gradient(transparent,black_22%)] sm:left-0 sm:w-full" />
+      <div className="relative mx-auto max-w-4xl px-6 pt-14 pb-[82vw] text-center sm:pb-[50vw]">
+        <p className="rise text-sm font-medium">Free and open source, for college societies</p>
+        <h1 className="rise mt-3 text-balance text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl" style={{ animationDelay: "120ms" }}>
+          Your society is not an octopus.
+        </h1>
+        <p className="rise mx-auto mt-5 max-w-xl text-base font-medium sm:text-lg" style={{ animationDelay: "240ms" }}>
+          Give every task a name and a date. See who is doing what, without another status meeting.
+        </p>
+        <div className="rise mt-7 flex justify-center [&_button]:bg-[#15142a]! [&_button]:text-white!" style={{ animationDelay: "360ms" }}><GoogleButton /></div>
       </div>
-      <motion.div
-        initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.35, ease }}
-        className="mx-auto mt-16 max-w-4xl"
-      >
-        <Mockup />
-      </motion.div>
     </section>
   );
 }
-
-const features = [
-  { icon: CheckSquare, title: "Tasks with real progress", body: "Assign one task to several people. Each updates their own share, and the overall percentage is the average.", span: "md:col-span-2" },
-  { icon: CalendarCheck, title: "A daily check-in", body: "Plan the day, log what got done and keep a streak, in under a minute.", span: "" },
-  { icon: FileText, title: "Private pages, shared on purpose", body: "Notes are private until you share them. Give a teammate view or edit access, nothing more.", span: "" },
-  { icon: LayoutDashboard, title: "A dashboard that reads itself", body: "Who is on track, who is overdue and how the week is going, drawn from the work itself.", span: "md:col-span-2" },
-  { icon: BellRing, title: "Reminders that reach you", body: "A morning digest by email and push, and a nudge before deadlines.", span: "" },
-  { icon: Radar, title: "Conflict radar", body: "Spot open pull requests that touch the same files before they collide.", span: "md:col-span-2" },
-];
 
 export function Features() {
   return (
-    <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
-      <Reveal className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-3">Features</p>
-        <MaskedText text="Everything a society needs, nothing it does not" className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl" />
-      </Reveal>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        {features.map(({ icon: Icon, title, body, span }, i) => (
-          <Reveal key={title} delay={(i % 3) * 0.07} className={span}>
-            <motion.div
-              whileHover={{ y: -3 }} transition={{ duration: 0.25, ease }}
-              className="h-full rounded-2xl border border-line bg-surface p-6 transition-shadow duration-300 hover:shadow-lg"
-            >
-              <span className="grid size-9 place-items-center rounded-lg bg-tag-grey text-tag-grey-fg"><Icon className="size-4.5" strokeWidth={1.5} /></span>
-              <h3 className="mt-5 text-base font-medium tracking-tight">{title}</h3>
-              <p className="mt-2 text-sm text-ink-2">{body}</p>
-            </motion.div>
-          </Reveal>
+    <>
+    <section className="mx-auto max-w-5xl px-6 py-20"><Mockup /></section>
+    <section id="features" className="mx-auto max-w-5xl scroll-mt-14 border-t border-line px-6 py-20">
+      <h2 className={`${h2} max-w-xl`}>What you get</h2>
+      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map(({ icon: Icon, title, body }) => (
+          <li key={title} className="rounded-lg border border-line p-5">
+            <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+            <h3 className="mt-4 text-base font-semibold">{title}</h3>
+            <p className="mt-1.5 text-sm text-ink-2">{body}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
+    </>
   );
 }
-
-export function Stats() {
-  const items = [
-    { n: 8, label: "tables, every one locked by row-level security" },
-    { n: 6, label: "tools in one place: tasks, day, pages, dashboard, reminders, radar" },
-    { n: 100, suffix: "%", label: "free and open source under MIT" },
-  ];
-  return (
-    <section className="border-y border-line bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:grid-cols-3">
-        {items.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08}>
-            <p className="font-display font-bold text-6xl tracking-normal tabular-nums"><CountUp to={s.n} suffix={s.suffix} /></p>
-            <p className="mt-2 max-w-[24ch] text-sm text-ink-2">{s.label}</p>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const steps = [
-  ["01", "Sign in with Google", "No passwords, no invites to chase. Your first sign-in creates your profile."],
-  ["02", "Admins assign the work", "Create a task, pick the people, add the Meet and Docs links."],
-  ["03", "Everyone updates their part", "Progress rolls up on its own, so the dashboard is always current."],
-];
 
 export function Steps() {
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
-      <Reveal className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink-3">How it works</p>
-        <MaskedText text="Set up in the time it takes to sign in" className="mt-3 font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl" />
-      </Reveal>
-      <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
-        {steps.map(([n, t, b], i) => (
-          <Reveal key={n} delay={i * 0.09} className="bg-surface">
-            <div className="h-full p-7">
-              <span className="font-mono text-xs text-primary">{n}</span>
-              <h3 className="mt-6 text-lg font-medium tracking-tight">{t}</h3>
-              <p className="mt-2 text-sm text-ink-2">{b}</p>
-            </div>
-          </Reveal>
+    <section id="how" className="mx-auto max-w-5xl scroll-mt-14 border-t border-line px-6 py-20">
+      <h2 className={h2}>How to start</h2>
+      <ol className="mt-10 grid gap-8 md:grid-cols-3">
+        {steps.map(([n, t, b]) => (
+          <li key={n}>
+            <span className="grid size-6 place-items-center rounded-md bg-sunken text-xs font-semibold">{n}</span>
+            <h3 className="mt-4 text-base font-semibold">{t}</h3>
+            <p className="mt-1.5 text-sm text-ink-2">{b}</p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
 
 export function Cta() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-24">
-      <Reveal>
-        <div className="rounded-3xl bg-ink px-8 py-16 text-center text-canvas sm:py-20">
-          <h2 className="mx-auto max-w-2xl font-display font-bold text-4xl leading-tight tracking-normal sm:text-5xl">Give your team a workspace it will actually use</h2>
-          <p className="mx-auto mt-4 max-w-md text-sm text-canvas/70">Sign in with Google and your society is running in a minute.</p>
-          <div className="mt-8 flex justify-center">
-            <Link href="/login" className="inline-flex h-11 items-center rounded-lg bg-canvas px-6 text-sm font-medium text-ink transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]">
-              Get started
-            </Link>
-          </div>
-        </div>
-      </Reveal>
+    <section className="border-t border-line bg-sidebar px-6 py-20 text-center">
+      <h2 className={`${h2} mx-auto max-w-xl`}>Put your next event on one list</h2>
+      <p className="mt-4 text-sm text-ink-2">Sign in with Google and add your first task.</p>
+      <Link href="/login" className={`${btnPrimary} mt-8 inline-flex h-11 items-center px-6`}>Sign in</Link>
     </section>
   );
 }
@@ -235,9 +157,9 @@ export function Cta() {
 export function Footer() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-ink-3 sm:flex-row">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-ink-3 sm:flex-row">
         <span>Team Workspace · MIT licensed</span>
-        <a href="https://github.com/monish-1123/TEAM-WORKSPACE" className="transition-colors hover:text-ink">GitHub</a>
+        <a href={repo} className="hover:text-ink">GitHub</a>
       </div>
     </footer>
   );

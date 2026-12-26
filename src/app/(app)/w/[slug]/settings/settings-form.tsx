@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveWorkspaceGeneral, setWorkspaceFlag } from "../../../workspaces/actions";
 
 type Key = "members_can_create_tasks" | "viewers_can_comment" | "members_can_create_spaces";
@@ -37,10 +38,10 @@ function Perm({ slug, flag, initial, title, hint, locked, lockedNote }: {
 }
 
 export function SettingsForm(p: { slug: string; name: string; description: string; isOwner: boolean; membersCanCreateTasks: boolean; viewersCanComment: boolean; membersCanCreateSpaces: boolean }) {
-  const [state, action, pending] = useActionState(saveWorkspaceGeneral, null);
+  const { state, pending, form } = useFormAction(saveWorkspaceGeneral);
   return (
     <div className="space-y-10">
-      <form action={action} className="space-y-4">
+      <form {...form} className="space-y-4">
         <h2 className="text-sm font-medium">General</h2>
         <input type="hidden" name="slug" value={p.slug} />
         <div className="space-y-1.5">

@@ -1,7 +1,7 @@
 {
   "name": "Team Workspace",
   "short_name": "Workspace",
-  "start_url": "/my-day",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#15142a",
   "theme_color": "#8db9f0",

@@ -13,7 +13,7 @@ export default function Image() {
           <div style={{ fontSize: 34, fontWeight: 600 }}>Team Workspace</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>One calm place for your whole society.</div>
+          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Your society is not an octopus.</div>
           <div style={{ fontSize: 32, color: "#bab8d6" }}>Tasks, pages and tables. Free for college teams.</div>
         </div>
       </div>

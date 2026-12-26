@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormMessage } from "@/components/form-message";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Space } from "@/lib/types";
+import { useFormAction } from "@/lib/use-form-action";
 import { addSpaceMember, deleteSpace, removeSpaceMember, updateSpace } from "../../../spaces/actions";
 import { SPACE_ACCESS } from "../../../spaces/new/new-space-form";
 
@@ -16,8 +17,7 @@ type Person = { id: string; full_name: string };
 type Member = { userId: string; role: string; name: string };
 
 export function SpaceSettings({ slug, space, members, people, isAdmin }: { slug: string; space: Space; members: Member[]; people: Person[]; isAdmin: boolean }) {
-  const [state, action, pending] = useActionState(updateSpace, null);
-  const [access, setAccess] = useState<string>(space.access);
+  const { state, pending, form } = useFormAction(updateSpace);
   const [pick, setPick] = useState("");
   const [pickRole, setPickRole] = useState("editor");
   const [del, setDel] = useState(false);
@@ -25,19 +25,18 @@ export function SpaceSettings({ slug, space, members, people, isAdmin }: { slug:
   const sel = "h-8 rounded-md border border-input bg-transparent px-2 text-sm";
   return (
     <div className="space-y-10">
-      <form action={action} className="space-y-5">
+      <form {...form} className="space-y-5">
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="id" value={space.id} />
         <input type="hidden" name="icon" value={space.icon} />
         <input type="hidden" name="color" value={space.color} />
-        <input type="hidden" name="access" value={access} />
         <div className="space-y-1.5"><Label htmlFor="s-name">Name</Label><Input id="s-name" name="name" defaultValue={space.name} required maxLength={80} /></div>
         <div className="space-y-1.5"><Label htmlFor="s-desc">Description</Label><Textarea id="s-desc" name="description" defaultValue={space.description} rows={2} maxLength={500} /></div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Who can see it</legend>
           {SPACE_ACCESS.filter(([k]) => k !== "admins" || isAdmin || space.access === "admins").map(([k, label, hint]) => (
-            <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${access === k ? "border-primary bg-primary-soft" : "border-border hover:bg-accent"}`}>
-              <input type="radio" name="access-choice" checked={access === k} onChange={() => setAccess(k)} className="mt-1 accent-[var(--primary)]" />
+            <label key={k} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-accent has-checked:border-primary has-checked:bg-primary-soft">
+              <input type="radio" name="access" value={k} defaultChecked={space.access === k} className="mt-1 accent-[var(--primary)]" />
               <span><span className="block text-sm font-medium">{label}</span><span className="block text-[13px] text-muted-foreground">{hint}</span></span>
             </label>
           ))}

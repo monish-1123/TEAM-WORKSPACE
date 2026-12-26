@@ -3,13 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { Priority, Status } from "@/lib/types";
 import { getMyWorkspaces } from "@/lib/workspaces";
 import type { HomeTask } from "@/components/home/home-tasks";
+import { RANK, workOrder } from "@/lib/work-order";
 
 type Row = {
   status: Status; progress: number; note: string; updated_at: string;
   tasks: { id: string; title: string; priority: Priority; due_date: string | null; workspace_id: string; space_id: string | null };
 };
-
-const RANK: Record<Priority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
 
 /** The signed-in person's own assignments across all their workspaces. RLS still decides what is visible. */
 export async function getHome(userId: string, tz: string) {
@@ -38,19 +37,18 @@ export async function getHome(userId: string, tz: string) {
     return {
       id: x.id, userId, title: x.title, slug: ws.get(x.workspace_id)!.slug, workspace: ws.get(x.workspace_id)!.name,
       space: x.space_id ? spaceName.get(x.space_id) ?? null : null, priority: x.priority, status: r.status, progress: r.progress, note: r.note,
-      due, urgent: (days !== null && days <= 0) || x.priority === "urgent",
+      due, days, urgent: (days !== null && days <= 0) || x.priority === "urgent",
     };
   };
-  const soon = open.filter((r) => (r.tasks.due_date && daysUntil(r.tasks.due_date, zone) <= 1) || r.tasks.priority === "urgent" || r.tasks.priority === "high");
+  const all = open.map(toTask);
   const hour = Number(now.toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: zone }));
 
   return {
     date: now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric", timeZone: zone }),
     greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
     dayIndex: Math.floor(Date.parse(today) / 86_400_000),
-    tasks: soon.map(toTask),
-    open: open.map(toTask),
-    next: open[0] ? toTask(open[0]) : null,
+    open: all, // soonest first
+    tasks: [...all].sort(workOrder), // what to do first
     week: {
       done: rows.filter((r) => r.status === "done" && r.updated_at.slice(0, 10) >= monday).length,
       active: open.filter((r) => r.status !== "todo").length,

@@ -5,7 +5,7 @@ type Crumb = { label: string; href?: string };
 
 // Same header on every page: breadcrumb, title (+ muted count), description, right-side actions.
 export function PageHeader({ crumbs, title, count, description, actions }: {
-  crumbs?: Crumb[]; title: string; count?: number; description?: string; actions?: React.ReactNode;
+  crumbs?: Crumb[]; title: React.ReactNode; count?: number; description?: string; actions?: React.ReactNode;
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 pb-4">

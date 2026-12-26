@@ -6,21 +6,16 @@ import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
 import { LINK_LABELS, detectKind, type LinkKind } from "@/lib/links";
-import type { ActionResult } from "@/lib/types";
+import { useFormAction } from "@/lib/use-form-action";
 import { addLink, removeLink } from "./actions";
 
-const field = "h-9 rounded-lg border border-line bg-surface px-3 text-sm";
+const field = "h-8 rounded-lg border border-line bg-surface px-3 text-sm";
 
 export function AddLinkForm({ taskId }: { taskId: string }) {
-  const formRef = useRef<HTMLFormElement>(null);
   const kindRef = useRef<HTMLSelectElement>(null);
-  const [state, action] = useActionState(async (prev: ActionResult | null, f: FormData) => {
-    const r = await addLink(prev, f);
-    if (r.ok) formRef.current?.reset();
-    return r;
-  }, null);
+  const { state, form } = useFormAction(addLink, true);
   return (
-    <form ref={formRef} action={action} className="space-y-2">
+    <form {...form} className="space-y-2">
       <input type="hidden" name="task_id" value={taskId} />
       <div className="flex flex-wrap gap-2">
         <input name="url" type="url" required placeholder="https://" aria-label="URL" className={`${field} min-w-56 flex-1`}

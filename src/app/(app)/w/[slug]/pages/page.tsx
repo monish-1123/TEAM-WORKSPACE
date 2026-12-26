@@ -15,7 +15,8 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
   const { slug } = await params;
   const sp = await searchParams;
   const { user, workspace, role } = await requireWs(slug);
-  const isAdmin = hasRole(role, "admin");
+  const personal = workspace.kind === "personal"; // nobody else is in there, so nothing is shared
+  const isAdmin = !personal && hasRole(role, "admin");
   const showAll = isAdmin && sp.tab === "all";
   const supabase = await createClient();
   const [pg, sh, pr] = await Promise.all([
@@ -31,7 +32,7 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
   const mine = pages.filter((p) => p.owner_id === user.id);
   const sharedWithMe = pages.filter((p) => p.owner_id !== user.id && shared.has(p.id));
   const team = pages.filter((p) => p.owner_id !== user.id && !shared.has(p.id) && p.visibility !== "private");
-  const sections = showAll ? [["All pages", pages]] as const : [["My pages", mine], ["Shared with me", sharedWithMe], ["Team pages", team]] as const;
+  const sections = showAll || personal ? [[personal ? "My pages" : "All pages", pages]] as const : [["My pages", mine], ["Shared with me", sharedWithMe], ["Team pages", team]] as const;
 
   return (
     <div className="space-y-8">
@@ -48,8 +49,8 @@ export default async function PagesPage({ params, searchParams }: PageProps<"/w/
       )}
       {sections.map(([label, list]) => (
         <section key={label} className="space-y-3">
-          <h2 className="text-sm font-medium">{label}</h2>
-          {list.length === 0 ? <EmptyState title={label === "My pages" ? "No pages yet" : "Nothing here"} hint={label === "My pages" ? "Create one. It's private until you share it." : undefined} /> : (
+          {!personal && <h2 className="text-sm font-medium">{label}</h2>}
+          {list.length === 0 ? <EmptyState title={label === "My pages" ? "No pages yet" : "Nothing here"} hint={personal ? "Create one. Only you can see it." : label === "My pages" ? "Create one. It's private until you share it." : undefined} /> : (
             <ul className={"stagger divide-y divide-line border-y border-line"}>
               {list.map((p) => (
                 <li key={p.id}>

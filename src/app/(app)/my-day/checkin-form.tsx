@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
 import { Frown, Laugh, Meh, Smile, SmilePlus } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { DailyCheckin } from "@/lib/types";
+import { useFormAction } from "@/lib/use-form-action";
 import { saveCheckin } from "./actions";
 
 const moods = [Frown, Meh, Smile, SmilePlus, Laugh];
 const area = "w-full rounded-lg border border-line bg-surface p-3 text-sm";
 
 export function CheckinForm({ checkin }: { checkin: DailyCheckin | null }) {
-  const [state, action] = useActionState(saveCheckin, null);
+  const { state, form } = useFormAction(saveCheckin);
   return (
-    <form action={action} className="space-y-4">
+    <form {...form} className="space-y-4">
       {([["plan", "Plan"], ["done", "Done"], ["blockers", "Blockers"]] as const).map(([k, label]) => (
         <label key={k} className="block space-y-1.5">
           <span className="text-sm font-medium">{label}</span>
@@ -23,7 +23,7 @@ export function CheckinForm({ checkin }: { checkin: DailyCheckin | null }) {
       <div className="flex flex-wrap items-end gap-6">
         <label className="space-y-1.5">
           <span className="block text-sm font-medium">Focus minutes</span>
-          <input type="number" name="focus_minutes" min={0} max={1440} defaultValue={checkin?.focus_minutes ?? 0} className="h-9 w-28 rounded-lg border border-line bg-surface px-3 font-mono text-sm tabular-nums" />
+          <input type="number" name="focus_minutes" min={0} max={1440} defaultValue={checkin?.focus_minutes ?? 0} className="h-8 w-28 rounded-lg border border-line bg-surface px-3 font-mono text-sm tabular-nums" />
         </label>
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">Mood</legend>

@@ -16,6 +16,7 @@ import { LINK_ICONS, LINK_LABELS } from "@/lib/links";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, TaskAssignee, TaskLink, TaskOverview, TaskUpdate } from "@/lib/types";
 import { AddLinkForm, RemoveLinkButton } from "../link-forms";
+import { Checklist, Comments, type ChecklistItem, type Comment } from "./checklist-comments";
 
 export const metadata = { title: "Task" };
 
@@ -26,18 +27,21 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
   const { user, profile, workspace, role } = await requireWs(slug);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [t, a, l, u, p, star] = await Promise.all([
+  const [t, a, l, u, p, star, list, talk] = await Promise.all([
     supabase.from("task_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("task_assignees").select("*").eq("task_id", id),
     supabase.from("task_links").select("*").eq("task_id", id).order("created_at"),
     supabase.from("task_updates").select("*").eq("task_id", id).order("created_at", { ascending: false }).limit(30),
     supabase.from("profiles").select("id, full_name, avatar_url"),
     supabase.from("favorites").select("item_id").eq("user_id", user.id).eq("kind", "task").eq("item_id", id).maybeSingle(),
+    supabase.from("task_checklist_items").select("id, text, done").eq("task_id", id).order("created_at"),
+    supabase.from("comments").select("id, body, author_id, created_at, profiles(full_name, avatar_url)").eq("task_id", id).order("created_at"),
   ]);
   const task = t.data as TaskOverview | null;
   if (!task || task.workspace_id !== workspace.id) notFound();
   const isAdmin = hasRole(role, "admin");
   const canEdit = isAdmin || task.created_by === user.id;
+  const personal = workspace.kind === "personal";
   const assignees = (a.data ?? []) as TaskAssignee[];
   const links = (l.data ?? []) as TaskLink[];
   const updates = (u.data ?? []) as TaskUpdate[];
@@ -70,8 +74,10 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
 
       {task.description && <section className={`${card} p-5`}><Markdown>{task.description}</Markdown></section>}
 
+      <Checklist taskId={id} items={(list.data ?? []) as ChecklistItem[]} canWrite={role !== "viewer"} />
+
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Progress by person</h2>
+        <h2 className="text-sm font-medium">{personal ? "Progress" : "Progress by person"}</h2>
         {assignees.length === 0 ? <p className="text-sm text-ink-2">Nobody assigned yet.</p> : (
           <ul className="grid gap-3 md:grid-cols-2">
             {assignees.map((r) => {
@@ -80,8 +86,10 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
               return (
                 <li key={r.user_id} className={`${card} space-y-3 p-4`}>
                   <div className="flex items-center gap-3">
-                    <Avatar name={who?.full_name ?? "?"} url={who?.avatar_url ?? null} />
-                    <Link href={`/w/${slug}/members/${r.user_id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{who?.full_name ?? "Unknown"}{mine && " (you)"}</Link>
+                    {!personal && <>
+                      <Avatar name={who?.full_name ?? "?"} url={who?.avatar_url ?? null} />
+                      <Link href={`/w/${slug}/members/${r.user_id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{who?.full_name ?? "Unknown"}{mine && " (you)"}</Link>
+                    </>}
                     <StatusBadge status={r.status} />
                   </div>
                   {mine || isAdmin
@@ -97,7 +105,7 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
       <section className="space-y-3">
         <h2 className="text-sm font-medium">Links</h2>
         {links.length > 0 && (
-          <ul className={`${card} divide-y divide-line`}>
+          <ul className={`divide-y divide-line border-y border-line`}>
             {links.map((k) => {
               const Icon = LINK_ICONS[k.kind];
               return (
@@ -116,12 +124,14 @@ export default async function TaskPage({ params }: PageProps<"/w/[slug]/tasks/[i
         {(isAdmin || isAssignee) && <AddLinkForm taskId={id} />}
       </section>
 
+      <Comments taskId={id} comments={(talk.data ?? []) as unknown as Comment[]} me={user.id} isAdmin={isAdmin} canComment={role !== "viewer" || workspace.viewers_can_comment} />
+
       <section className="space-y-3">
         <h2 className="text-sm font-medium">Activity</h2>
         {updates.length === 0 ? <p className="text-sm text-ink-2">No updates yet.</p> : (
-          <ul className={`${card} divide-y divide-line`}>
+          <ul className={`divide-y divide-line border-y border-line`}>
             {updates.map((x) => (
-              <li key={x.id} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+              <li key={x.id} className="flex items-start justify-between gap-4 px-2 py-2 text-sm">
                 <p className="min-w-0">
                   <span className="font-medium">{name(x.actor_id)}</span>
                   <span className="text-ink-2"> set {x.actor_id === x.user_id ? "their" : `${name(x.user_id)}'s`} progress to </span>

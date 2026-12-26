@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useFormAction } from "@/lib/use-form-action";
 import { createSpace } from "../actions";
 
+// from the most open to the strictest
 export const SPACE_ACCESS = [
   ["open", "Open", "Everyone in the workspace can see and edit."],
   ["closed", "Closed", "Everyone can see it. Only space members can edit."],
@@ -17,18 +19,16 @@ export const SPACE_ACCESS = [
 const EMOJI = ["📁", "📅", "👥", "🚀", "💰", "📣", "🧪", "🎨", "📚", "🛠️", "🏆", "🌍"];
 const COLORS = ["#0f766e", "#4f46e5", "#2563eb", "#7c3aed", "#be123c", "#c2410c", "#475569", "#15803d"];
 
-export function NewSpaceForm({ slug, parent, isAdmin }: { slug: string; parent: string; isAdmin: boolean }) {
-  const [state, action, pending] = useActionState(createSpace, null);
+export function NewSpaceForm({ slug, parent, parentAccess, isAdmin }: { slug: string; parent: string; parentAccess: string; isAdmin: boolean }) {
+  const { state, pending, form } = useFormAction(createSpace, true);
   const [icon, setIcon] = useState("📁");
   const [color, setColor] = useState(COLORS[0]);
-  const [access, setAccess] = useState("open");
   return (
-    <form action={action} className="space-y-6">
+    <form {...form} className="space-y-6">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="parent" value={parent} />
       <input type="hidden" name="icon" value={icon} />
       <input type="hidden" name="color" value={color} />
-      <input type="hidden" name="access" value={access} />
       <div className="space-y-1.5">
         <Label htmlFor="sp-name">Name</Label>
         <Input id="sp-name" name="name" required maxLength={80} autoFocus placeholder="Events" />
@@ -48,12 +48,13 @@ export function NewSpaceForm({ slug, parent, isAdmin }: { slug: string; parent: 
       </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Who can see it</legend>
-        {SPACE_ACCESS.filter(([k]) => k !== "admins" || isAdmin).map(([k, label, hint]) => (
-          <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${access === k ? "border-primary bg-primary-soft" : "border-border hover:bg-accent"}`}>
-            <input type="radio" name="access-choice" checked={access === k} onChange={() => setAccess(k)} className="mt-1 accent-[var(--primary)]" />
+        {SPACE_ACCESS.slice(SPACE_ACCESS.findIndex(([k]) => k === parentAccess)).filter(([k]) => k !== "admins" || isAdmin).map(([k, label, hint]) => (
+          <label key={k} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-accent has-checked:border-primary has-checked:bg-primary-soft">
+            <input type="radio" name="access" value={k} defaultChecked={k === parentAccess} className="mt-1 accent-[var(--primary)]" />
             <span><span className="block text-sm font-medium">{label}</span><span className="block text-[13px] text-muted-foreground">{hint}</span></span>
           </label>
         ))}
+        {parentAccess !== "open" && <p className="text-[13px] text-muted-foreground">A sub-space cannot be more open than the space it is in.</p>}
       </fieldset>
       <div className="space-y-1.5">
         <Label htmlFor="sp-several">Create sub-spaces too <span className="text-muted-foreground">(optional, one name per line)</span></Label>

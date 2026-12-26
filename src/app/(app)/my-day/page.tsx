@@ -5,6 +5,7 @@ import { card } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { addDays, checkinStreak, daysUntil, todayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { getMyWorkspaces, PERSONAL } from "@/lib/workspaces";
 import type { DailyCheckin, Status } from "@/lib/types";
 import { CheckinForm } from "./checkin-form";
 
@@ -22,11 +23,12 @@ export default async function MyDayPage() {
   const tz = profile.timezone;
   const today = todayIn(tz);
   const supabase = await createClient();
+  const own = (await getMyWorkspaces(user.id)).find((m) => m.workspace.slug === PERSONAL)?.workspace.id ?? user.id; // someone without a personal space has no tasks here
   const weekAgo = `${addDays(today, -7)}T00:00:00Z`;
   const [a, c, u] = await Promise.all([
-    supabase.from("task_assignees").select("progress, status, note, tasks!inner(id, title, due_date, archived)").eq("user_id", user.id).eq("tasks.archived", false).neq("status", "done"),
+    supabase.from("task_assignees").select("progress, status, note, tasks!inner(id, title, due_date, archived, workspace_id)").eq("user_id", user.id).eq("tasks.workspace_id", own).eq("tasks.archived", false).neq("status", "done"),
     supabase.from("daily_checkins").select("*").eq("user_id", user.id).gte("day", addDays(today, -60)).order("day", { ascending: false }),
-    supabase.from("task_updates").select("status, created_at").eq("user_id", user.id).gte("created_at", weekAgo),
+    supabase.from("task_updates").select("status, created_at, tasks!inner(workspace_id)").eq("user_id", user.id).eq("tasks.workspace_id", own).gte("created_at", weekAgo),
   ]);
   const rows = (a.data ?? []) as unknown as Row[];
   const checkins = (c.data ?? []) as DailyCheckin[];
@@ -81,15 +83,15 @@ export default async function MyDayPage() {
 
       <section className="space-y-6">
         <h2 className="text-sm font-medium">My tasks</h2>
-        {rows.length === 0 && <EmptyState title="Nothing assigned to you" hint="When an admin assigns you a task, it shows up here." />}
+        {rows.length === 0 && <EmptyState title="Nothing to do" hint="Tasks from your personal space show up here. Team tasks are on Home and Upcoming." />}
         {groups.map(([label, list]) => list.length > 0 && (
           <div key={label} className="space-y-2">
             <h3 className="text-xs text-ink-2">{label} <span className="font-mono text-ink-3">{list.length}</span></h3>
-            <ul className={`${card} divide-y divide-line`}>
+            <ul className={`divide-y divide-line border-y border-line`}>
               {list.map((r) => (
                 <li key={r.tasks.id} className="space-y-3 p-4">
                   <div className="flex items-baseline justify-between gap-3">
-                    <Link href={`/tasks/${r.tasks.id}`} className="truncate text-sm font-medium hover:underline">{r.tasks.title}</Link>
+                    <Link href={`/w/${PERSONAL}/tasks/${r.tasks.id}`} className="truncate text-sm font-medium hover:underline">{r.tasks.title}</Link>
                     {r.tasks.due_date && <span className="shrink-0 font-mono text-xs text-ink-3">{r.tasks.due_date}</span>}
                   </div>
                   <ProgressEditor taskId={r.tasks.id} userId={user.id} progress={r.progress} status={r.status} note={r.note} compact />

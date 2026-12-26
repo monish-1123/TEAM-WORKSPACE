@@ -13,7 +13,7 @@ export default async function WorkspaceSettings({ params }: PageProps<"/w/[slug]
   const { slug } = await params;
   const { user } = await requireUser();
   const { workspace: w, role } = await getWorkspace(slug, user.id);
-  if (!hasRole(role, "admin")) notFound();
+  if (!hasRole(role, "admin") || w.kind === "personal") notFound();
   const supabase = await createClient();
   const [m, inv] = await Promise.all([
     supabase.from("workspace_members").select("user_id, role, profiles(full_name, email, avatar_url)").eq("workspace_id", w.id).order("joined_at"),

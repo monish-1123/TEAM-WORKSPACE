@@ -16,7 +16,7 @@ export default async function WorkspacesPage() {
       <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {mine.map(({ workspace: w, role }) => (
           <li key={w.id}>
-            <Link href={`/w/${w.slug}`} className="block overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors hover:bg-accent">
+            <Link href={`/w/${w.slug}`} className="block overflow-hidden rounded-md border border-border transition-colors hover:bg-accent">
               <div className="h-14" style={{ background: w.color }} />
               <div className="flex items-center gap-3 p-4">
                 <WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={40} className="-mt-9 ring-4 ring-card" />
@@ -26,7 +26,7 @@ export default async function WorkspacesPage() {
             </Link>
           </li>
         ))}
-        <li><Link href="/workspaces/new" className="flex h-full min-h-32 items-center justify-center gap-1.5 rounded-xl border border-border text-sm text-subtle-foreground hover:bg-accent"><Plus className="size-4" aria-hidden />New workspace</Link></li>
+        <li><Link href="/workspaces/new" className="flex h-full min-h-32 items-center justify-center gap-1.5 rounded-md border border-border text-sm text-subtle-foreground hover:bg-accent"><Plus className="size-4" aria-hidden />New workspace</Link></li>
       </ul>
     </div>
   );

@@ -16,7 +16,7 @@ export function GettingStarted({ slug, steps }: { slug: string; steps: Step[] })
   const done = steps.filter((s) => s.done).length;
   if (hidden || done === steps.length) return null;
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
+    <section className="border-y border-border py-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium">Getting started <span className="ml-1 font-mono text-xs text-muted-foreground">{done}/{steps.length}</span></h2>
         <button aria-label="Dismiss" onClick={() => { localStorage.setItem(key, "1"); window.dispatchEvent(new Event("storage")); }} className="rounded p-1 text-muted-foreground hover:bg-accent"><X className="size-4" aria-hidden /></button>

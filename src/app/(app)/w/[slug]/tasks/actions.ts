@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { detectKind } from "@/lib/links";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
-import { canCreateTasks, requireWs } from "@/lib/workspaces";
+import { canCreateTasks, hasRole, requireWs } from "@/lib/workspaces";
 
 const slugField = z.string().regex(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/);
 
@@ -31,24 +31,30 @@ function parseTask(form: FormData) {
 export async function createTask(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   const slug = slugField.safeParse(form.get("slug"));
   if (!slug.success) return { ok: false, error: "Bad workspace" };
-  const { workspace, role } = await requireWs(slug.data);
+  const { user, workspace, role } = await requireWs(slug.data);
   if (!canCreateTasks(workspace, role)) return { ok: false, error: "The workspace owner has not allowed members to create tasks" };
   const p = parseTask(form);
   if (p.error !== undefined) return { ok: false, error: p.error };
   const urls = String(form.get("links") ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const links = z.array(https).max(10).safeParse(urls);
   if (!links.success) return { ok: false, error: links.error.issues[0].message };
+  if (links.data.length && !hasRole(role, "admin") && !p.assignees.includes(user.id)) return { ok: false, error: "Only admins and assignees can add links. Assign yourself, or remove the links." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("tasks").insert({ ...p.task, workspace_id: workspace.id }).select("id").single();
   if (error) return { ok: false, error: error.message };
+  // take back a half-made task, or trying again would create it twice
+  const undo = async (message: string): Promise<ActionResult> => {
+    await supabase.from("tasks").delete().eq("id", data.id);
+    return { ok: false, error: message };
+  };
   if (p.assignees.length) {
     const { error: e } = await supabase.from("task_assignees").insert(p.assignees.map((user_id) => ({ task_id: data.id, user_id })));
-    if (e) return { ok: false, error: e.message };
+    if (e) return undo(e.message);
   }
   if (links.data.length) {
     const { error: e } = await supabase.from("task_links").insert(links.data.map((url) => ({ task_id: data.id, url, kind: detectKind(url) })));
-    if (e) return { ok: false, error: e.message };
+    if (e) return undo(e.message);
   }
   revalidatePath("/", "layout");
   redirect(`/w/${workspace.slug}/tasks/${data.id}`);
@@ -83,7 +89,7 @@ export async function updateTask(_: ActionResult | null, form: FormData): Promis
     if (e) return { ok: false, error: e.message };
   }
   revalidatePath("/", "layout");
-  redirect(`/w/${slug.data}/tasks/${id.data}`);
+  redirect(`/w/${slug.data}/tasks/${id.data}`, RedirectType.replace); // so Back does not reopen the old form
 }
 
 export async function setArchived(_: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -165,3 +171,52 @@ export async function removeLink(_: ActionResult | null, form: FormData): Promis
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+// Checklist and comments. Row level security decides who may write; a blocked insert comes back as an error.
+export async function addChecklistItem(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireUser();
+  const p = z.object({ task_id: z.uuid(), text: z.string().trim().min(1, "Write something first").max(300) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { ok: false, error: p.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("task_checklist_items").insert(p.data);
+  if (error) return { ok: false, error: "You can't change this checklist" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setChecklistItem(id: string, done: boolean): Promise<ActionResult> {
+  await requireUser();
+  const p = z.object({ id: z.uuid(), done: z.boolean() }).safeParse({ id, done });
+  if (!p.success) return { ok: false, error: "Bad checklist item" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("task_checklist_items").update({ done: p.data.done }).eq("id", p.data.id).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data.length) return { ok: false, error: "You can't change this checklist" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function addComment(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireUser();
+  const p = z.object({ task_id: z.uuid(), body: z.string().trim().min(1, "Write something first").max(5000) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { ok: false, error: p.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("comments").insert(p.data);
+  if (error) return { ok: false, error: "You can't comment on this task" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+async function removeRow(table: "task_checklist_items" | "comments", id: string): Promise<ActionResult> {
+  await requireUser();
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Bad request" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from(table).delete().eq("id", id).select("id");
+  if (error) return { ok: false, error: error.message };
+  if (!data.length) return { ok: false, error: "Not allowed" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteChecklistItem(id: string) { return removeRow("task_checklist_items", id); }
+export async function deleteComment(id: string) { return removeRow("comments", id); }

@@ -10,7 +10,7 @@ function blocks() {
   const out = {};
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = re.exec(css))) out[m[1].trim()] = m[2];
+  while ((m = re.exec(css))) out[m[1].trim()] = (out[m[1].trim()] ?? "") + m[2]; // a selector can appear twice
   return out;
 }
 const B = blocks();
@@ -72,7 +72,9 @@ function suite(name, map) {
   check(`${name} danger`, map, "danger", "background", 4.5);
   check(`${name} info`, map, "info", "background", 4.5);
   check(`${name} text on selected`, map, "foreground", "primary-soft", 4.5);
-  for (const c of ["grey", "blue", "brown", "yellow", "red", "purple", "green", "orange"]) check(`${name} ${c} tag`, map, `tag-${c}-fg`, `tag-${c}`, 4.5);
+  const hues = ["grey", "blue", "brown", "yellow", "red", "purple", "green", "orange"];
+  for (const c of hues) check(`${name} ${c} tag`, map, `tag-${c}-fg`, `tag-${c}`, 4.5);
+  for (const bg of ["background", "card", ...hues.map((c) => `doc-${c}-bg`)]) for (const fg of ["text", ...hues.map((c) => `doc-${c}`)]) check(`${name} page text`, map, fg, bg, 4.5);
 }
 
 suite("light/default", root);

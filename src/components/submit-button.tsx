@@ -13,12 +13,13 @@ export function SubmitButton({ children, className = btnPrimary }: { children: R
   const was = useRef(false);
   const [done, setDone] = useState(false);
   useEffect(() => {
-    if (was.current && !pending && !ref.current?.closest("form")?.querySelector('[role="alert"]')) {
+    const finished = was.current && !pending;
+    was.current = pending;
+    if (finished && !ref.current?.closest("form")?.querySelector('[role="alert"]')) {
       setDone(true);
       const t = setTimeout(() => setDone(false), 1400);
       return () => { clearTimeout(t); setDone(false); };
     }
-    was.current = pending;
   }, [pending]);
   const state = pending ? "pending" : done ? "done" : "idle";
   return (

@@ -19,6 +19,7 @@ const tabs = [
   { key: "mine", label: "Assigned to me" },
   { key: "overdue", label: "Overdue" },
   { key: "done", label: "Done" },
+  { key: "archived", label: "Archived" },
 ];
 
 export default async function TasksPage({ params, searchParams }: PageProps<"/w/[slug]/tasks">) {
@@ -30,7 +31,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   const tz = profile.timezone;
   const supabase = await createClient();
   const [t, a, p] = await Promise.all([
-    supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", false).order("due_date", { ascending: true, nullsFirst: false }),
+    supabase.from("task_overview").select("*").eq("workspace_id", workspace.id).eq("archived", tab === "archived").order("due_date", { ascending: true, nullsFirst: false }),
     supabase.from("task_assignees").select("task_id, user_id, tasks!inner(workspace_id)").eq("tasks.workspace_id", workspace.id),
     supabase.from("profiles").select("id, full_name, avatar_url"),
   ]);
@@ -39,6 +40,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
   const people = new Map(((p.data ?? []) as Pick<Profile, "id" | "full_name" | "avatar_url">[]).map((x) => [x.id, x]));
   const byTask = new Map<string, string[]>();
   for (const r of a.data ?? []) byTask.set(r.task_id, [...(byTask.get(r.task_id) ?? []), r.user_id]);
+  const personal = workspace.kind === "personal"; // every task in there is your own, so who it is for says nothing
   const finished = (x: TaskOverview) => x.assignee_count > 0 && x.done_count === x.assignee_count;
 
   const tasks = (t.data as TaskOverview[]).filter((x) => {
@@ -57,7 +59,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap gap-1" aria-label="Task filter">
-          {tabs.map((x) => (
+          {tabs.filter((x) => !personal || x.key !== "mine").map((x) => (
             <ViewTabLink key={x.key} group="tasks" active={tab === x.key} href={`/w/${slug}/tasks?tab=${x.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>
               {x.label}
             </ViewTabLink>
@@ -87,7 +89,7 @@ export default async function TasksPage({ params, searchParams }: PageProps<"/w/
                     </div>
                   </div>
                   <div className="flex -space-x-1.5 sm:justify-end">
-                    {(byTask.get(x.id) ?? []).slice(0, 5).map((uid) => (
+                    {!personal && (byTask.get(x.id) ?? []).slice(0, 5).map((uid) => (
                       <span key={uid} className="rounded-full ring-2 ring-surface"><Avatar name={people.get(uid)?.full_name ?? "?"} url={people.get(uid)?.avatar_url ?? null} size={24} /></span>
                     ))}
                   </div>

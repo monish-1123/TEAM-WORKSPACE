@@ -17,7 +17,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
   const [time, setTime] = useState(initial.remind_at);
   const [msg, setMsg] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
-  const run = (fn: () => Promise<ActionResult>) => start(async () => setMsg(await fn()));
+  const run = (fn: () => Promise<ActionResult>) => start(async () => setMsg(await fn().catch(() => ({ ok: false, error: "That didn't work. Check your connection and try again." }))));
 
   const enablePush = () => run(async () => {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return { ok: false, error: "This browser doesn't support push. On iPhone, add the site to the Home Screen first." };
@@ -26,7 +26,9 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
     if ((await Notification.requestPermission()) !== "granted") return { ok: false, error: "Notification permission was denied" };
     const reg = await navigator.serviceWorker.register("/sw.js");
     await navigator.serviceWorker.ready;
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) }));
+    // start fresh: an old subscription may belong to someone else who used this browser, and saved ones cannot be changed
+    await (await reg.pushManager.getSubscription())?.unsubscribe();
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
     const r = await savePushSubscription({ ...sub.toJSON(), userAgent: navigator.userAgent });
     if (r.ok) setPush(true);
     return r;
@@ -40,7 +42,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
         <label className="flex items-center gap-3 text-sm"><input type="checkbox" className={check} checked={push} onChange={(e) => setPush(e.target.checked)} /> Send push notifications</label>
         <label className="flex items-center gap-3 text-sm">
           Remind me at
-          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-9 rounded-lg border border-line bg-surface px-3 font-mono text-sm" />
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-8 rounded-lg border border-line bg-surface px-3 font-mono text-sm" />
           <span className="text-xs text-ink-3">your timezone</span>
         </label>
       </div>
@@ -50,7 +52,7 @@ export function NotificationForm({ initial }: { initial: { email_enabled: boolea
         <button disabled={pending} onClick={() => run(() => sendTest("email"))} className={btnQuiet}>Send me a test email</button>
         <button disabled={pending} onClick={() => run(() => sendTest("push"))} className={btnQuiet}>Send me a test push</button>
       </div>
-      {msg && (msg.ok ? <p role="status" className="text-sm text-primary">Done</p> : <p role="alert" className="text-sm text-bad">{msg.error}</p>)}
+      {msg && (msg.ok ? <p role="status" className="text-sm text-link">Done</p> : <p role="alert" className="text-sm text-bad">{msg.error}</p>)}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Loader2, X } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { WorkspaceIcon } from "@/components/workspace-icon";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useFormAction } from "@/lib/use-form-action";
 import { checkSlug, createWorkspace } from "../actions";
 
 const EMOJI = ["🎓", "💻", "🚀", "🎨", "🎵", "📚", "🧪", "🏆", "🎮", "🌱", "⚡", "🔧", "📣", "🎯", "🧠", "🛠️", "🌍", "🎉", "📷", "☕", "🏀", "🤖", "📈", "🧩"];
@@ -20,7 +21,9 @@ const CATEGORIES = [
   ["class", "Class or study group"], ["event", "Event"], ["personal", "Personal"], ["other", "Other"],
 ] as const;
 
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+// while typing, a dash at the end is allowed: the next letter comes after it
+const typing = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").slice(0, 40);
+const slugify = (s: string) => typing(s).replace(/-$/, "");
 
 function Perm({ title, hint, on, onChange }: { title: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -35,7 +38,7 @@ function Perm({ title, hint, on, onChange }: { title: string; hint: string; on: 
 }
 
 export function NewWorkspaceForm() {
-  const [state, action, pending] = useActionState(createWorkspace, null);
+  const { state, pending, form } = useFormAction(createWorkspace);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -49,22 +52,23 @@ export function NewWorkspaceForm() {
   const [avail, setAvail] = useState<"idle" | "checking" | "yes" | "no">("idle");
 
   useEffect(() => {
-    if (slug.length < 3) return;
+    if (slug.length < 3 || slug.endsWith("-")) return;
     const t = setTimeout(() => {
       setAvail("checking");
-      checkSlug(slug).then((ok) => setAvail(ok ? "yes" : "no"));
+      checkSlug(slug).then((ok) => setAvail(ok ? "yes" : "no"), () => setAvail("idle"));
     }, 400);
     return () => clearTimeout(t);
   }, [slug]);
 
-  const shownAvail = slug.length < 3 ? "idle" : avail;
+  const shownAvail = slug.length < 3 || slug.endsWith("-") ? "idle" : avail;
 
   return (
-    <form action={action} className="space-y-8">
+    <form {...form} className="space-y-8">
       <input type="hidden" name="icon" value={icon} />
       <input type="hidden" name="color" value={color} />
       <input type="hidden" name="category" value={category} />
       <input type="hidden" name="template" value={template} />
+      <input type="hidden" name="slug" value={slugify(slug)} />
       <input type="hidden" name="membersCanCreateTasks" value={tasksOn ? "1" : "0"} />
       <input type="hidden" name="viewersCanComment" value={commentOn ? "1" : "0"} />
 
@@ -84,8 +88,8 @@ export function NewWorkspaceForm() {
         <Label htmlFor="ws-slug">Web address</Label>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">/w/</span>
-          <Input id="ws-slug" name="slug" required minLength={3} maxLength={40} value={slug} className="font-mono"
-            onChange={(e) => { setSlugTouched(true); setSlug(slugify(e.target.value)); }} />
+          <Input id="ws-slug" required minLength={3} maxLength={40} value={slug} className="font-mono"
+            onChange={(e) => { setSlugTouched(true); setSlug(typing(e.target.value)); }} onBlur={() => setSlug(slugify(slug))} />
           <span className="w-24 text-xs" aria-live="polite">
             {shownAvail === "checking" && <span className="inline-flex items-center gap-1 text-muted-foreground"><Loader2 className="size-3 animate-spin" />Checking</span>}
             {shownAvail === "yes" && <span className="inline-flex items-center gap-1 text-success"><Check className="size-3" />Available</span>}

@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { BookOpen, ChevronRight, Folder, Leaf, Lock, Plus, ShieldCheck, User } from "lucide-react";
+import { isCurrent, workspaceNav, type NavItem } from "@/lib/nav";
+import { remember, useRemembered } from "@/lib/use-remembered";
+import { hasRole, PERSONAL } from "@/lib/workspaces-client";
+import { WorkspaceIcon } from "./workspace-icon";
+import type { RailWorkspace } from "./workspace-rail";
 
 const ICONS: Record<string, typeof Folder> = { "📖": BookOpen, "📚": BookOpen, "🌿": Leaf, "🍃": Leaf, "🧬": Leaf, "👤": User };
 
@@ -12,44 +16,83 @@ function SpaceIcon({ icon, access }: { icon: string; access: string }) {
   return <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />;
 }
 
-export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; access: string };
+export type SpaceNode = { id: string; slug: string; parentId: string | null; name: string; icon: string; access: string; canAdd?: boolean };
 
-function Node({ node, kids, depth, all, activeId }: { node: SpaceNode; kids: SpaceNode[]; depth: number; all: SpaceNode[]; activeId: string | null }) {
-  const [open, setOpen] = useState(true);
-  const active = activeId === node.id;
+/** One row: an arrow that folds what is inside, the link itself, and a + to add a space in it. */
+function Branch({ id, startOpen, active, strong = active, href, icon, name, badge, addHref, children }: {
+  id: string; startOpen: boolean; active: boolean; strong?: boolean; href: string; icon: React.ReactNode; name: string; badge?: React.ReactNode; addHref?: string; children?: React.ReactNode;
+}) {
+  const key = `tw-open-${id}`;
+  const open = useRemembered(key, startOpen);
   return (
     <li>
-      <div className={`group flex h-9 items-center rounded-md text-sm transition-colors ${active ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"}`} style={{ paddingLeft: 2 + depth * 8 }}>
-        <button aria-label={open ? "Collapse" : "Expand"} aria-expanded={open} onClick={() => setOpen(!open)} className={`grid size-5 place-items-center rounded ${kids.length ? "" : "invisible"}`}>
+      <div className={`flex h-[30px] items-center rounded-md px-0.5 text-sm transition-colors pointer-coarse:h-10 ${active ? "bg-selected" : "hover:bg-selected"} ${strong ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+        <button aria-label={`${open ? "Collapse" : "Expand"} ${name}`} aria-expanded={open} onClick={() => remember(key, !open)} className={`grid size-5 shrink-0 place-items-center rounded hover:text-foreground pointer-coarse:size-8 ${children ? "" : "invisible"}`}>
           <ChevronRight className={`size-3.5 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
         </button>
-        <Link href={`/w/${node.slug}/s/${node.id}`} className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
-          <SpaceIcon icon={node.icon} access={node.access} />
-          <span className="truncate">{node.name}</span>
-          {node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && ICONS[node.icon] ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
+        <Link href={href} title={name} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-2 pr-1">
+          {icon}<span className="truncate">{name}</span>{badge}
         </Link>
+        {/* unfolds the row too, so the new space shows up in the list */}
+        {addHref && <Link href={addHref} onClick={() => remember(key, true)} aria-label={`Add a space in ${name}`} title={`Add a space in ${name}`} className="grid size-6 shrink-0 place-items-center rounded text-subtle-foreground hover:text-foreground pointer-coarse:size-9"><Plus className="size-3.5" aria-hidden /></Link>}
       </div>
-      {open && kids.length > 0 && (
-        <ul className="ml-3.5 border-l border-border">{kids.map((k) => <Node key={k.id} node={k} kids={all.filter((x) => x.parentId === k.id)} depth={depth + 1} all={all} activeId={activeId} />)}</ul>
-      )}
+      {open && children && <ul className="ml-3 border-l border-border pl-1">{children}</ul>}
     </li>
   );
 }
 
-/** Discord/Notion-style list of the spaces in the current workspace. RLS already removed the ones you cannot see. */
-export function SpacesTree({ slug, spaces, canCreate }: { slug: string; spaces: SpaceNode[]; canCreate: boolean }) {
-  const pathname = usePathname();
-  const activeId = new RegExp(`^/w/${slug}/s/([^/]+)`).exec(pathname)?.[1] ?? null;
-  const roots = spaces.filter((s) => s.parentId === null || !spaces.some((p) => p.id === s.parentId));
+function Space({ node, all, activeId }: { node: SpaceNode; all: SpaceNode[]; activeId?: string }) {
+  const kids = all.filter((s) => s.parentId === node.id);
   return (
-    <div className="mt-4">
-      <div className="flex items-center justify-between px-2 pb-1">
-        <p className="section-label">My spaces</p>
-        {canCreate && <Link href={`/w/${slug}/spaces/new`} aria-label="Create a space" title="Create a space" className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-selected hover:text-foreground"><Plus className="size-3.5" aria-hidden /></Link>}
-      </div>
-      {roots.length === 0 ? <p className="px-2.5 py-1 text-xs text-subtle-foreground">No spaces yet</p> : (
-        <ul>{roots.map((s) => <Node key={s.id} node={s} kids={spaces.filter((x) => x.parentId === s.id)} depth={0} all={spaces} activeId={activeId} />)}</ul>
-      )}
-    </div>
+    <Branch id={node.id} startOpen active={activeId === node.id} href={`/w/${node.slug}/s/${node.id}`} name={node.name} icon={<SpaceIcon icon={node.icon} access={node.access} />}
+      badge={node.access === "admins" ? <ShieldCheck className="ml-auto size-3 shrink-0" aria-label="Admins only" /> : node.access === "private" && ICONS[node.icon] ? <Lock className="ml-auto size-3 shrink-0" aria-label="Private" /> : null}
+      addHref={node.canAdd ? `/w/${node.slug}/spaces/new?parent=${node.id}` : undefined}>
+      {kids.length > 0 && kids.map((k) => <Space key={k.id} node={k} all={all} activeId={activeId} />)}
+    </Branch>
+  );
+}
+
+function NavRow({ item: { href, label, icon: Icon }, active }: { item: NavItem; active: boolean }) {
+  return (
+    <li>
+      <Link href={href} aria-current={active ? "page" : undefined} className={`flex h-[30px] items-center gap-2 rounded-md pl-[22px] pr-1 text-sm transition-colors pointer-coarse:h-10 pointer-coarse:pl-[34px] ${active ? "bg-selected font-medium text-foreground" : "text-muted-foreground hover:bg-selected hover:text-foreground"}`}>
+        <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden /><span className="truncate">{label}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Your own space, with nothing of any team in it. */
+export function PersonalTree() {
+  const pathname = usePathname();
+  const items = workspaceNav(PERSONAL);
+  return (
+    <ul>
+      <Branch id={PERSONAL} startOpen active={false} strong={items.some((i) => isCurrent(i.href, pathname))} href={`/w/${PERSONAL}`} name="Personal space" icon={<User className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />}>
+        {items.map((i) => <NavRow key={i.href} item={i} active={isCurrent(i.href, pathname)} />)}
+      </Branch>
+    </ul>
+  );
+}
+
+/** Every team workspace with its tasks, pages and spaces folded under it. RLS already removed the spaces you cannot see. */
+export function WorkspaceTree({ workspaces, spaces, openSlug }: { workspaces: (RailWorkspace & { role: string })[]; spaces: SpaceNode[]; openSlug: string }) {
+  const pathname = usePathname();
+  const [, slug, activeId] = /^\/w\/([^/]+)(?:\/s\/([^/]+))?/.exec(pathname) ?? [];
+  return (
+    <ul className="flex flex-col gap-px">
+      {workspaces.map((w) => {
+        const own = spaces.filter((s) => s.slug === w.slug);
+        const roots = own.filter((s) => !own.some((p) => p.id === s.parentId));
+        const items = workspaceNav(w.slug, hasRole(w.role, "admin"));
+        return (
+          <Branch key={w.slug} id={w.slug} startOpen={w.slug === openSlug} active={w.slug === slug && !activeId && !items.some((i) => isCurrent(i.href, pathname))} strong={w.slug === slug} href={`/w/${w.slug}`} name={w.name}
+            icon={<WorkspaceIcon name={w.name} icon={w.icon} color={w.color} size={18} />} addHref={w.canCreateSpaces ? `/w/${w.slug}/spaces/new` : undefined}>
+            {items.map((i) => <NavRow key={i.href} item={i} active={isCurrent(i.href, pathname)} />)}
+            {roots.map((s) => <Space key={s.id} node={s} all={own} activeId={activeId} />)}
+          </Branch>
+        );
+      })}
+    </ul>
   );
 }

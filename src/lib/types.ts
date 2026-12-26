@@ -88,6 +88,7 @@ export type Page = {
   id: string;
   title: string;
   content: string;
+  content_json: unknown; // read it with unpack (page-store.ts)
   owner_id: string;
   visibility: "private" | "team" | "space";
   workspace_id: string;

@@ -3,14 +3,14 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Team Workspace", {
       body: data.body || "",
-      data: { url: data.url || "/my-day" },
+      data: { url: data.url || "/dashboard" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/my-day";
+  const url = (event.notification.data && event.notification.data.url) || "/dashboard";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {

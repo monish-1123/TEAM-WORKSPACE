@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { Pencil } from "lucide-react";
 import { Markdown } from "@/components/markdown";
+import { RichText } from "@/components/rich-text";
 import { StarButton } from "@/components/star-button";
 import { btnQuiet } from "@/components/ui";
+import { fromMarkdown, unpack } from "@/lib/page-store";
 import { hasRole, requireWs } from "@/lib/workspaces";
 import { createClient } from "@/lib/supabase/server";
 import type { Page, PageShare, Profile } from "@/lib/types";
@@ -33,6 +35,7 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
   const canEdit = isAdmin || isOwner || shares.some((s) => s.user_id === user.id && s.can_edit);
   const canShare = isAdmin || isOwner;
   const editing = canEdit && sp.edit === "1";
+  const doc = unpack(page); // null for a page last saved as plain Markdown
   const people = (pr.data ?? []).map((r) => r.profiles as unknown as Pick<Profile, "id" | "full_name" | "avatar_url"> | null).filter((x): x is Pick<Profile, "id" | "full_name" | "avatar_url"> => !!x).sort((a, b) => a.full_name.localeCompare(b.full_name));
 
   return (
@@ -44,17 +47,15 @@ export default async function PageView({ params, searchParams }: PageProps<"/w/[
         </div>
         <div className="flex items-center gap-2">
         <StarButton kind="page" id={id} starred={!!star.data} />
-        {canEdit && (
-          <Link href={editing ? `/w/${slug}/pages/${id}` : `/w/${slug}/pages/${id}?edit=1`} className={btnQuiet}>
-            {editing ? "Done" : <><Pencil className="size-4" strokeWidth={1.5} /> Edit</>}
-          </Link>
-        )}
+        {canEdit && (editing
+          ? <button type="submit" form="page-editor" name="done" value="1" className={btnQuiet}>Done</button>
+          : <Link href={`/w/${slug}/pages/${id}?edit=1`} className={btnQuiet}><Pencil className="size-4" strokeWidth={1.5} /> Edit</Link>)}
         </div>
       </div>
       {editing
-        ? <Editor id={id} title={page.title} content={page.content} />
-        : <article className="min-h-40 border-t border-line pt-5">{page.content ? <Markdown>{page.content}</Markdown> : <p className="text-sm text-ink-2">Empty page.</p>}</article>}
-      {canShare && <SharePanel slug={slug} pageId={id} visibility={page.visibility} shares={shares} people={people} ownerId={page.owner_id} />}
+        ? <Editor id={id} title={page.title} doc={doc ?? fromMarkdown(page.content)} version={page.updated_at} viewHref={`/w/${slug}/pages/${id}`} />
+        : <article className="min-h-40 border-t border-line pt-5">{!page.content.trim() ? <p className="text-sm text-ink-2">Empty page.</p> : doc ? <RichText doc={doc} /> : <Markdown>{page.content}</Markdown>}</article>}
+      {canShare && <SharePanel personal={workspace.kind === "personal"} slug={slug} pageId={id} visibility={page.visibility} inSpace={!!page.space_id} shares={shares} people={people} ownerId={page.owner_id} />}
     </div>
   );
 }

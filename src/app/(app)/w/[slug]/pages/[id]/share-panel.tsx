@@ -6,12 +6,13 @@ import { Avatar } from "@/components/avatar";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { btnQuiet } from "@/components/ui";
+import { useFormAction } from "@/lib/use-form-action";
 import { addShare, deletePage, removeShare, setVisibility } from "../actions";
 import { useState } from "react";
 
 type Person = { id: string; full_name: string; avatar_url: string | null };
 type Share = { user_id: string; can_edit: boolean };
-const field = "h-9 rounded-lg border border-line bg-surface px-3 text-sm";
+const field = "h-8 rounded-lg border border-line bg-surface px-3 text-sm";
 
 function RemoveShare({ pageId, userId }: { pageId: string; userId: string }) {
   const [, action] = useActionState(removeShare, null);
@@ -24,23 +25,24 @@ function RemoveShare({ pageId, userId }: { pageId: string; userId: string }) {
   );
 }
 
-export function SharePanel({ slug, pageId, visibility, shares, people, ownerId }: {
-  slug: string; pageId: string; visibility: "private" | "team" | "space"; shares: Share[]; people: Person[]; ownerId: string;
+export function SharePanel({ personal, slug, pageId, visibility, inSpace, shares, people, ownerId }: {
+  personal: boolean; slug: string; pageId: string; visibility: "private" | "team" | "space"; inSpace: boolean; shares: Share[]; people: Person[]; ownerId: string;
 }) {
   const [vState, vAction] = useActionState(setVisibility, null);
-  const [sState, sAction] = useActionState(addShare, null);
+  const { state: sState, form: sForm } = useFormAction(addShare, true);
   const [dState, dAction] = useActionState(deletePage, null);
   const [confirm, setConfirm] = useState(false);
   const byId = new Map(people.map((p) => [p.id, p]));
   const candidates = people.filter((p) => p.id !== ownerId && !shares.some((s) => s.user_id === p.id));
   return (
-    <section className="space-y-5 rounded-xl border border-line bg-surface p-5">
+    <section className="space-y-5 rounded-md border border-line bg-surface p-5">
+      {!personal && <>
       <h2 className="text-sm font-medium">Sharing</h2>
       <form action={vAction} className="flex items-center gap-3">
         <input type="hidden" name="id" value={pageId} />
-        <input type="hidden" name="visibility" value={visibility === "team" ? "private" : "team"} />
-        <span className="text-sm">{visibility === "team" ? "Visible to the whole team" : "Private"}</span>
-        <SubmitButton className={btnQuiet}>{visibility === "team" ? "Make private" : "Share with team"}</SubmitButton>
+        <input type="hidden" name="visibility" value={visibility !== "private" ? "private" : inSpace ? "space" : "team"} />
+        <span className="text-sm">{visibility === "private" ? "Private" : inSpace ? "Visible to everyone who can see its space" : "Visible to the whole team"}</span>
+        <SubmitButton className={btnQuiet}>{visibility !== "private" ? "Make private" : inSpace ? "Share with space" : "Share with team"}</SubmitButton>
       </form>
       <FormMessage state={vState?.ok ? null : vState} />
       <ul className="space-y-1">
@@ -54,7 +56,7 @@ export function SharePanel({ slug, pageId, visibility, shares, people, ownerId }
         ))}
       </ul>
       {candidates.length > 0 && (
-        <form action={sAction} className="flex flex-wrap gap-2">
+        <form {...sForm} className="flex flex-wrap gap-2">
           <input type="hidden" name="page_id" value={pageId} />
           <select name="user_id" required aria-label="Person" className={`${field} min-w-44 flex-1`} defaultValue="">
             <option value="" disabled>Add a person…</option>
@@ -69,7 +71,8 @@ export function SharePanel({ slug, pageId, visibility, shares, people, ownerId }
       )}
       <FormMessage state={sState?.ok ? null : sState} />
       <p className="text-xs text-ink-3">Admins can always see every page.</p>
-      <div className="border-t border-line pt-4">
+      </>}
+      <div className={personal ? "" : "border-t border-line pt-4"}>
         {!confirm ? (
           <button type="button" onClick={() => setConfirm(true)} className={`${btnQuiet} text-bad`}>Delete page…</button>
         ) : (
